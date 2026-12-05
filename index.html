@@ -381,7 +381,7 @@ function action(code){if(st!=='play'&&st!=='menu')return;
  else if(TRICKS[code]&&flying&&!trick){const[name,pts,axis,dir=1]=TRICKS[code];trick={name,pts,axis,dir,p:0}}}
 function land(){flying=false;air=0;vy=0;shake=Math.max(shake,.3);
  if(trick&&trick.p>=.75)done.push(trick);else if(trick){trick=null;done=[];say('Botched landing');boom(me.position.clone(),false);damage(15);return}
- trick=null;if(done.length){const pts=Math.round(done.reduce((a,t)=>a+t.pts,0)*done.length*stat()[6]);score+=pts;say(done.map(t=>t.name).join(' + ')+'  +'+pts,2);if(Math.random()<(done.length>=2?.16:.06))wallyFlash()}done=[]}
+ trick=null;if(done.length){const pts=Math.round(done.reduce((a,t)=>a+t.pts,0)*done.length*stat()[6]);score+=pts;say(done.map(t=>t.name).join(' + ')+'  +'+pts,2);if(Math.random() < (done.length >= 2 ? 0.16 : 0.06))wallyFlash()}done=[]}
 function stunts(dt){hopCd-=dt;
  const r=ents.find(e=>e.type==='ramp'&&!e.dead&&Math.abs(e.x-meX)<1.9&&e.z>-3&&e.z<3);
  if(!flying){if(r){onRamp=r;air=(r.z+3)/6*1.8;wheelT=0}else if(onRamp){if(onRamp.z>=2.5)takeoff(14);else air=0;onRamp=null}}
