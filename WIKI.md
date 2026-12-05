@@ -134,3 +134,5 @@ The limited drop costs $1,200 per pull. The Neon Phantom has a 5% drop chance. A
 ## Daily contracts
 
 Three objectives rotate at local midnight using the device's local date. Contract progress carries between chases and is stored with the game save, so it can sync through the existing Highway Hub cloud-save system. Objectives include hostile vehicle takedowns, active chase time, specialist enemy kills and boss defeats. Each completed contract must be claimed from the Daily Contracts screen to award its cash and XP reward.
+
+Daily contract progress is included in the saved game record and participates in Highway Hub cloud-save comparisons.
