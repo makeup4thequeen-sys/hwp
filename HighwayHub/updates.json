@@ -6,8 +6,8 @@
     "branch": "feature/enemies-leveling-limited-gacha"
   },
   "hub": {
-    "version": "0.2.0",
-    "versionCode": 2,
+    "version": "0.3.0",
+    "versionCode": 3,
     "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayHub.apk",
     "releaseNotes": [
       "GitHub-connected update checker for Highway Hub and installed games.",
@@ -18,13 +18,13 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
-        "Freight Train Raid: board a moving freight train and fight across its rooftop cars.",
-        "Original action soundtrack and exclusive Neon Phantom limited gacha car.",
-        "Wally West-inspired white-blue lightning Easter egg."
+        "Fixes the frozen chase caused by an enemy AI level-scope error.",
+        "Includes the World Wiki and Buggy Ball special weapon.",
+        "Keeps the existing local save data and progression."
       ]
     }
   ]
