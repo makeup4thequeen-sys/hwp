@@ -5,7 +5,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q HighwayPursuit-android.zip -d unpacked
+      - name: Unpack Android project
+        run: unzip -q HighwayPursuit-android.zip -d unpacked
+      - name: Copy latest game into Android assets
+        run: |
+          mkdir -p unpacked/HighwayPursuit/app/src/main/assets
+          cp index.html unpacked/HighwayPursuit/app/src/main/assets/index.html
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
