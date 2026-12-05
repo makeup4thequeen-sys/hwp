@@ -42,6 +42,18 @@ jobs:
             -H "Content-Type: application/vnd.android.package-archive" \
             -H "x-upsert: true" \
             --data-binary @unpacked/HighwayPursuit/app/build/outputs/apk/debug/app-debug.apk
+      - name: Add APK checksum to update manifest
+        run: |
+          GAME_SHA=$(sha256sum unpacked/HighwayPursuit/app/build/outputs/apk/debug/app-debug.apk | awk '{print $1}')
+          export GAME_SHA
+          python3 - <<'PY'
+          import json, os
+          p='HighwayHub/updates.json'
+          with open(p, encoding='utf-8') as f: data=json.load(f)
+          for game in data.get('games', []):
+              if game.get('id') == 'highway-pursuit': game['sha256']=os.environ['GAME_SHA']
+          with open(p,'w',encoding='utf-8') as f: json.dump(data,f,indent=2)
+          PY
       - name: Publish update manifest to Highway Hub
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
