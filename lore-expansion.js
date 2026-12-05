@@ -5,7 +5,7 @@ if(!wiki || wiki.dataset.loreExpanded==="true") return;
 wiki.dataset.loreExpanded="true";
 const archive=document.createElement("section");
 archive.id="blacklineArchive";
-archive.innerHTML = \`
+archive.innerHTML = `
 <h2 style="margin-top:18px">BLACKLINE ARCHIVES</h2>
 <p><b>CLASSIFICATION: RECOVERED ROAD INTELLIGENCE</b></p>
 <p>These records were pieced together from damaged dispatch terminals, convoy manifests and the last broadcasts heard along the Blackline. Some details conflict. The road has a way of burying the truth.</p>
@@ -112,6 +112,6 @@ archive.innerHTML = \`
 <p><b>Chapter IV — The Rig's Ledger:</b> intercept Rook's convoy before it reaches the northern interchange and recover the nine-serial fleet register.</p>
 <p><b>Chapter V — Nine Knocks:</b> return to Mile Zero, connect the Wayfarer receiver and discover what the evacuation order was really designed to protect.</p>
 <p><i>These are story records and planned campaign chapters, not playable missions in the current build.</i></p>
-</details>\`;
+</details>`;
 wiki.appendChild(archive);
 })();
