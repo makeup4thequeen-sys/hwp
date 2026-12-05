@@ -11,7 +11,7 @@ window.HIGHWAY_HUB_GAMES = {
     description: "A high-speed on-rails shooter. Lock on, open fire, and survive the pursuit.",
     packageName: "com.highwaypursuit.game",
     minimumAndroidVersion: 8,
-    apkUrl: "",
-    releaseNotes: ["First Highway Hub catalog entry.", "The download will activate when a signed APK is published."]
+    apkUrl: "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
+    releaseNotes: ["Highway Pursuit is now listed in Highway Hub.", "Latest build is published to the Highway Hub game-downloads bucket."]
   }]
 };
