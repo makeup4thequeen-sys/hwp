@@ -1,8 +1,7 @@
-// Highway Hub configuration.
-// Create a Supabase project, then paste its Project URL and anon/public key below.
-// Never put a Supabase service_role key or any private server secret in this file.
+// Highway Hub Supabase connection.
+// This is the public client configuration. Never place a service_role/secret key here.
 window.HIGHWAY_HUB_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://gkqludtxqahnpmzhwfkn.supabase.co",
+  supabaseAnonKey: "sb_publishable_BoCQulZx-JzSR4zToSw1MA_arYvJUTx",
   catalogUrl: "./games.json"
 };
