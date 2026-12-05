@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "repository": {
+    "name": "makeup4thequeen-sys/hwp",
+    "url": "https://github.com/makeup4thequeen-sys/hwp",
+    "branch": "feature/enemies-leveling-limited-gacha"
+  },
+  "hub": {
+    "version": "0.2.0",
+    "versionCode": 2,
+    "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayHub.apk",
+    "releaseNotes": [
+      "GitHub-connected update checker for Highway Hub and installed games.",
+      "Update notifications show current and available versions."
+    ]
+  },
+  "games": [
+    {
+      "id": "highway-pursuit",
+      "title": "Highway Pursuit",
+      "version": "0.2.0",
+      "packageName": "com.highwaypursuit.game",
+      "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
+      "releaseNotes": [
+        "Freight Train Raid: board a moving freight train and fight across its rooftop cars.",
+        "Wally West-inspired white-blue lightning Easter egg."
+      ]
+    }
+  ]
+}
