@@ -173,7 +173,7 @@ const gunner=new T.Group();gunner.position.set(0,2.05,.5);
 box(gunner,.6,.55,.4,0x222a38,0,0,0);box(gunner,.36,.36,.36,0xd9a981,0,.45,0);
 const gun=new T.Group();gun.position.set(.4,.15,0);gunner.add(gun);const barrel=new T.Group();gun.add(barrel);
 const muzzle=box(gun,.3,.3,.3,0xffe08a,0,0,-1.35,true);muzzle.visible=false;
-const CARS={cruiser:['Interceptor','Balanced all-rounder',0,1,.75,1,1],phantom:['Neon Phantom','LIMITED • Neon underglow and elite handling',0,1.12,.58,1.12,1.25],muscle:['Muscle','+20% armor',1500,1.2,.8,1,1],buggy:['Dune buggy','Fast tricks, big air, 15% less armor',2500,.85,.55,1.15,1],pickup:['Pickup','+45% armor, slower tricks',3000,1.45,.9,.95,1],hyper:['Hypercar','Fast tricks, +30% trick points',6000,1.1,.6,1.05,1.3],humvee:['Military Humvee','+100% armor and +50% damage on all weapons',100000,2,.85,.95,1,1.5]};
+const CARS={cruiser:['Interceptor','Balanced all-rounder',0,1,.75,1,1],phantom:['Neon Phantom','LIMITED • +12% armor, faster tricks, +12% jump launch, +25% trick score',0,1.12,.58,1.12,1.25],muscle:['Muscle','+20% armor',1500,1.2,.8,1,1],buggy:['Dune buggy','Fast tricks, big air, 15% less armor',2500,.85,.55,1.15,1],pickup:['Pickup','+45% armor, slower tricks',3000,1.45,.9,.95,1],hyper:['Hypercar','Fast tricks, +30% trick points',6000,1.1,.6,1.05,1.3],humvee:['Military Humvee','+100% armor and +50% damage on all weapons',100000,2,.85,.95,1,1.5]};
 const PAINT=[['Blue',0x2f7dd1],['White',0xe8edf2],['Black',0x20242c],['Yellow',0xffd21f],['Green',0x2fbf6b],['Purple',0x8b4fe0],['Teal',0x19c3c9],['Gold',0xc9a14a],['Army green',0x59633f]],PRICE=200;
 function playerModel(type,color){const g=car(color);const wheels=g.wheels;
  const strip=()=>{for(const c of g.children.slice())if(!wheels.includes(c))g.remove(c)};
