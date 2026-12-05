@@ -26,6 +26,19 @@ jobs:
       - name: Build
         working-directory: unpacked/HighwayPursuit
         run: gradle :app:assembleDebug --no-daemon
+      - name: Publish APK to Highway Hub Supabase storage
+        if: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY != '' }}
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_URL: https://gkqludtxqahnpmzhwfkn.supabase.co
+        run: |
+          curl --fail --silent --show-error \
+            -X POST "$SUPABASE_URL/storage/v1/object/game-downloads/HighwayPursuit.apk" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            -H "x-upsert: true" \
+            --data-binary @unpacked/HighwayPursuit/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: HighwayPursuit-apk
