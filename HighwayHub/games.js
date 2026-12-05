@@ -7,7 +7,7 @@ window.HIGHWAY_HUB_GAMES = {
     title: "Highway Pursuit",
     studio: "Highway Studios",
     genre: "Action",
-    version: "0.2.0",
+    version: "0.3.0",
     description: "A high-speed on-rails shooter. Battle enemy vehicles, pull off aerial tricks, and board a massive moving freight train for a rooftop firefight.",
     packageName: "com.highwaypursuit.game",
     minimumAndroidVersion: 8,
