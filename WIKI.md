@@ -85,7 +85,7 @@ Paint colors are cosmetic.
 
 ## Upgrades and progression
 
-Each upgrade can be purchased up to five levels.
+Each upgrade can be purchased up to ten levels.
 
 | Upgrade | Effect per level |
 |---|---|
