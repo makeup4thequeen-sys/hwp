@@ -476,7 +476,9 @@ function foeModel(k){
  if(k==='tank'){const m=car(0x59633f,true);box(m,3.5,.35,5,0x333b2b,0,2.9,0);box(m,.7,.7,2.8,0x252c22,0,3.3,-1);return m}
  if(k==='sniper'||k==='laser'){const m=foeModel('drone');box(m,.12,.12,3,k==='laser'?0x55eaff:0xff4d4d,0,.1,-1.7,true);if(k==='laser')box(m,1.5,.12,.12,0x55eaff,0,.15,0,true);return m}
  if(k==='phantom'){const m=car(0x4b1d79);box(m,2.4,.12,4.5,0x19e0ff,0,1.2,0,true);return m}
- if(k==='emp'){const m=car(0x263e55,true);box(m,2.4,.25,2.5,0x19e0ff,0,2.3,-.4,true);for(const x of[-1,1])box(m,.25,1.1,.25,0x19e0ff,x,2.1,.2,true);return m}\n if(k==='spike'){const m=car(0x424b32,true);box(m,2.8,.25,2.5,0x30352b,0,2.2,-.3);for(const x of[-1,0,1])box(m,.16,.7,.16,0xffc02e,x,2.7,.2,true);return m}\n if(k==='rig'){const m=car(0x8e1f2f,true);box(m,.5,.5,1,0x111111,0,3.2,1);return m}
+ if(k==='emp'){const m=car(0x263e55,true);box(m,2.4,.25,2.5,0x19e0ff,0,2.3,-.4,true);for(const x of[-1,1])box(m,.25,1.1,.25,0x19e0ff,x,2.1,.2,true);return m}
+ if(k==='spike'){const m=car(0x424b32,true);box(m,2.8,.25,2.5,0x30352b,0,2.2,-.3);for(const x of[-1,0,1])box(m,.16,.7,.16,0xffc02e,x,2.7,.2,true);return m}
+ if(k==='rig'){const m=car(0x8e1f2f,true);box(m,.5,.5,1,0x111111,0,3.2,1);return m}
  if(k==='biker'||k==='drone'){const g=new T.Group();g.wheels=[];g.rotors=[];
   if(k==='biker'){for(const z of[-.9,.9]){const w=new T.Group();w.position.set(0,.45,z);box(w,.25,.85,.5,0x0a0a0c,0,0,0);box(w,.25,.5,.85,0x0a0a0c,0,0,0);g.add(w);g.wheels.push(w)}
    box(g,.45,.4,1.7,0xff5a1f,0,.8,0);box(g,.55,.8,.4,0x1c2230,0,1.45,.1);box(g,.42,.42,.42,0xe03a3a,0,2.05,-.05);box(g,.25,.15,.1,0xff2a2a,0,.9,.95,true)}
