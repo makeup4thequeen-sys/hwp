@@ -25,7 +25,11 @@
       "releaseNotes": [
         "Raises the maximum level of every garage upgrade from 5 to 10.",
         "Adds safe limits to cooling and special-weapon reload bonuses at higher levels.",
-        "Keeps existing game saves and purchased upgrade levels."
+        "Keeps existing game saves and purchased upgrade levels.",
+        "Adds Highway Hub sign-in inside Highway Pursuit using the same email and password.",
+        "Automatically backs up game progress and best score to the signed-in account.",
+        "Adds 11 achievements, with unlocked badges linked to the Highway Hub account.",
+        "Keeps local saves available when playing offline."
       ]
     }
   ]
