@@ -181,6 +181,9 @@ const CARS={cruiser:['Interceptor','Balanced all-rounder',0,1,.75,1,1],phantom:[
 const PAINT=[['Blue',0x2f7dd1],['White',0xe8edf2],['Black',0x20242c],['Yellow',0xffd21f],['Green',0x2fbf6b],['Purple',0x8b4fe0],['Teal',0x19c3c9],['Gold',0xc9a14a],['Army green',0x59633f]],PRICE=200;
 function playerModel(type,color){const g=car(color);const wheels=g.wheels;
  const strip=()=>{for(const c of g.children.slice())if(!wheels.includes(c))g.remove(c)};
+ if(type==='phantom'){
+  strip();box(g,2.55,.42,4.7,0x101b2b,0,.62,0);box(g,2.2,.34,2.3,0x17283b,0,.98,-.15);const canopy=box(g,1.55,.48,1.72,0x07121f,0,1.22,-.15);canopy.rotation.x=-.08;box(g,2.5,.16,1.05,0x17283b,0,.86,-1.78);box(g,.48,.22,1.45,0x22e8ff,-.72,.96,-1.62,true);box(g,.48,.22,1.45,0x22e8ff,.72,.96,-1.62,true);box(g,2.8,.16,.55,0x111a2a,0,1.05,2.05);for(const x of[-1.05,1.05]){box(g,.22,.92,.3,0x25dfff,x,1.3,1.85,true);box(g,.12,.9,.12,0x8cf7ff,x,1.3,1.85,true)}for(const x of[-1.18,1.18]){const fin=box(g,.18,.62,1.25,0x17283b,x,1.02,.25);fin.rotation.z=x<0?-.18:.18;box(g,.12,.1,3.8,0x23dfff,x,.38,0,true)}box(g,2.9,.18,.3,0x19dfff,0,.38,-2.35,true);box(g,2.65,.22,.25,0xf5fbff,0,.38,2.36,true);for(const x of[-.55,.55])box(g,.18,.12,1.2,0x9c65ff,x,.62,-.05,true);
+ }
  if(type==='muscle'){box(g,.35,.04,4.25,0xf2f2f2,-.3,1.12,0);box(g,.35,.04,4.25,0xf2f2f2,.3,1.12,0);box(g,.8,.3,.9,0x15181e,0,1.25,-1.2);box(g,2.1,.12,.5,color,0,1.45,1.95)}
  if(type==='buggy'){strip();box(g,1.5,.4,3.6,color,0,.8,0);box(g,1.2,.35,1,color,0,1.1,-1.2);for(const x of[-.75,.75]){for(const z of[-.4,1.2])box(g,.12,1.1,.12,0xaab2bf,x,1.55,z);box(g,.12,.12,1.7,0xaab2bf,x,2.05,.4)}box(g,1.6,.12,.12,0xfff3c4,0,2.1,-.4,true);for(const w of wheels)w.scale.set(1.25,1.25,1.25)}
  if(type==='pickup'){strip();box(g,2.2,.6,4.5,color,0,.85,0);box(g,2.1,1,1.5,color,0,1.65,-.5);box(g,2.15,.45,1.2,0x101722,0,1.85,-.5);for(const x of[-1,1])box(g,.18,.5,1.9,color,x,1.4,1.3);box(g,2.2,.5,.18,color,0,1.4,2.2)}
@@ -236,9 +239,9 @@ function renderArsenal(){$('tabGun').className=tab==='mg'?'sel':'';$('tabSpec').
   b.onclick=()=>{if(!own){save.cash-=price;save.weapons.push(k)}save.weapon=k;persist();renderArsenal()};row.append(b);$('weapons').append(row)}}
 const stat=()=>CARS[st==='menu'?'cruiser':save.car];
 function renderGarage(){$('cash3').textContent='Cash $'+save.cash;$('cars').textContent='';
- for(const k in CARS){const[name,desc,price]=CARS[k],own=save.cars.includes(k),row=document.createElement('div');row.className='up'+(view.car===k?' sel':'');
+ for(const k in CARS){const[name,desc,price]=CARS[k],own=save.cars.includes(k),limited=k==='phantom',row=document.createElement('div');row.className='up'+(view.car===k?' sel':'');
   const info=document.createElement('div');info.className='info';info.innerHTML=`<b>${name}</b><small>${desc}</small>`;info.onclick=()=>preview(k,view.color);
-  const b=document.createElement('button');b.textContent=save.car===k?'Driving':own?'Drive':'Buy $'+price;b.disabled=save.car===k||(!own&&save.cash<price);
+  const b=document.createElement('button');b.textContent=save.car===k?'Driving':own?'Drive':limited?'Get from Limited Gacha':'Buy $'+price;b.disabled=save.car===k||(!own&&(limited||save.cash<price));
   b.onclick=()=>{if(!own){save.cash-=price;save.cars.push(k)}save.car=k;persist();preview(k,view.color)};row.append(info,b);$('cars').append(row)}
  $('swatches').textContent='';PAINT.forEach(([name,hex],i)=>{const b=document.createElement('button');b.style.background='#'+hex.toString(16).padStart(6,'0');b.className=view.color===i?'sel':'';b.setAttribute('aria-label',name+' paint');
   b.onclick=()=>{if(save.colors.includes(i)){save.color=i;persist()}preview(view.car,i)};$('swatches').append(b)});
@@ -289,8 +292,11 @@ function renderShop(){
 function show(id){for(const n of['home','shop','gacha','help','stop','garage','arsenal'])$(n).hidden=n!==id;view={car:save.car,color:save.color};setCar(save.car,save.color);setGun(save.gun);
  if(id==='gacha')renderGacha();if(id==='garage'){reset();renderGarage()}if(id==='arsenal'){reset();renderArsenal()}$('menu').hidden=!id;$('tag').hidden=st!=='menu';stage.classList.toggle('demo',st==='menu');if(id)renderShop()}
 function toMenu(to='home'){st='menu';firing=false;gunId=null;reset();show(to)}
-let ac,noise;
-function audio(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)();noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){ac=null}}
+let ac,noise,musicNext=0,musicStep=0,musicGain=null;
+function audio(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)();noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;musicGain=ac.createGain();musicGain.gain.value=.19;musicGain.connect(ac.destination)}catch(e){ac=null}}
+function musicNote(freq,when,dur,wave='sawtooth',vol=.08){if(!ac||!musicGain)return;const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();o.type=wave;o.frequency.setValueAtTime(freq,when);f.type='lowpass';f.frequency.value=wave==='sawtooth'?1500:2600;g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(vol,when+.018);g.gain.exponentialRampToValueAtTime(.0001,when+dur);o.connect(f).connect(g).connect(musicGain);o.start(when);o.stop(when+dur+.03)}
+function musicTick(){if(!ac||muted||st!=='play')return;const now=ac.currentTime;if(musicNext<now-.1)musicNext=now+.03;const roots=[55,49,65,58],root=roots[Math.floor(musicStep/16)%4],notes=[0,7,12,10,7,15,12,7,0,7,14,12,7,10,12,19],n=notes[musicStep%16];musicNote(root*Math.pow(2,n/12),musicNext,.19,'sawtooth',.055);if(musicStep%2===0)musicNote(root*4,musicNext,.07,'triangle',.035);if(musicStep%4===0)musicNote(42,musicNext,.11,'sine',.12);if(musicStep%8===4)musicNote(170,musicNext,.045,'square',.025);musicNext+=.19;musicStep++;}
+
 function snd(freq,dur,vol){if(!ac||muted||st==='menu')return;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=noise;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(60,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(ac.destination);s.start(t,Math.random()*.4,dur)}
 const say=(s,d=1.6)=>{$('msg').textContent=s;msgT=d};
 let wallyGlow=0;
@@ -575,6 +581,7 @@ function pollPad(dt){const p=getPad();
    else if(hit(9)&&st==='pause')start()}}
  padPrev=down}
 function update(dt){
+ musicTick();
  const demo=st==='menu',playing=st==='play'||demo,speed=playing?48:18;
  time+=dt;dist+=speed*dt;
  curve=Math.sin(dist*.0031)*Math.sin(dist*.0013+1)*1.6;slope=Math.sin(dist*.0022+2)*.8;
