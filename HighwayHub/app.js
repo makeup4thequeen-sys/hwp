@@ -114,11 +114,39 @@
     const aa=String(a||"0").split(".").map(Number), bb=String(b||"0").split(".").map(Number);
     for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x>y)return 1;if(x<y)return -1;}return 0;
   };
-  function openUpdateUrl(url,title){
-    if(!url){toast("No download is available yet.");return;}
-    if(window.HighwayHubNative?.openUrl) window.HighwayHubNative.openUrl(url);
-    else window.open(url,"_blank","noopener");
-    toast("Opening "+title+" download. Android may ask you to approve installation.");
+  const activeDownloads = new Map();
+  function startUpdateDownload(row){
+    if(!row.url){toast("No download is available yet.");return;}
+    const native=window.HighwayHubNative;
+    if(!native?.downloadApk || !native?.getDownloadStatus || !native?.installDownloaded){
+      if(native?.openUrl) native.openUrl(row.url); else window.open(row.url,"_blank","noopener");
+      toast("Opening APK download. Install it when Android prompts.");
+      return;
+    }
+    const id=native.downloadApk(row.url,row.title+" update");
+    if(!id){toast("Could not start the APK download.");return;}
+    const button=document.querySelector('[data-download-id="'+id+'"]');
+    const target=row.button;
+    if(target){target.disabled=true;target.textContent="0%";}
+    toast("Downloading "+row.title+"…");
+    const poll=()=>{
+      let state;
+      try{state=JSON.parse(native.getDownloadStatus(id));}catch(e){state={status:"error"};}
+      if(target && state.status==="downloading"){target.textContent=(state.progress||0)+"%";return;}
+      if(state.status==="complete"){
+        clearInterval(timer);
+        if(target){target.disabled=false;target.textContent="Install update";target.onclick=()=>{
+          const ok=native.installDownloaded(id,row.sha256||"");
+          if(ok){target.disabled=true;target.textContent="Opening installer…";toast("Android is opening the installer. Approve the update there.");}
+          else toast("Install could not start. Check Android's install permission and the APK checksum.");
+        };}
+        toast(row.title+" downloaded. Ready to install.");
+      }else if(state.status==="failed"||state.status==="error"||state.status==="missing"){
+        clearInterval(timer);if(target){target.disabled=false;target.textContent="Retry download";}
+        toast("Download failed. Check your connection and retry.");
+      }
+    };
+    const timer=setInterval(poll,900);activeDownloads.set(id,timer);poll();
   }
   async function checkForUpdates(showPanel=true){
     const button=$("updatesButton"), panel=$("updatePanel"), summary=$("updateSummary"), items=$("updateItems");
@@ -135,16 +163,19 @@
       const currentHub=installedHubVersion();
       const hubAvailable=compareVersions(hub.version,currentHub)>0;
       const rows=[];
-      rows.push({title:"Highway Hub",current:"Installed "+currentHub,latest:"Latest "+(hub.version||"unknown"),available:hubAvailable,url:hub.apkUrl,notes:hub.releaseNotes||[],kind:"launcher"});
+      rows.push({title:"Highway Hub",current:"Installed "+currentHub,latest:"Latest "+(hub.version||"unknown"),available:hubAvailable,url:hub.apkUrl,sha256:hub.sha256||"",notes:hub.releaseNotes||[],kind:"launcher"});
       for(const game of (manifest.games||[])){
         let installed="";
         try{installed=window.HighwayHubNative?.getInstalledVersion?.(game.packageName)||"";}catch(e){}
         const isInstalled=!!installed;
         const available=isInstalled?compareVersions(game.version,installed)>0:false;
-        rows.push({title:game.title||game.id,current:isInstalled?"Installed "+installed:"Not detected as installed",latest:"Latest "+(game.version||"unknown"),available,url:game.apkUrl,notes:game.releaseNotes||[],kind:"game",installed:isInstalled});
+        rows.push({title:game.title||game.id,current:isInstalled?"Installed "+installed:"Not detected as installed",latest:"Latest "+(game.version||"unknown"),available,url:game.apkUrl,sha256:game.sha256||"",notes:game.releaseNotes||[],kind:"game",installed:isInstalled});
       }
       items.innerHTML=rows.map(row=>'<article class="update-item"><div class="update-item-copy"><strong>'+escapeHtml(row.title)+'</strong><span>'+escapeHtml(row.current)+' · '+escapeHtml(row.latest)+'</span>'+(row.notes.length?'<small>'+row.notes.map(escapeHtml).join(" • ")+'</small>':"")+'</div><div class="update-item-action">'+(row.available?'<span class="update-available">UPDATE READY</span>':row.kind==="launcher"?"<span class=\"update-current\">"+(hubAvailable?"UPDATE READY":"UP TO DATE")+"</span>":row.installed?'<span class="update-current">UP TO DATE</span>':'<span class="update-current">AVAILABLE</span>')+'<button class="small-button" '+(row.available||row.kind==="game"&&!row.installed?'':'disabled')+' data-update-url="'+escapeHtml(row.url||"")+'" data-update-title="'+escapeHtml(row.title)+'">'+(row.available||row.kind==="game"&&!row.installed?"Download":"Up to date")+'</button></div></article>').join("");
-      items.querySelectorAll("[data-update-url]").forEach(button=>button.addEventListener("click",()=>openUpdateUrl(button.dataset.updateUrl,button.dataset.updateTitle)));
+      items.querySelectorAll("[data-update-url]").forEach(button=>button.addEventListener("click",()=>{
+        const row=rows.find(r=>r.title===button.dataset.updateTitle);
+        if(row){row.button=button;startUpdateDownload(row);}
+      }));
       const ready=rows.filter(r=>r.available).length;
       summary.textContent=ready?ready+" update"+(ready===1?" is":"s are")+" ready. Downloads are published from the linked GitHub repository.":"Update check complete. The latest published versions are shown below.";
       if(ready>0)panel?.classList.remove("hidden");
