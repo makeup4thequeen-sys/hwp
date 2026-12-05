@@ -19,10 +19,11 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
+        "Adds rotating Daily Contracts with cross-run progress and cash/XP rewards.",
         "Raises the maximum level of every garage upgrade from 5 to 10.",
         "Adds safe limits to cooling and special-weapon reload bonuses at higher levels.",
         "Keeps existing game saves and purchased upgrade levels.",
