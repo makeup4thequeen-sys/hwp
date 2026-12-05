@@ -78,7 +78,7 @@ async function restoreReported(){
 }
 $("hpAccountOpen").addEventListener("click",()=>$("hpAccountOverlay").hidden=false);
 $("hpAccountClose").addEventListener("click",()=>$("hpAccountOverlay").hidden=true);
-$("hpAchievementsOpen").addEventListener("click",() => {render();$("hpAchievementsOverlay").hidden=false});
+$("hpAchievementsOpen").addEventListener("click",()=>{render();$("hpAchievementsOverlay").hidden=false});
 $("hpAchievementsClose").addEventListener("click",()=>$("hpAchievementsOverlay").hidden=true);
 $("hpAccountOverlay").addEventListener("click",e=>{if(e.target===$("hpAccountOverlay"))$("hpAccountOverlay").hidden=true});
 $("hpAchievementsOverlay").addEventListener("click",e=>{if(e.target===$("hpAchievementsOverlay"))$("hpAchievementsOverlay").hidden=true});

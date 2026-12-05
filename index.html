@@ -857,11 +857,7 @@ window.HPGameBridge={
   save.totalKills=Math.max(0,Number(save.totalKills)||0);save.bossesDefeated=Math.max(0,Number(save.bossesDefeated)||0);
   const cloudBest=payload&&payload.best!==undefined?Number(payload.best):0;best=Math.max(best,Number.isFinite(cloudBest)?cloudBest:0);
   try{localStorage.setItem('hp-save',JSON.stringify(save));localStorage.setItem('hp-save-updated',String(Date.now()));localStorage.setItem('hp-best',String(best))}catch(e){}
-  view={car:save.car,color:save.color};setCar(save.car,save.color);setGun(save.gun);applyGunner();renderGarage();renderArsenal();renderGacha();renderGunner();$('cash').textContent='Cash 
-})();
-</script>
-
-</body></html>+save.cash;
+  view={car:save.car,color:save.color};setCar(save.car,save.color);setGun(save.gun);applyGunner();renderGarage();renderArsenal();renderGacha();renderGunner();$('cash').textContent='Cash ' + save.cash;
  }
 };
 window.HPCloudProgress?.attachGame(window.HPGameBridge);
