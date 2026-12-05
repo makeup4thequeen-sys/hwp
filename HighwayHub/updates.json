@@ -19,15 +19,16 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.3.8",
+      "version": "0.3.9",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
-        "Expands the Blackline archive with WARDEN, the Glass Choir and Commander Nia Kade.",
-        "Reveals the Wayfarer-09 identity behind the player's interceptor.",
-        "Adds recovered transmissions, Marshal Rook's private ledger and the planned Nine Signals story arc.",
-        "Keeps five-star Pursuit Heat and destructible Road Authority blockades.",
-        "Keeps Daily Contracts, cloud-save support and ten-level upgrades."
+        "Adds three purchasable vehicles: Trailbreaker, Vortex GT and Roadwarden.",
+        "Adds the Slug cannon and Arc projector main guns.",
+        "Adds two special weapons: Siegebreaker and Sentinel swarm.",
+        "Adds Neon Orange, Ice Chrome and Blackline Camo garage finishes.",
+        "Adds Trigger tuning and Reactive plating upgrades.",
+        "Keeps the expanded Nine Signals lore, Pursuit Heat, Road Authority blockades, Daily Contracts and existing saves."
       ]
     }
   ]

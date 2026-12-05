@@ -163,3 +163,39 @@ The interceptor is registered as **Wayfarer-09**, an experimental emergency-resp
 
 ### Season II — The Nine Signals
 The planned arc follows five story chapters: Silver Frequency, The Moving Checkpoint, Kade's Last Shift, The Rig's Ledger and Nine Knocks. These are current lore and campaign plans; they are not playable missions yet.
+
+
+## Expanded Blackline market
+
+### New vehicles for purchase
+
+| Vehicle | Price | Performance |
+|---|---:|---|
+| Trailbreaker | $12,000 | +30% armor, stronger weapons, improved jumps |
+| Vortex GT | $22,000 | Fast tricks, +24% jump launch and +35% trick score |
+| Roadwarden | $38,000 | +65% armor and +28% weapon damage |
+
+### New main guns
+
+| Gun | Price | Function |
+|---|---:|---|
+| Slug cannon | $11,500 | Heavy armor-piercing rounds that can hit multiple aligned targets |
+| Arc projector | $16,000 | Chains lightning through up to four enemies |
+
+### New special weapons
+
+| Special | Price | Function |
+|---|---:|---|
+| Siegebreaker | $7,800 | High-impact demolition shell with a wide blast |
+| Sentinel swarm | $11,500 | Five smart homing missiles distributed across live targets |
+
+### New garage paint
+
+Neon Orange ($750), Ice Chrome ($950) and Blackline Camo ($1,500) join the existing finishes.
+
+### New purchasable upgrades
+
+- **Trigger tuning:** 4.5% faster main-gun firing per level, up to ten levels (first level $450).
+- **Reactive plating:** 4% less incoming impact and shot damage per level, up to ten levels (first level $450).
+
+All purchases use the existing cash balance and local/cloud save records. Existing vehicles, weapons, paint and upgrades remain available.
