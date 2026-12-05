@@ -136,3 +136,8 @@ The limited drop costs $1,200 per pull. The Neon Phantom has a 5% drop chance. A
 Three objectives rotate at local midnight using the device's local date. Contract progress carries between chases and is stored with the game save, so it can sync through the existing Highway Hub cloud-save system. Objectives include hostile vehicle takedowns, active chase time, specialist enemy kills and boss defeats. Each completed contract must be claimed from the Daily Contracts screen to award its cash and XP reward.
 
 Daily contract progress is included in the saved game record and participates in Highway Hub cloud-save comparisons.
+
+
+## Pursuit heat and roadblocks
+
+Pursuit Heat is a run-only escalation system. It rises with hostile takedowns and time spent in an active chase, reaching five stars. At three stars, Road Authority dispatches begin sending barricades toward the player. Each blockade uses two destructible lane barriers and leaves one of the three lanes open. Players can destroy a barrier for score and XP, jump over it, or steer through the gap. Colliding with a barrier damages the vehicle and knocks it sideways. Higher heat increases barrier durability and dispatch frequency. Heat and dispatch timers reset at the beginning of each run.

@@ -19,18 +19,16 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.3.6",
+      "version": "0.3.7",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
-        "Adds rotating Daily Contracts with cross-run progress and cash/XP rewards.",
-        "Raises the maximum level of every garage upgrade from 5 to 10.",
-        "Adds safe limits to cooling and special-weapon reload bonuses at higher levels.",
-        "Keeps existing game saves and purchased upgrade levels.",
-        "Adds Highway Hub sign-in inside Highway Pursuit using the same email and password.",
-        "Automatically backs up game progress and best score to the signed-in account.",
-        "Adds 11 achievements, with unlocked badges linked to the Highway Hub account.",
-        "Keeps local saves available when playing offline."
+        "Adds five-level Pursuit Heat escalation as chases get longer and takedowns climb.",
+        "Adds destructible Road Authority blockades that leave one lane open.",
+        "Shoot barricades for score and XP, jump them, or steer through the gap.",
+        "Higher heat brings tougher and more frequent blockades.",
+        "Keeps Daily Contracts and their cross-run progress.",
+        "Keeps the ten-level garage upgrade system and existing saves."
       ]
     }
   ]
