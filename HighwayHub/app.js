@@ -81,8 +81,8 @@
     $("authSubmit").disabled=true;
     try{
       let result;
-      if(mode==="signup")result=await supabase.auth.signUp({email,password});
-      else if(mode==="reset")result=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+      if(mode==="signup")result=await supabase.auth.signUp({email,password,options:{emailRedirectTo:cfg.authRedirectUrl||"highwayhub://auth/callback"}});
+      else if(mode==="reset")result=await supabase.auth.resetPasswordForEmail(email,{redirectTo:cfg.authRedirectUrl||"highwayhub://auth/callback"});
       else result=await supabase.auth.signInWithPassword({email,password});
       if(result.error)throw result.error;
       if(mode==="signup")notice("Account created. Check your email for the confirmation link, then sign in.");
@@ -92,6 +92,21 @@
     finally{$("authSubmit").disabled=false;}
   });
   $("signOut").addEventListener("click",async()=>{if(supabase)await supabase.auth.signOut();session=null;updateAccount();setMode("signin");toast("Signed out.");});
+  window.addEventListener("highwayhub-auth-link",async event=>{
+    if(!supabase)return;
+    try{
+      const callback=new URL(event.detail);
+      const params=new URLSearchParams(callback.hash.replace(/^#/,""));
+      const access_token=params.get("access_token"),refresh_token=params.get("refresh_token");
+      const errorDescription=params.get("error_description")||params.get("error");
+      if(errorDescription)throw new Error(decodeURIComponent(errorDescription.replace(/\\+/g," ")));
+      if(!access_token||!refresh_token)throw new Error("The email link did not contain a valid sign-in session. Request a new confirmation email.");
+      const {data,error}=await supabase.auth.setSession({access_token,refresh_token});
+      if(error)throw error;
+      session=data.session;updateAccount();showAccount();notice("Email confirmed. Your Highway Hub account is now active.");
+    }catch(error){showAccount();notice(error.message||"Could not finish email confirmation.",true);}
+  });
+
   if(supabase){supabase.auth.getSession().then(({data})=>{session=data.session;updateAccount();});supabase.auth.onAuthStateChange((_event,next)=>{session=next;updateAccount();});}
   updateAccount();loadCatalog();setMode("signin");
 })();
