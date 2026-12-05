@@ -154,7 +154,7 @@
     if(showPanel)panel?.classList.remove("hidden");
     if(summary)summary.textContent="Checking the published GitHub build manifest…";
     try{
-      const response=await fetch(UPDATE_MANIFEST_URL,{cache:"no-store"});
+      const response=await fetch(UPDATE_MANIFEST_URL+"?refresh="+Date.now(),{cache:"no-store"});
       if(!response.ok)throw new Error("Update manifest returned HTTP "+response.status);
       const manifest=await response.json();
       const repositoryUrl=manifest.repository?.url||"https://github.com/makeup4thequeen-sys/hwp";
