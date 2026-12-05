@@ -27,6 +27,7 @@
     <header class="topbar">
       <button class="mobile-brand" data-view="store"><span class="brand-mark">H</span> HIGHWAY HUB</button>
       <div class="top-spacer"></div>
+      <button class="small-button" id="updatesButton" type="button">Check for updates</button>
       <div class="profile-area">
         <span id="userLabel" class="user-label">Guest account</span>
         <button class="profile-button" id="profileButton" aria-label="Open account">G</button>
@@ -46,6 +47,7 @@
       </div>
       <div class="hero-grid"></div>
     </section>
+    <section class="update-panel hidden" id="updatePanel" aria-live="polite"><div class="update-panel-heading"><div><div class="eyebrow">GITHUB RELEASE TRACKER</div><h2>Update center</h2></div><a id="repositoryLink" href="https://github.com/makeup4thequeen-sys/hwp" target="_blank" rel="noopener">View repository ↗</a></div><p id="updateSummary">Checking the repository for updates…</p><div id="updateItems" class="update-items"></div></section>
     <section class="content-section" id="storeView">
       <div class="section-heading"><div><div class="eyebrow">THE COLLECTION</div><h2>Featured game</h2></div><span class="section-count" id="gameCount">01 TITLE</span></div>
       <div id="gamesGrid" class="games-grid">
