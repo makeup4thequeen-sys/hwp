@@ -1,0 +1,21 @@
+{
+  "storeName": "Highway Hub",
+  "catalogVersion": 1,
+  "games": [
+    {
+      "id": "highway-pursuit",
+      "title": "Highway Pursuit",
+      "studio": "Highway Studios",
+      "genre": "Action",
+      "version": "0.1.0",
+      "description": "A high-speed on-rails shooter. Lock on, open fire, and survive the pursuit.",
+      "packageName": "com.highwaypursuit.game",
+      "minimumAndroidVersion": 8,
+      "apkUrl": "",
+      "releaseNotes": [
+        "First Highway Hub catalog entry.",
+        "Download link will appear when a signed Highway Pursuit APK is published."
+      ]
+    }
+  ]
+}
