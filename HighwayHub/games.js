@@ -7,11 +7,11 @@ window.HIGHWAY_HUB_GAMES = {
     title: "Highway Pursuit",
     studio: "Highway Studios",
     genre: "Action",
-    version: "0.3.0",
-    description: "A high-speed on-rails shooter. Battle enemy vehicles, pull off aerial tricks, and board a massive moving freight train for a rooftop firefight.",
+    version: "0.3.3",
+    description: "A high-speed highway shooter. Battle enemy vehicles, pull off aerial tricks, and intercept a freight train in a cinematic drive-by encounter.",
     packageName: "com.highwaypursuit.game",
     minimumAndroidVersion: 8,
     apkUrl: "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
-    releaseNotes: ["New Freight Train Raid: board a moving freight train and fight across its rooftop cars.", "New cinematic train sequence with locomotive, freight cars, rails, and a timed return to the highway.", "Includes the Wally West-inspired white-blue lightning Easter egg.", "Latest APK is published automatically to the Highway Hub game-downloads bucket."]
+    releaseNotes: ["New cinematic freight-train intercept with a forward-facing locomotive reveal; the chase stays on the highway.", "New gunner customization: choose suit colors, skin tones, and headgear; choices are saved.", "Restored synthesized sound effects and added an in-game sound toggle.", "Latest signed APK is published automatically through Highway Hub."]
   }]
 };
