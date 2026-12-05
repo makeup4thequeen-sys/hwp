@@ -615,6 +615,7 @@ function update(dt){
  else if(trainPhase==='raid'){trainTimer-=dt;trainSpawnTimer-=dt;trainWheels.forEach(w=>w.rotation.x-=dt*24);if(trainSpawnTimer<=0&&trainWaveCount<4){for(let i=0;i<4;i++)spawnEnemy(false,'biker');trainWaveCount++;trainSpawnTimer=7.5;say('MORE RIDERS CLOSING IN',1.6)}if(trainTimer<=0){trainPhase='exit';trainTimer=3.2;say('CLEAR THE TRAIN  •  RETURN TO HIGHWAY',2.5)}}
  else if(trainPhase==='exit'){trainTimer-=dt;meX+=(0-meX)*Math.min(1,dt*1.5);if(trainTimer<=0){trainActive=false;trainPhase='';if(trainGroup){scene.remove(trainGroup);trainGroup=null;trainWheels=[]}say('BACK ON THE HIGHWAY',2.4)}}
  $('trainStatus').textContent=trainPhase==='station'?'RAILWAY STATION // APPROACH':trainPhase==='boarding'?'BOARDING FREIGHT TRAIN':trainPhase==='raid'?'FREIGHT TRAIN RAID // '+Math.ceil(trainTimer)+'s':trainPhase==='exit'?'RETURNING TO HIGHWAY':'';
+ // Shared difficulty value for enemy AI updates later in this frame.
  const lvl=Math.floor(kills/5);
  const garage=(!$('garage').hidden||!$('arsenal').hidden)&&demo;
  if(playing&&!garage){
