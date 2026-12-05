@@ -56,9 +56,19 @@ jobs:
             -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
             -H "Content-Type: application/vnd.android.package-archive" \
             -H "x-upsert: true" --data-binary @HighwayHub.apk
+          export HUB_SHA=$(sha256sum HighwayHub.apk | awk '{print $1}')
+          python3 - <<'PY'
+          import json
+          p='HighwayHub/updates.json'
+          with open(p, encoding='utf-8') as f: data=json.load(f)
+          data.setdefault('hub', {})['version']='0.3.0'
+          data['hub']['versionCode']=3
+          data['hub']['sha256']=__import__('os').environ.get('HUB_SHA','')
+          with open(p,'w',encoding='utf-8') as f: json.dump(data,f,indent=2)
+          PY
           curl --fail --silent --show-error -X POST "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/game-downloads/updates.json" \
             -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
-            -H "Content-Type: application/vnd.android.package-archive" \
+            -H "Content-Type: application/json" \
             -H "x-upsert: true" --data-binary @HighwayHub/updates.json
       - name: Upload Highway Hub APK
         uses: actions/upload-artifact@v4
