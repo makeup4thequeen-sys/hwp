@@ -27,7 +27,6 @@ jobs:
         working-directory: unpacked/HighwayPursuit
         run: gradle :app:assembleDebug --no-daemon
       - name: Publish APK to Highway Hub Supabase storage
-        if: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY != '' }}
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SUPABASE_URL: https://gkqludtxqahnpmzhwfkn.supabase.co
