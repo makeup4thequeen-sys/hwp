@@ -24,3 +24,29 @@ jobs:
       run: chmod +x gradlew
     - name: Build with Gradle
       run: ./gradlew build
+    - name: Sign all generated APKs with the permanent key
+      env:
+        KS_B64: ${{ secrets.HP_KEYSTORE_BASE64 }}
+        KS_PASS: ${{ secrets.HP_KEYSTORE_PASSWORD }}
+        KS_KEY_PASS: ${{ secrets.HP_KEY_PASSWORD }}
+        KS_ALIAS: ${{ secrets.HP_KEY_ALIAS }}
+      run: |
+        set -euo pipefail
+        mapfile -d '' APKS < <(find . -type f -path '*/build/outputs/apk/*' -name '*.apk' -print0)
+        if [ "${#APKS[@]}" -eq 0 ]; then
+          echo "No APK outputs were produced by this CI build."
+          exit 0
+        fi
+        test -n "$KS_B64" && test -n "$KS_PASS" && test -n "$KS_KEY_PASS" && test -n "$KS_ALIAS" || { echo "Permanent signing secrets missing"; exit 1; }
+        KEYSTORE="$RUNNER_TEMP/hp.jks"
+        trap 'rm -f "$KEYSTORE"' EXIT
+        echo "$KS_B64" | base64 -d > "$KEYSTORE"
+        SIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+        test -x "$SIGNER" || { echo "Android apksigner not found"; exit 1; }
+        EXPECTED_CERT_SHA256=374d4dc2b2cdb5e45c839c9e38a433088efa5705653649c700bb27bf5ad4aa67
+        for APK in "${APKS[@]}"; do
+          "$SIGNER" sign --ks "$KEYSTORE" --ks-key-alias "$KS_ALIAS" --ks-pass env:KS_PASS --key-pass env:KS_KEY_PASS "$APK"
+          CERT_SHA256=$("$SIGNER" verify --print-certs "$APK" | awk '/Signer #1 certificate SHA-256 digest:/ {gsub(":", "", $NF); print tolower($NF); exit}')
+          test "$CERT_SHA256" = "$EXPECTED_CERT_SHA256" || { echo "APK $APK is not signed with the permanent Highway signing key"; exit 1; }
+          echo "Permanent signing certificate verified: $APK"
+        done
