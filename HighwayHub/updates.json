@@ -6,11 +6,12 @@
     "branch": "feature/enemies-leveling-limited-gacha"
   },
   "hub": {
-    "version": "0.3.0",
-    "versionCode": 3,
+    "version": "0.3.1",
+    "versionCode": 4,
     "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayHub.apk",
     "releaseNotes": [
-      "GitHub-connected update checker for Highway Hub and installed games.",
+      "Uses the permanent shared signing certificate for future Hub updates.",
+      "Keeps the GitHub-connected update checker for Highway Hub and installed games.",
       "Update notifications show current and available versions."
     ]
   },
@@ -18,15 +19,13 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
-        "Adds Highway Hub sign-in inside Highway Pursuit using the same email and password.",
-        "Automatically backs up game progress and best score to the signed-in account.",
-        "Adds 11 achievements, with unlocked badges linked to the Highway Hub account.",
-        "Adds optional reconstruction of previously reported Muscle car, Scattergun, and $3,925 progress.",
-        "Keeps local saves available when playing offline."
+        "Raises the maximum level of every garage upgrade from 5 to 10.",
+        "Adds safe limits to cooling and special-weapon reload bonuses at higher levels.",
+        "Keeps existing game saves and purchased upgrade levels."
       ]
     }
   ]
