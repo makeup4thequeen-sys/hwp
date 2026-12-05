@@ -30,6 +30,7 @@ jobs:
           cp HighwayHub/config.js HighwayHub/android/app/src/main/assets/config.js
           cp HighwayHub/games.js HighwayHub/android/app/src/main/assets/games.js
           cp HighwayHub/app.js HighwayHub/android/app/src/main/assets/app.js
+          cp HighwayHub/cloud-saves.js HighwayHub/android/app/src/main/assets/cloud-saves.js
       - name: Build Android launcher
         working-directory: HighwayHub/android
         run: gradle :app:assembleDebug --no-daemon
