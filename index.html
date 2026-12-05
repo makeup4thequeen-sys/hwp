@@ -22,6 +22,7 @@ canvas{display:block}
 #cross::after{content:"";position:absolute;inset:13px;background:var(--sodium);border-radius:50%}
 #cross.hit{border-color:var(--danger);transform:scale(1.25)}
 #flash{inset:0;box-shadow:inset 0 0 120px var(--danger);opacity:0}
+#speedsterFlash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 58%,rgba(205,232,255,.42),rgba(116,183,255,.16) 38%,transparent 72%);mix-blend-mode:screen}
 #rocket{position:absolute;right:16px;bottom:20px;font:700 20px var(--font);color:var(--night);background:var(--sodium);border:0;padding:14px 20px;cursor:pointer}
 #rocket:disabled{opacity:.4}
 #menu{position:absolute;inset:0;z-index:10;display:flex;cursor:default;background:linear-gradient(90deg,rgba(6,10,18,.96) 0,rgba(6,10,18,.86) 34%,rgba(6,10,18,0) 62%)}
@@ -72,6 +73,7 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
  <div class="hud" id="msg"></div>
  <div class="hud" id="cross"></div>
  <div class="hud" id="flash"></div>
+ <div id="speedsterFlash" aria-hidden="true"></div>
  <button id="rocket">ROCKET</button>
  <div id="tricks"><button data-k="KeyW"><kbd>W</kbd>Jump</button><button data-k="KeyA"><kbd>A</kbd>Roll</button><button data-k="KeyS"><kbd>S</kbd>Flip</button><button data-k="KeyE"><kbd>E</kbd>Front flip</button><button data-k="KeyD"><kbd>D</kbd>Spin</button><button data-k="KeyQ"><kbd>Q</kbd>Two wheels</button></div>
  <div id="menu"><div id="side">
@@ -288,6 +290,18 @@ let ac,noise;
 function audio(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)();noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){ac=null}}
 function snd(freq,dur,vol){if(!ac||muted||st==='menu')return;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=noise;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(60,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(ac.destination);s.start(t,Math.random()*.4,dur)}
 const say=(s,d=1.6)=>{$('msg').textContent=s;msgT=d};
+let wallyGlow=0;
+function wallyFlash(){
+ wallyGlow=.9;
+ const base=me.position.clone().add(new T.Vector3(0,1.1,0));
+ for(let side of[-1,1]){
+  let prev=base.clone().add(new T.Vector3(side*2.4,-.25,.2));
+  for(let i=1;i<=5;i++){
+   const next=base.clone().add(new T.Vector3(side*(2.4-i*.82)+R(-.45,.45),-.25+i*.66,R(-.45,.45)));
+   tracer(prev,next,0x9bcfff,.13,.17);tracer(prev,next,0xf2f8ff,.055,.13);prev=next;
+  }
+ }
+}
 
 function add(type,mesh,x,z,o){const e=Object.assign({type,mesh,x,z,y:0,r:1.2,dead:false},o);mesh.traverse(m=>m.userData.e=e);ents.push(e);return e}
 /* name, kills to unlock, base hp, points, width */
@@ -367,7 +381,7 @@ function action(code){if(st!=='play'&&st!=='menu')return;
  else if(TRICKS[code]&&flying&&!trick){const[name,pts,axis,dir=1]=TRICKS[code];trick={name,pts,axis,dir,p:0}}}
 function land(){flying=false;air=0;vy=0;shake=Math.max(shake,.3);
  if(trick&&trick.p>=.75)done.push(trick);else if(trick){trick=null;done=[];say('Botched landing');boom(me.position.clone(),false);damage(15);return}
- trick=null;if(done.length){const pts=Math.round(done.reduce((a,t)=>a+t.pts,0)*done.length*stat()[6]);score+=pts;say(done.map(t=>t.name).join(' + ')+'  +'+pts,2)}done=[]}
+ trick=null;if(done.length){const pts=Math.round(done.reduce((a,t)=>a+t.pts,0)*done.length*stat()[6]);score+=pts;say(done.map(t=>t.name).join(' + ')+'  +'+pts,2);if(Math.random()<(done.length>=2?.16:.06))wallyFlash()}done=[]}
 function stunts(dt){hopCd-=dt;
  const r=ents.find(e=>e.type==='ramp'&&!e.dead&&Math.abs(e.x-meX)<1.9&&e.z>-3&&e.z<3);
  if(!flying){if(r){onRamp=r;air=(r.z+3)/6*1.8;wheelT=0}else if(onRamp){if(onRamp.z>=2.5)takeoff(14);else air=0;onRamp=null}}
@@ -376,7 +390,7 @@ function stunts(dt){hopCd-=dt;
   if(st==='menu'&&!trick&&!demoTricked&&vy>6){demoTricked=true;action(['KeyA','KeyS','KeyD','KeyE'][Math.random()*4|0])}
   if(air<=0&&vy<0)land()}
  if(wheelT>0){wheelT-=dt;if(wheelT<=0){score+=Math.round(150*stat()[6]);say('Two wheels  +'+Math.round(150*stat()[6]),1)}}}
-function reset(){$('bars').textContent='';seen={sedan:1};air=vy=hopCd=wheelT=0;flying=false;trick=null;done=[];onRamp=null;rampT=4;for(const e of ents)scene.remove(e.mesh);for(const f of fx)scene.remove(f.m);ents=[];fx=[];maxHp=Math.round((100+20*L('armor'))*stat()[3]);hp=maxHp;msgT=0;banked=st==='menu';heat=0;hot=false;score=kills=time=shake=rocketCd=comboT=0;combo=1;spawnT=.5;hazT=2;meX=meV=0;bossNext=5}
+function reset(){$('bars').textContent='';wallyGlow=0;$('speedsterFlash').style.opacity=0;seen={sedan:1};air=vy=hopCd=wheelT=0;flying=false;trick=null;done=[];onRamp=null;rampT=4;for(const e of ents)scene.remove(e.mesh);for(const f of fx)scene.remove(f.m);ents=[];fx=[];maxHp=Math.round((100+20*L('armor'))*stat()[3]);hp=maxHp;msgT=0;banked=st==='menu';heat=0;hot=false;score=kills=time=shake=rocketCd=comboT=0;combo=1;spawnT=.5;hazT=2;meX=meV=0;bossNext=5}
 
 function pick(){ray.setFromCamera(mouse,cam);
  const hits=ray.intersectObjects(ents.filter(e=>!e.dead&&e.type!=='ramp').map(e=>e.mesh),true);
@@ -585,6 +599,7 @@ function update(dt){
   e.bar.firstChild.textContent=(shd?'Shield ':'')+Math.ceil(val);e.bar.querySelector('i').style.width=clamp(val/max*100,0,100)+'%'}
  msgT-=dt;$('msg').style.opacity=clamp(msgT*2,0,1);
  $('flash').style.opacity=Math.max(0,$('flash').style.opacity-dt*2);
+ wallyGlow=Math.max(0,wallyGlow-dt*2.8);$('speedsterFlash').style.opacity=wallyGlow*.55;
  $('hpn').textContent=Math.ceil(hp)+' / '+maxHp;
  $('hp').style.width=hp/maxHp*100+'%';$('hp').style.background=hp<maxHp*.35?'var(--danger)':'var(--ok)';
  $('heat').style.width=heat*100+'%';$('heat').style.background=hot?'var(--danger)':'var(--sodium)';
