@@ -147,6 +147,7 @@
       items.querySelectorAll("[data-update-url]").forEach(button=>button.addEventListener("click",()=>openUpdateUrl(button.dataset.updateUrl,button.dataset.updateTitle)));
       const ready=rows.filter(r=>r.available).length;
       summary.textContent=ready?ready+" update"+(ready===1?" is":"s are")+" ready. Downloads are published from the linked GitHub repository.":"Update check complete. The latest published versions are shown below.";
+      if(ready>0)panel?.classList.remove("hidden");
       toast("Update check complete.");
     }catch(error){
       if(summary)summary.textContent="Could not check updates: "+(error.message||"network error")+". Check your connection and try again.";
@@ -155,5 +156,5 @@
   }
   $("updatesButton")?.addEventListener("click",()=>checkForUpdates(true));
   if(supabase){supabase.auth.getSession().then(({data})=>{session=data.session;updateAccount();});supabase.auth.onAuthStateChange((_event,next)=>{session=next;updateAccount();});}
-  updateAccount();loadCatalog();setMode("signin");
+  updateAccount();loadCatalog();setMode("signin");checkForUpdates(false);
 })();
