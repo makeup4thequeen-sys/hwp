@@ -7,15 +7,16 @@
       "title": "Highway Pursuit",
       "studio": "Highway Studios",
       "genre": "Action",
-      "version": "0.3.3",
-      "description": "A high-speed highway shooter. Battle enemy vehicles, pull off aerial tricks, and intercept freight trains.",
+      "version": "0.3.4",
+      "description": "A high-speed highway shooter with Highway Hub account sync, cloud saves, achievements, enemy vehicles, aerial tricks, and cinematic freight-train encounters.",
       "packageName": "com.highwaypursuit.game",
       "minimumAndroidVersion": 8,
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
-        "Cinematic freight-train intercept; the player stays on the highway.",
-        "Persistent gunner outfit, skin tone, and headgear customization.",
-        "Improved synthesized sound effects and sound toggle."
+        "Sign in with your Highway Hub account from inside the game.",
+        "Cloud-save progress and best score.",
+        "Adds 11 achievements synced to your Highway Hub account.",
+        "Optional recovery for the previously reported Muscle car, Scattergun, and $3,925 progress."
       ]
     }
   ]

@@ -18,14 +18,15 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
-        "Adds a cinematic, front-facing freight-train encounter without forcing the player off the highway.",
-        "Restores and improves sound effects, with an in-game sound toggle.",
-        "Adds persistent gunner customization: suit, skin tone, and headgear.",
-        "Keeps the permanent APK signing identity for seamless future updates."
+        "Adds Highway Hub sign-in inside Highway Pursuit using the same email and password.",
+        "Automatically backs up game progress and best score to the signed-in account.",
+        "Adds 11 achievements, with unlocked badges linked to the Highway Hub account.",
+        "Adds optional reconstruction of previously reported Muscle car, Scattergun, and $3,925 progress.",
+        "Keeps local saves available when playing offline."
       ]
     }
   ]

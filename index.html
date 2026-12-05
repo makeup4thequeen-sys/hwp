@@ -1,4 +1,28 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0}[hidden]{display:none!important}
+/* Highway Hub account and achievement overlays */
+.hp-overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:18px;box-sizing:border-box;background:rgba(2,6,12,.92);pointer-events:auto}
+.hp-panel{width:min(560px,100%);max-height:90vh;overflow:auto;box-sizing:border-box;padding:22px;background:linear-gradient(145deg,#172538,#080e18 72%);border:1px solid rgba(255,164,43,.65);box-shadow:0 20px 70px #000b;color:#eef3f8}
+.hp-panel h2{font-size:clamp(32px,7vw,48px);margin:0 0 8px;color:#ffa42b}
+.hp-panel p,.hp-panel small{font-size:17px;line-height:1.4}
+.hp-panel label{display:block;margin:12px 0 4px;color:#ffa42b;font-size:16px;font-weight:800;letter-spacing:.08em}
+.hp-panel input{box-sizing:border-box;width:100%;padding:12px;background:#080e18;border:1px solid #65758b;color:#fff;font:18px var(--font)}
+.hp-panel button{font:800 18px var(--font);cursor:pointer}
+.hp-action{display:block;width:100%;margin-top:10px;padding:12px;border:0;background:#ffa42b;color:#0b1320}
+.hp-secondary{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid #65758b;background:#172538;color:#eef3f8}
+.hp-close{float:right;width:40px;height:40px;border:1px solid #65758b;background:#0b1320;color:#fff;font-size:25px!important}
+.hp-notice{min-height:24px;margin:10px 0;color:#52e0a4;font-size:17px}.hp-notice.error{color:#ff7777}
+.hp-choice{margin:12px 0;padding:12px;border:1px solid #ffa42b;background:#ffa42b16}
+.hp-achievement-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.hp-achievement{display:flex;align-items:center;gap:12px;padding:10px;background:#ffffff0c;border-left:3px solid #596575}
+.hp-achievement.unlocked{border-left-color:#52e0a4;background:#52e0a410}
+.hp-achievement-icon{width:40px;height:40px;display:grid;place-items:center;flex:none;background:#ffffff12;font-size:23px}
+.hp-achievement strong{display:block;font-size:20px;color:#eef3f8}
+.hp-achievement small{display:block;font-size:15px;color:#b8c5d4}
+.hp-achievement-state{margin-left:auto;white-space:nowrap;color:#ffa42b;font-size:14px;font-weight:800}
+.hp-achievement.unlocked .hp-achievement-state{color:#52e0a4}.hp-muted{color:#aab4c2}
+@media(max-width:640px){.hp-overlay{padding:10px}.hp-panel{padding:16px;max-height:94vh}.hp-achievement-state{font-size:12px}}
+
+</style></head><body>
 <title>Highway Pursuit</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,500;0,700;1,800&display=swap">
@@ -104,6 +128,8 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
    <button class="btn" data-to="gacha">Limited car gacha</button>
    <button class="btn" data-to="help">How to play</button>
    <button class="btn" data-to="wiki">World wiki</button>
+   <button class="btn" id="hpAccountOpen">Highway Hub account</button>
+   <button class="btn" id="hpAchievementsOpen">Achievements</button>
    <p id="padnote">Controller or Steam Deck: press any button to connect.</p>
    <p id="sub"></p>
   </div>
@@ -173,7 +199,28 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
   </div>
  </div><div id="tag">LIVE CHASE</div></div>
 </div>
+<div class="hp-overlay" id="hpAccountOverlay" hidden><section class="hp-panel">
+ <button class="hp-close" id="hpAccountClose" type="button" aria-label="Close">×</button>
+ <h2>Highway Hub</h2><p>Sign in with the same email and password you use in Highway Hub. Your game save and achievements will sync to that account.</p>
+ <div class="hp-notice" id="hpAccountStatus" aria-live="polite">Checking account service…</div>
+ <form id="hpAccountForm"><label for="hpAccountEmail">EMAIL</label><input id="hpAccountEmail" type="email" autocomplete="email" required placeholder="Your Highway Hub email">
+ <label for="hpAccountPassword">PASSWORD</label><input id="hpAccountPassword" type="password" autocomplete="current-password" required placeholder="Your Highway Hub password">
+ <button class="hp-action" id="hpSignIn" type="submit">Sign in to Highway Hub</button></form>
+ <button class="hp-secondary" id="hpCloudSync" type="button" hidden>Sync now</button><button class="hp-secondary" id="hpSignOut" type="button" hidden>Sign out</button>
+ <div class="hp-choice" id="hpCloudConflict" hidden><strong>Two different saves found</strong><p>Choose which progress should be kept in your Highway Hub account.</p>
+ <button class="hp-action" id="hpUseCloud" type="button">Use cloud save</button><button class="hp-secondary" id="hpKeepLocal" type="button">Keep this device's save</button></div>
+ <div class="hp-choice" id="hpLegacyRestore" hidden><strong>Previous progress recovery</strong>
+ <p>Restore the progress you reported before the signing-key change: Muscle car, Scattergun, and $3,925. This reconstructs those known items, not unreported upgrades or records.</p>
+ <button class="hp-action" id="hpRestoreLegacy" type="button">Restore reported progress</button></div>
+ <p class="hp-muted">Offline play still uses the local save. Cloud backup updates when you're signed in and connected.</p>
+</section></div>
+<div class="hp-overlay" id="hpAchievementsOverlay" hidden><section class="hp-panel">
+ <button class="hp-close" id="hpAchievementsClose" type="button" aria-label="Close">×</button>
+ <h2>Achievements</h2><p id="hpAchievementCount" class="hp-muted">0 / 11 unlocked</p><div id="hpAchievementList" class="hp-achievement-list"></div>
+</section></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="cloud-progress.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id), stage=$('stage');
@@ -251,9 +298,9 @@ let best=0;try{best=+localStorage.getItem('hp-best')||0}catch(e){}
 const mouse=new T.Vector2(0,.1),ray=new T.Raycaster(),aim=new T.Vector3();
 
 const UPS=[['dmg','Heavy rounds','+25% main gun damage per level',300],['cool','Cooling jacket','12% less gun heat per level',250],['armor','Armor plating','+20 maximum armor per level',300],['rcd','Quick loader','Special weapon reloads 13% faster per level',350],['blast','Big warheads','+25% special weapon damage per level',400],['pay','Bounty contract','+20% cash from runs per level',500]];
-const MAX=5;let save={cash:0,lv:{},level:1,xp:0};
+const MAX=5;let save={cash:0,lv:{},level:1,xp:0,totalKills:0,bossesDefeated:0};
 try{const v=JSON.parse(localStorage.getItem('hp-save'));if(v&&typeof v==='object'&&!Array.isArray(v))save={...save,...v,lv:v.lv&&typeof v.lv==='object'?v.lv:{}}}catch(e){}
-save.level=Math.max(1,+save.level||1);save.xp=Math.max(0,+save.xp||0);if(!CARS[save.car])save.car='cruiser';if(!PAINT[save.color])save.color=0;save.cars=save.cars||['cruiser'];save.colors=save.colors||[0];
+save.level=Math.max(1,+save.level||1);save.xp=Math.max(0,+save.xp||0);save.totalKills=Math.max(0,+save.totalKills||0);save.bossesDefeated=Math.max(0,+save.bossesDefeated||0);if(!CARS[save.car])save.car='cruiser';if(!PAINT[save.color])save.color=0;save.cars=save.cars||['cruiser'];save.colors=save.colors||[0];
 save.gunner=save.gunner&&typeof save.gunner==='object'?save.gunner:{};
 save.gunner.suit=Math.min(GUNNER_SUITS.length-1,Math.max(0,Number.isInteger(+save.gunner.suit)?+save.gunner.suit:0));
 save.gunner.skin=Math.min(GUNNER_SKINS.length-1,Math.max(0,Number.isInteger(+save.gunner.skin)?+save.gunner.skin:0));
@@ -349,7 +396,7 @@ function renderGunner(){
  build('gunnerSkins',GUNNER_SKINS,'skin',true);
  build('gunnerHelmets',GUNNER_HELMETS,'helmet',false);
 }
-const persist=()=>{try{localStorage.setItem('hp-save',JSON.stringify(save))}catch(e){}};
+const persist=()=>{try{localStorage.setItem('hp-save',JSON.stringify(save));localStorage.setItem('hp-save-updated',String(Date.now()))}catch(e){};window.HPCloudProgress?.onLocalSaveChanged(save,{best,totalKills:save.totalKills||0,bossesDefeated:save.bossesDefeated||0})};
 const L=k=>st==='menu'?0:Math.min(MAX,+save.lv[k]||0);
 let maxHp=100,earned=0,banked=true;
 function bank(){if(banked)return;banked=true;earned=Math.floor(score/10*(1+.2*L('pay')));save.cash+=earned;persist();if(score>best){best=score;try{localStorage.setItem('hp-best',best)}catch(e){}}}
@@ -482,7 +529,7 @@ function hurt(e,d){if(e.dead)return;if(e.shield>0){e.shield-=d;if(e.shield<=0){e
  else if(e.type==='repair'){hp=Math.min(maxHp,hp+22);say('Armor repaired');spark(p,18,0x52e0a4,.4,9);kill(e)}
  else if(e.type==='traffic'){score=Math.max(0,score-150);combo=1;say('Civilian hit  -150');boom(p);kill(e)}
  else if(e.type==='barrel'){score+=50;boom(p,true);kill(e);for(const o of ents)if(o!==e&&!o.dead&&o.type!=='ramp'&&Math.hypot(o.x-e.x,o.z-e.z)<11)hurt(o,25)}
- else{kills++;combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=FOES[e.kind][3]*combo;score+=pts;gainXP(FOES[e.kind][3]);say(FOES[e.kind][0]+' down'+'  +'+pts);boom(p,e.boss);if(e.boss)hp=Math.min(maxHp,hp+30);
+ else{kills++;save.totalKills=(+save.totalKills||0)+1;if(e.boss)save.bossesDefeated=(+save.bossesDefeated||0)+1;combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=FOES[e.kind][3]*combo;score+=pts;gainXP(FOES[e.kind][3]);say(FOES[e.kind][0]+' down'+'  +'+pts);boom(p,e.boss);if(e.boss)hp=Math.min(maxHp,hp+30);
   kill(e);if(e.kind==='biker'||e.kind==='drone')return;const w=car(0x1a1a1c,e.boss);w.position.copy(e.mesh.position);fx.push({m:w,v:new T.Vector3(R(-5,5),9,14),spin:R(-6,6),life:1.6,wreck:true})}}
 function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
 function over(){if(st==='menu'){reset();return}st='over';firing=false;boom(me.position.clone().setY(1),true);bank();
@@ -791,9 +838,34 @@ function update(dt){
  $('heat').style.width=heat*100+'%';$('heat').style.background=hot?'var(--danger)':'var(--sodium)';
  $('score').textContent=score;$('info').textContent=`LV ${save.level} · ${save.xp}/${save.level*250} XP  |  ${kills} down${combo>1?'  x'+combo:''}  ·  best ${Math.max(best,score)}`;
  $('rocket').disabled=rocketCd>0;$('rocket').textContent=rocketCd>0?'RELOAD '+Math.ceil(rocketCd):WEAPONS[curWeapon()][1];
+ if(st==='play')window.HPCloudProgress?.checkProgress(save,{best,runSeconds:time});
 }
 let last=performance.now(),loopFault='';
 function loop(now){const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;try{pollPad(dt);if(st!=='pause')update(dt);renderer.render(scene,cam)}catch(err){if(!loopFault){loopFault=String(err&&err.stack||err);console.error('Highway Pursuit update failure:',err);$('msg').textContent='GAME LOOP ERROR: '+String(err&&err.message||err).slice(0,110);$('msg').style.opacity=1;msgT=999999;}}finally{requestAnimationFrame(loop)}}
+
+window.HPGameBridge={
+ getSave:()=>JSON.parse(JSON.stringify(save)),getBest:()=>best,
+ applyCloudSave(payload){
+  const incoming=payload&&payload.save&&typeof payload.save==='object'?payload.save:payload;
+  if(!incoming||typeof incoming!=='object')throw new Error('The cloud save is not valid.');
+  save={...save,...incoming,lv:incoming.lv&&typeof incoming.lv==='object'?incoming.lv:{},gunner:incoming.gunner&&typeof incoming.gunner==='object'?incoming.gunner:{},cars:Array.isArray(incoming.cars)?incoming.cars.slice():['cruiser'],colors:Array.isArray(incoming.colors)?incoming.colors.slice():[0],guns:Array.isArray(incoming.guns)?incoming.guns.slice():['mg'],weapons:Array.isArray(incoming.weapons)?incoming.weapons.slice():['std']};
+  if(!save.cars.includes('cruiser'))save.cars.unshift('cruiser');if(!save.cars.includes(save.car))save.car='cruiser';
+  if(!Number.isInteger(+save.color)||+save.color<0||+save.color>=PAINT.length)save.color=0;if(!save.colors.includes(0))save.colors.unshift(0);
+  if(!save.guns.includes('mg'))save.guns.unshift('mg');if(!GUNS[save.gun]||!save.guns.includes(save.gun))save.gun='mg';
+  if(!save.weapons.includes('std'))save.weapons.unshift('std');if(!WEAPONS[save.weapon]||!save.weapons.includes(save.weapon))save.weapon='std';
+  save.cash=Math.max(0,Number(save.cash)||0);save.level=Math.max(1,Number(save.level)||1);save.xp=Math.max(0,Number(save.xp)||0);
+  save.totalKills=Math.max(0,Number(save.totalKills)||0);save.bossesDefeated=Math.max(0,Number(save.bossesDefeated)||0);
+  const cloudBest=payload&&payload.best!==undefined?Number(payload.best):0;best=Math.max(best,Number.isFinite(cloudBest)?cloudBest:0);
+  try{localStorage.setItem('hp-save',JSON.stringify(save));localStorage.setItem('hp-save-updated',String(Date.now()));localStorage.setItem('hp-best',String(best))}catch(e){}
+  view={car:save.car,color:save.color};setCar(save.car,save.color);setGun(save.gun);applyGunner();renderGarage();renderArsenal();renderGacha();renderGunner();$('cash').textContent='Cash 
+})();
+</script>
+
+</body></html>+save.cash;
+ }
+};
+window.HPCloudProgress?.attachGame(window.HPGameBridge);
+
 updateSoundToggle();toMenu();requestAnimationFrame(loop);
 })();
 </script>
