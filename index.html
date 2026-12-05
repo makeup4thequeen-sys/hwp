@@ -615,12 +615,13 @@ function update(dt){
  else if(trainPhase==='raid'){trainTimer-=dt;trainSpawnTimer-=dt;trainWheels.forEach(w=>w.rotation.x-=dt*24);if(trainSpawnTimer<=0&&trainWaveCount<4){for(let i=0;i<4;i++)spawnEnemy(false,'biker');trainWaveCount++;trainSpawnTimer=7.5;say('MORE RIDERS CLOSING IN',1.6)}if(trainTimer<=0){trainPhase='exit';trainTimer=3.2;say('CLEAR THE TRAIN  •  RETURN TO HIGHWAY',2.5)}}
  else if(trainPhase==='exit'){trainTimer-=dt;meX+=(0-meX)*Math.min(1,dt*1.5);if(trainTimer<=0){trainActive=false;trainPhase='';if(trainGroup){scene.remove(trainGroup);trainGroup=null;trainWheels=[]}say('BACK ON THE HIGHWAY',2.4)}}
  $('trainStatus').textContent=trainPhase==='station'?'RAILWAY STATION // APPROACH':trainPhase==='boarding'?'BOARDING FREIGHT TRAIN':trainPhase==='raid'?'FREIGHT TRAIN RAID // '+Math.ceil(trainTimer)+'s':trainPhase==='exit'?'RETURNING TO HIGHWAY':'';
+ const lvl=Math.floor(kills/5);
  const garage=(!$('garage').hidden||!$('arsenal').hidden)&&demo;
  if(playing&&!garage){
   if(!demo&&!trainPlayed&&time>=24){trainPlayed=true;trainPhase='station';trainTimer=5.5;buildStation();say('RAILWAY STATION AHEAD  •  MOVE RIGHT',3.2);shake=Math.max(shake,.25)}
   drive(dt);
   if(!trainPhase){rampT-=dt;if(rampT<=0){spawnRamp();rampT=R(5,9);hazT=Math.max(hazT,1)}
-   const lvl=Math.floor(kills/5),n=ents.filter(e=>e.type==='enemy').length;
+   const n=ents.filter(e=>e.type==='enemy').length;
    spawnT-=dt;
    if(kills>=bossNext){if(!ents.some(e=>e.boss)){spawnEnemy(true);bossNext+=8;say('Armored rig ahead',2.2)}}
    else if(spawnT<=0&&n<Math.min(1+Math.floor((kills+2)/4),4)){spawnEnemy(false);spawnT=2}
