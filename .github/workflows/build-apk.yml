@@ -47,11 +47,11 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SUPABASE_URL: https://gkqludtxqahnpmzhwfkn.supabase.co
         run: |
-          curl --fail-with-body --silent --show-error \\
-            -X POST "$SUPABASE_URL/storage/v1/object/game-downloads/updates.json" \\
-            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \\
-            -H "Content-Type: application/json" \\
-            -H "x-upsert: true" \\
+          curl --fail-with-body --silent --show-error \
+            -X POST "$SUPABASE_URL/storage/v1/object/game-downloads/updates.json" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/json" \
+            -H "x-upsert: true" \
             --data-binary @HighwayHub/updates.json
       - uses: actions/upload-artifact@v4
         with:
