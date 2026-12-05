@@ -55,7 +55,8 @@ p{font-size:19px;line-height:1.35;margin:0 0 4px}
 .demo #bars{display:none}
 .tabs{display:flex;gap:8px}.tabs button{flex:1;font:800 italic 20px var(--font);text-transform:uppercase;padding:8px;border:0;background:rgba(238,243,248,.1);color:var(--ink);cursor:pointer}
 .tabs button.sel{background:var(--ink);color:var(--night)}
-.up.sel{outline:2px solid var(--sodium)}.up .info{cursor:pointer;flex:1;min-width:0}
+.wiki{max-height:100%;overflow-y:auto;padding:8px 4px 18px;box-sizing:border-box;scrollbar-width:thin}.wiki h2{font-size:clamp(32px,6vw,44px)}.wiki details{background:rgba(238,243,248,.08);border-left:3px solid var(--sodium);padding:10px 12px}.wiki summary{font-size:19px;font-weight:800;color:var(--sodium);cursor:pointer}.wiki details p{font-size:16px;line-height:1.4;margin:9px 0 0}.wiki>p{font-size:16px}
+ .up.sel{outline:2px solid var(--sodium)}.up .info{cursor:pointer;flex:1;min-width:0}
 #swatches{display:flex;flex-wrap:wrap;gap:8px}
 #swatches button{width:40px;height:40px;border:3px solid transparent;cursor:pointer;padding:0}
 #swatches button.sel{border-color:var(--ink);transform:scale(1.12)}
@@ -87,6 +88,7 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
    <button class="btn" data-to="shop">Upgrades</button>
    <button class="btn" data-to="gacha">Limited car gacha</button>
    <button class="btn" data-to="help">How to play</button>
+   <button class="btn" data-to="wiki">World wiki</button>
    <p id="padnote">Controller or Steam Deck: press any button to connect.</p>
    <p id="sub"></p>
   </div>
@@ -119,7 +121,28 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
    <p>Every run pays cash for your score. Spend it in Upgrades. Defeat enemies to earn XP; each level grants $500.</p><p>Limited car gacha: spend $1,200 for a 5% chance at the Neon Phantom. A non-winning pull refunds $100.</p>
    <button class="btn" data-to="home">Back</button>
   </div>
-  <div class="screen" id="stop" hidden>
+  <div class="screen wiki" id="wiki" hidden>
+    <h2>Highway Pursuit Wiki</h2><p><b>FIELD GUIDE // VERSION 1.0</b></p>
+    <p>Everything known about the highway, its factions, vehicles and gear. Open a section to explore the world.</p>
+    <details open><summary>01 — The story so far</summary>
+     <p><b>The Blackline.</b> A sprawling expressway network cuts through a region that has gone dark. With official patrols scattered and supply routes failing, armed crews have claimed the open road.</p>
+     <p>You are the driver-gunner of an independent interceptor. Your driver keeps the vehicle moving; you handle the weapons. Every chase is a fight to survive, break the hostile crews and earn enough cash to build a machine capable of taking on the biggest threat on the road.</p>
+     <p><b>The rumor:</b> somewhere ahead, an armored convoy boss known as the Rig is gathering the strongest road crews. The deeper you push into the chase, the more dangerous the opposition becomes.</p>
+     <p><i>This is original game-world lore, ready to grow with future updates.</i></p>
+    </details>
+    <details><summary>02 — How a chase works</summary><p>Your vehicle drives automatically. Aim and fire at hostile vehicles, avoid traffic and hazards, collect repair crates, and survive as long as your armor holds. Defeating enemies earns XP. Every level-up grants $500. Your score converts into cash when a run ends. Spend cash on upgrades, weapons, guns, cars and paint.</p><p>Enemy health bars show remaining health. Some enemies have shields that must be broken before the vehicle can take normal damage.</p></details>
+    <details><summary>03 — The road threats</summary><p><b>Raider:</b> common hostile sedan. <b>Pursuit interceptor:</b> fast rival that pressures your position. <b>Road tank:</b> heavily armored. <b>Sniper drone:</b> attacks from above. <b>Phantom racer:</b> elusive rival that can briefly vanish.</p><p><b>Biker:</b> quick motorcycle attacker and freight-train raider. <b>Bomber car:</b> charges to ram you. <b>Gun drone:</b> hovering gun platform. <b>Burst van:</b> unleashes bursts of fire. <b>Mine layer:</b> drops explosive hazards. <b>Shield car:</b> protected by an energy plate that must be broken first. <b>Armored Rig:</b> boss-class convoy vehicle.</p></details>
+    <details><summary>04 — Vehicles and the garage</summary><p><b>Interceptor:</b> balanced starter. <b>Neon Phantom:</b> limited hypercar with +12% armor, faster tricks, +12% jump launch and +25% trick score. <b>Muscle:</b> +20% armor. <b>Dune buggy:</b> fast tricks and big air, but 15% less armor.</p><p><b>Pickup:</b> +45% armor with slower tricks. <b>Hypercar:</b> fast tricks and +30% trick points. <b>Military Humvee:</b> +100% armor and +50% damage on all weapons. Paint colors are cosmetic.</p></details>
+    <details><summary>05 — Main guns</summary><p><b>Machine gun:</b> reliable and accurate. <b>Scattergun:</b> six pellets and clips nearby cars. <b>Autocannon:</b> heavy explosive shells. <b>Minigun:</b> rapid fire with low heat per shot. <b>Long rifle:</b> slow, high-damage piercing shots.</p><p><b>Tesla coil:</b> lightning jumps to additional enemies. <b>Beam laser:</b> sustained beam. <b>Burst rifle:</b> accurate three-round bursts. <b>Flame projector:</b> short-range fire for groups. <b>Plasma repeater:</b> rapid energy bolts with splash damage.</p></details>
+    <details><summary>06 — Special weapons</summary><p><b>Rocket:</b> standard explosive shot. <b>Seeker missile:</b> homes toward the nearest red car. <b>Cluster pod:</b> splits into six bomblets. <b>EMP pulse:</b> stuns nearby enemies and erases their shots. <b>Rail lance:</b> instant piercing beam.</p><p><b>Viper barrage:</b> three homing missiles. <b>Combat repair:</b> restores 45% of maximum armor. <b>Shockwave cannon:</b> blasts and stuns nearby enemies while clearing incoming shots. <b>Mini nuke:</b> huge road-clearing blast with a slow reload.</p><p><b>Buggy Ball:</b> giant red cannonball with a huge blast, a One Piece tribute inspired by Buggy the Clown's Buggy Ball.</p></details>
+    <details><summary>07 — Upgrades and progression</summary><p><b>Heavy rounds:</b> +25% main-gun damage per level. <b>Cooling jacket:</b> 12% less gun heat per level. <b>Armor plating:</b> +20 maximum armor per level. <b>Quick loader:</b> special reloads 13% faster per level. <b>Big warheads:</b> +25% special damage per level. <b>Bounty contract:</b> +20% cash from runs per level.</p><p>Each upgrade can be purchased up to five levels. Defeating enemies grants XP; each level-up pays a $500 bonus.</p></details>
+    <details><summary>08 — Freight-train raid</summary><p>After a chase has been underway for a while, a railway station appears. Move right toward the boarding ramp. The sequence transitions onto a moving freight train, where waves of bikers attack across the train route. Survive the raid and return to the highway.</p></details>
+    <details><summary>09 — Ramps, tricks and hazards</summary><p>Ramps launch the car into the air. Chain tricks for extra points, but land before the jump ends. Backflips and front flips can dodge enemy shots while airborne. Traffic cars are hazards. Barrels and mines are explosive dangers. Green repair crates restore armor. Shoot incoming orange projectiles to destroy them. Do not shoot civilian traffic.</p></details>
+    <details><summary>10 — Limited car gacha</summary><p>The limited drop costs $1,200 per pull. The Neon Phantom has a 5% drop chance. A non-winning pull refunds $100. Once unlocked, the Neon Phantom can be selected in the Garage.</p></details>
+    <details><summary>11 — Controls reference</summary><p><b>Mouse / keyboard:</b> move mouse to aim; hold left mouse to fire; right-click or Space launches your special. P pauses and M mutes. W jumps, A rolls, S backflips, E front flips, D spins and Q rides on two wheels.</p><p><b>Touch:</b> drag to aim and fire; use the special-weapon button for your special attack. <b>Controller:</b> sticks aim, RT fires, RB launches special, LT front flips, A jumps, X rolls, Y backflips, B spins, LB rides on two wheels, Start pauses. In menus, D-pad or left stick navigates, A selects and B goes back.</p></details>
+    <button class="btn" data-to="home">Back to menu</button>
+   </div>
+   <div class="screen" id="stop" hidden>
    <h2 id="title"></h2><p id="result"></p>
    <button class="btn main" id="again"></button>
    <button class="btn" id="toShop">Upgrades</button>
@@ -288,7 +311,7 @@ function renderShop(){
   row.append(button);$('list').append(row);
  }
 }
-function show(id){for(const n of['home','shop','gacha','help','stop','garage','arsenal'])$(n).hidden=n!==id;view={car:save.car,color:save.color};setCar(save.car,save.color);setGun(save.gun);
+function show(id){for(const n of['home','shop','gacha','help','wiki','stop','garage','arsenal'])$(n).hidden=n!==id;view={car:save.car,color:save.color};setCar(save.car,save.color);setGun(save.gun);
  if(id==='gacha')renderGacha();if(id==='garage'){reset();renderGarage()}if(id==='arsenal'){reset();renderArsenal()}$('menu').hidden=!id;$('tag').hidden=st!=='menu';stage.classList.toggle('demo',st==='menu');if(id)renderShop()}
 function toMenu(to='home'){st='menu';firing=false;gunId=null;reset();show(to)}
 let ac,noise,musicNext=0,musicStep=0,musicGain=null;
