@@ -143,6 +143,7 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
    <h1>Highway <span>Pursuit</span></h1>
    <div id="cash"></div>
    <button class="btn main" id="go">Start chase</button>
+   <button class="btn main" data-to="market">Blackline Market <span style="font-size:13px">NEW STOCK</span></button>
    <button class="btn" data-to="garage">Garage</button>
    <button class="btn" data-to="gunner">Customize gunner</button>
    <button class="btn" data-to="shop">Upgrades</button>
@@ -154,6 +155,17 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
    <button class="btn" id="hpAchievementsOpen">Achievements</button>
    <p id="padnote">Controller or Steam Deck: press any button to connect.</p>
    <p id="sub"></p>
+  </div>
+  <div class="screen" id="market" hidden style="max-height:100%;overflow-y:auto">
+   <h2>Blackline Market</h2>
+   <p><b style="color:var(--ok)">NEW STOCK // UPDATE 0.4.0</b><br>Fresh vehicles, weapons, special gear, finishes and upgrades. Buy and equip directly from this screen.</p>
+   <div id="marketCash" style="font-size:24px;font-weight:800;color:var(--ok)"></div>
+   <h3>NEW VEHICLES</h3><div id="marketCars" style="display:flex;flex-direction:column;gap:6px"></div>
+   <h3>NEW MAIN GUNS</h3><div id="marketGuns" style="display:flex;flex-direction:column;gap:6px"></div>
+   <h3>NEW SPECIAL WEAPONS</h3><div id="marketSpecials" style="display:flex;flex-direction:column;gap:6px"></div>
+   <h3>PREMIUM FINISHES</h3><div id="marketPaint" style="display:flex;flex-direction:column;gap:6px"></div>
+   <h3>NEW UPGRADES</h3><div id="marketUpgrades" style="display:flex;flex-direction:column;gap:6px"></div>
+   <button class="btn" data-to="home">Back to menu</button>
   </div>
   <div class="screen" id="gacha" hidden>
    <h2>Limited drop</h2><p>Spend $1,200 per pull. The Neon Phantom is a limited-edition hypercar with a 5% drop chance. Duplicate pulls convert into $900.</p><div id="gachaStatus" style="font-size:22px;color:var(--ok)"></div><button class="btn main" id="pull">Pull ×1 — $1,200</button><button class="btn" data-to="garage">View garage</button><button class="btn" data-to="home">Back</button>
@@ -401,17 +413,20 @@ function setGun(k){for(const c of barrel.children.slice())barrel.remove(c);const
 let tab='mg';
 function renderArsenal(){$('tabGun').className=tab==='mg'?'sel':'';$('tabSpec').className=tab==='mg'?'':'sel';
  if(tab==='mg'){$('cash4').textContent='Cash $'+save.cash;$('weapons').textContent='';
-  for(const k in GUNS){const[name,desc,price]=GUNS[k],own=save.guns.includes(k),row=document.createElement('div');row.className='up'+(save.gun===k?' sel':'');
+  const gunOrder=['slugger','arc',...Object.keys(GUNS).filter(k=>!['slugger','arc'].includes(k))];
+  for(const k of gunOrder){const[name,desc,price]=GUNS[k],own=save.guns.includes(k),row=document.createElement('div');row.className='up'+(save.gun===k?' sel':'');
    row.innerHTML=`<div style="min-width:0"><b>${name}</b><small>${desc}</small></div>`;
    const b=document.createElement('button');b.textContent=save.gun===k?'Equipped':own?'Equip':'Buy $'+price;b.disabled=save.gun===k||(!own&&save.cash<price);
    b.onclick=()=>{if(!own){save.cash-=price;save.guns.push(k)}save.gun=k;persist();setGun(k);renderArsenal()};row.append(b);$('weapons').append(row)}return}$('cash4').textContent='Cash $'+save.cash;$('weapons').textContent='';
- for(const k in WEAPONS){const[name,,desc,price,cd]=WEAPONS[k],own=save.weapons.includes(k),row=document.createElement('div');row.className='up'+(save.weapon===k?' sel':'');
+ const specialOrder=['breach','sentinel',...Object.keys(WEAPONS).filter(k=>!['breach','sentinel'].includes(k))];
+ for(const k of specialOrder){const[name,,desc,price,cd]=WEAPONS[k],own=save.weapons.includes(k),row=document.createElement('div');row.className='up'+(save.weapon===k?' sel':'');
   row.innerHTML=`<div style="min-width:0"><b>${name}</b><small>${desc}. Reload ${cd}s.</small></div>`;
   const b=document.createElement('button');b.textContent=save.weapon===k?'Equipped':own?'Equip':'Buy $'+price;b.disabled=save.weapon===k||(!own&&save.cash<price);
   b.onclick=()=>{if(!own){save.cash-=price;save.weapons.push(k)}save.weapon=k;persist();renderArsenal()};row.append(b);$('weapons').append(row)}}
 const stat=()=>CARS[st==='menu'?'cruiser':save.car];
 function renderGarage(){$('cash3').textContent='Cash $'+save.cash;$('cars').textContent='';
- for(const k in CARS){const[name,desc,price]=CARS[k],own=save.cars.includes(k),limited=k==='phantom',row=document.createElement('div');row.className='up'+(view.car===k?' sel':'');
+ const carOrder=['trail','vortex','warden',...Object.keys(CARS).filter(k=>!['trail','vortex','warden'].includes(k))];
+ for(const k of carOrder){const[name,desc,price]=CARS[k],own=save.cars.includes(k),limited=k==='phantom',row=document.createElement('div');row.className='up'+(view.car===k?' sel':'');
   const info=document.createElement('div');info.className='info';info.innerHTML=`<b>${name}</b><small>${desc}</small>`;info.onclick=()=>preview(k,view.color);
   const b=document.createElement('button');b.textContent=save.car===k?'Driving':own?'Drive':limited?'Get from Limited Gacha':'Buy $'+price;b.disabled=save.car===k||(!own&&(limited||save.cash<price));
   b.onclick=()=>{if(!own){save.cash-=price;save.cars.push(k)}save.car=k;persist();preview(k,view.color)};row.append(info,b);$('cars').append(row)}
@@ -521,7 +536,8 @@ function renderShop(){
  $('cash').textContent=money+(best?'  ·  Best '+best:'');
  $('cash2').textContent=money;
  $('list').textContent='';
- for(const[k,name,desc,base]of UPS){
+ const upgradeOrder=['trigger','guard',...UPS.map(x=>x[0]).filter(k=>!['trigger','guard'].includes(k))];
+ for(const k of upgradeOrder){const[,name,desc,base]=UPS.find(x=>x[0]===k);
   const l=Math.min(MAX,+save.lv[k]||0),cost=base*(l+1),row=document.createElement('div');
   row.className='up';
   row.innerHTML=`<div><b>${name}</b><small>${desc}</small><span class="pips">${'■'.repeat(l)}${'□'.repeat(MAX-l)}</span></div>`;
@@ -532,8 +548,56 @@ function renderShop(){
   row.append(button);$('list').append(row);
  }
 }
-function show(id){for(const n of['home','shop','contracts','gacha','help','wiki','stop','garage','gunner','arsenal'])$(n).hidden=n!==id;view={car:save.car,color:save.color};setCar(save.car,save.color);setGun(save.gun);
- if(id==='gacha')renderGacha();if(id==='contracts')renderDailyContracts();if(id==='garage'){reset();renderGarage()}if(id==='gunner'){reset();renderGunner()}if(id==='arsenal'){reset();renderArsenal()}$('menu').hidden=!id;$('tag').hidden=st!=='menu';stage.classList.toggle('demo',st==='menu');if(id)renderShop()}
+
+function renderMarket(){
+ $('marketCash').textContent='Available cash: $'+save.cash;
+ const row=(rootId,name,desc,label,disabled,click)=>{
+  const root=$(rootId),item=document.createElement('div');item.className='up';
+  const info=document.createElement('div');info.style.minWidth='0';
+  const title=document.createElement('b');title.textContent=name;
+  const small=document.createElement('small');small.textContent=desc;
+  info.append(title,small);
+  const button=document.createElement('button');button.textContent=label;button.disabled=disabled;button.onclick=click;
+  item.append(info,button);root.append(item);
+ };
+ ['marketCars','marketGuns','marketSpecials','marketPaint','marketUpgrades'].forEach(id=>$(id).textContent='');
+ for(const k of ['trail','vortex','warden']){
+  const[name,desc,price]=CARS[k],own=save.cars.includes(k),driving=save.car===k;
+  row('marketCars',name,desc,driving?'Driving':own?'Drive':'Buy $'+price,driving||(!own&&save.cash<price),()=>{
+   if(!own){save.cash-=price;save.cars.push(k)}
+   save.car=k;view={car:k,color:save.color};persist();setCar(k,save.color);renderMarket();renderGarage();
+  });
+ }
+ for(const k of ['slugger','arc']){
+  const[name,desc,price]=GUNS[k],own=save.guns.includes(k),equipped=save.gun===k;
+  row('marketGuns',name,desc,equipped?'Equipped':own?'Equip':'Buy $'+price,equipped||(!own&&save.cash<price),()=>{
+   if(!own){save.cash-=price;save.guns.push(k)}
+   save.gun=k;persist();setGun(k);renderMarket();renderArsenal();
+  });
+ }
+ for(const k of ['breach','sentinel']){
+  const[name,,desc,price]=WEAPONS[k],own=save.weapons.includes(k),equipped=save.weapon===k;
+  row('marketSpecials',name,desc,equipped?'Equipped':own?'Equip':'Buy $'+price,equipped||(!own&&save.cash<price),()=>{
+   if(!own){save.cash-=price;save.weapons.push(k)}
+   save.weapon=k;persist();renderMarket();renderArsenal();
+  });
+ }
+ for(const name of ['Neon orange','Ice chrome','Blackline camo']){
+  const i=PAINT.findIndex(p=>p[0].toLowerCase()===name.toLowerCase()),[paintName]=PAINT[i],price=PAINT[i][2],own=save.colors.includes(i),selected=save.color===i;
+  row('marketPaint',paintName+' finish','Premium garage paint finish',selected?'Applied':own?'Apply':'Buy $'+price,selected||(!own&&save.cash<price),()=>{
+   if(!own){save.cash-=price;save.colors.push(i)}
+   save.color=i;view={car:save.car,color:i};persist();setCar(save.car,i);renderMarket();renderGarage();
+  });
+ }
+ for(const k of ['trigger','guard']){
+  const[,name,desc,base]=UPS.find(x=>x[0]===k),level=Math.min(MAX,+save.lv[k]||0),cost=base*(level+1);
+  row('marketUpgrades',name,desc+'  •  Level '+level+'/'+MAX,level>=MAX?'Maxed':'Buy $'+cost,level>=MAX||save.cash<cost,()=>{
+   save.cash-=cost;save.lv[k]=level+1;persist();renderMarket();renderShop();
+  });
+ }
+}
+function show(id){for(const n of['home','market','shop','contracts','gacha','help','wiki','stop','garage','gunner','arsenal'])$(n).hidden=n!==id;view={car:save.car,color:save.color};setCar(save.car,save.color);setGun(save.gun);
+ if(id==='market')renderMarket();if(id==='gacha')renderGacha();if(id==='contracts')renderDailyContracts();if(id==='garage'){reset();renderGarage()}if(id==='gunner'){reset();renderGunner()}if(id==='arsenal'){reset();renderArsenal()}$('menu').hidden=!id;$('tag').hidden=st!=='menu';stage.classList.toggle('demo',st==='menu');if(id)renderShop()}
 function toMenu(to='home'){st='menu';firing=false;gunId=null;reset();show(to)}
 let ac,noise,musicNext=0,musicStep=0,musicGain=null,sfxGain=null;
 function audio(){try{

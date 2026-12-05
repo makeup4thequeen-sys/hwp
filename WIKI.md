@@ -199,3 +199,8 @@ Neon Orange ($750), Ice Chrome ($950) and Blackline Camo ($1,500) join the exist
 - **Reactive plating:** 4% less incoming impact and shot damage per level, up to ten levels (first level $450).
 
 All purchases use the existing cash balance and local/cloud save records. Existing vehicles, weapons, paint and upgrades remain available.
+
+
+## Blackline Market (0.4.0)
+
+The main menu now includes a dedicated Blackline Market screen. It lists the new stock first and lets players purchase and equip the new vehicles, main guns, special weapons and premium paint directly without hunting through the older lists. The same new items are also prioritized at the top of the Garage and Arsenal lists, and the new upgrades are prioritized in Upgrades.
