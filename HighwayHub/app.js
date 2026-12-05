@@ -4,6 +4,7 @@
   let supabase = null, mode = "signin", session = null, games = [];
   const configured = !!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
   if (configured) supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  if (supabase) window.HIGHWAY_HUB_SUPABASE = supabase;
   const toast = message => { const el=$("toast"); el.textContent=message; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),3000); };
   const notice = (message,error=false) => { const el=$("authNotice");el.textContent=message;el.classList.remove("hidden","error");if(error)el.classList.add("error"); };
   const hideNotice = () => $("authNotice").classList.add("hidden");
