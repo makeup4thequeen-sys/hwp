@@ -100,4 +100,9 @@ if(client){
  client.auth.getSession().then(r=>{if(r.error)throw r.error;session=r.data.session;ui();if(session)load()}).catch(e=>msg("Could not restore account session: "+e.message,true));
 }else ui();
 render();
+const loreScript=document.createElement("script");
+loreScript.src="lore-expansion.js";
+loreScript.defer=true;
+document.head.appendChild(loreScript);
+
 })();
