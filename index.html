@@ -163,7 +163,7 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
    <p>Your driver handles the wheel. You handle the gun. Run down the red cars for as long as your armor holds.</p>
    <p>Aim with the mouse and hold to fire. Right-click or Space fires your special weapon. Buy new ones in Garage, under Arsenal. P pauses; the SOUND button or M toggles audio. On a phone, drag to aim and fire.</p>
    <p>Hit a ramp or press W to get airborne, then A to barrel roll, S to backflip, E to front flip or D to spin. A backflip or front flip dodges enemy shots until you land. Chain tricks for more points, but finish before you land. Q rides on two wheels. Jumping also dodges shots and obstacles.</p>
-   <p>New enemies appear as you rack up kills: bikers, bomber cars that charge you, gun drones, burst vans, mine layers and shield cars. Break a shield before you can hurt the car behind it.</p>
+   <p>New enemies appear as you rack up kills: bikers, bomber cars that charge you, gun drones, burst vans, mine layers, shield cars, Lancer drones, EMP bruisers and spike-layer trucks. Break shields, dodge laser locks, escape EMP pulses and steer around spike strips.</p>
    <p>Enemy health shows above each car. Buy new main guns in Garage, under Arsenal.</p>
    <p>Shoot incoming orange shots out of the air. Shoot green crates to repair. Leave civilians alone.</p>
    <p>Controller: sticks aim, RT fires, RB launches a rocket, LT front flips, A jumps, X rolls, Y backflips, B spins, LB rides on two wheels, Start pauses. In menus, move with the D-pad or left stick, A selects and B goes back.</p>
@@ -181,7 +181,7 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
     </details>
     <details><summary>02 — How a chase works</summary><p>Your vehicle drives automatically. Aim and fire at hostile vehicles, avoid traffic and hazards, collect repair crates, and survive as long as your armor holds. Defeating enemies earns XP. Every level-up grants $500. Your score converts into cash when a run ends. Spend cash on upgrades, weapons, guns, cars and paint.</p><p>Enemy health bars show remaining health. Some enemies have shields that must be broken before the vehicle can take normal damage.</p></details>
     <details><summary>03 — The road threats</summary><p><b>Raider:</b> common hostile sedan. <b>Pursuit interceptor:</b> fast rival that pressures your position. <b>Road tank:</b> heavily armored. <b>Sniper drone:</b> attacks from above. <b>Phantom racer:</b> elusive rival that can briefly vanish.</p><p><b>Biker:</b> quick motorcycle attacker and freight-train raider. <b>Bomber car:</b> charges to ram you. <b>Gun drone:</b> hovering gun platform. <b>Burst van:</b> unleashes bursts of fire. <b>Mine layer:</b> drops explosive hazards. <b>Shield car:</b> protected by an energy plate that must be broken first. <b>Armored Rig:</b> boss-class convoy vehicle.</p></details>
-    <details><summary>04 — Vehicles and the garage</summary><p><b>Interceptor:</b> balanced starter. <b>Neon Phantom:</b> limited hypercar with +12% armor, faster tricks, +12% jump launch and +25% trick score. <b>Muscle:</b> +20% armor. <b>Dune buggy:</b> fast tricks and big air, but 15% less armor.</p><p><b>Pickup:</b> +45% armor with slower tricks. <b>Hypercar:</b> fast tricks and +30% trick points. <b>Military Humvee:</b> +100% armor and +50% damage on all weapons. Paint colors are cosmetic.</p></details>
+    <details><summary>04 — Specialized enemy units</summary><p><b>Lancer drone:</b> marks your lane with a blue targeting beam, then fires a high-damage red laser. Change lanes or jump before the lock completes.</p><p><b>EMP bruiser:</b> releases a cyan electromagnetic pulse around itself. Stay outside its radius or jump to avoid the blast; a hit briefly interrupts firing and knocks your vehicle sideways.</p><p><b>Spike-layer truck:</b> drops a wide strip of road spikes behind it. The strip is a ground hazard, so change lanes or jump over it.</p></details>\n    <details><summary>04 — Vehicles and the garage</summary><p><b>Interceptor:</b> balanced starter. <b>Neon Phantom:</b> limited hypercar with +12% armor, faster tricks, +12% jump launch and +25% trick score. <b>Muscle:</b> +20% armor. <b>Dune buggy:</b> fast tricks and big air, but 15% less armor.</p><p><b>Pickup:</b> +45% armor with slower tricks. <b>Hypercar:</b> fast tricks and +30% trick points. <b>Military Humvee:</b> +100% armor and +50% damage on all weapons. Paint colors are cosmetic.</p></details>
     <details><summary>05 — Main guns</summary><p><b>Machine gun:</b> reliable and accurate. <b>Scattergun:</b> six pellets and clips nearby cars. <b>Autocannon:</b> heavy explosive shells. <b>Minigun:</b> rapid fire with low heat per shot. <b>Long rifle:</b> slow, high-damage piercing shots.</p><p><b>Tesla coil:</b> lightning jumps to additional enemies. <b>Beam laser:</b> sustained beam. <b>Burst rifle:</b> accurate three-round bursts. <b>Flame projector:</b> short-range fire for groups. <b>Plasma repeater:</b> rapid energy bolts with splash damage.</p></details>
     <details><summary>06 — Special weapons</summary><p><b>Rocket:</b> standard explosive shot. <b>Seeker missile:</b> homes toward the nearest red car. <b>Cluster pod:</b> splits into six bomblets. <b>EMP pulse:</b> stuns nearby enemies and erases their shots. <b>Rail lance:</b> instant piercing beam.</p><p><b>Viper barrage:</b> three homing missiles. <b>Combat repair:</b> restores 45% of maximum armor. <b>Shockwave cannon:</b> blasts and stuns nearby enemies while clearing incoming shots. <b>Mini nuke:</b> huge road-clearing blast with a slow reload.</p><p><b>Buggy Ball:</b> giant red cannonball with a huge blast, a One Piece tribute inspired by Buggy the Clown's Buggy Ball.</p></details>
     <details><summary>07 — Upgrades and progression</summary><p><b>Heavy rounds:</b> +25% main-gun damage per level. <b>Cooling jacket:</b> 12% less gun heat per level. <b>Armor plating:</b> +20 maximum armor per level. <b>Quick loader:</b> special reloads 13% faster per level. <b>Big warheads:</b> +25% special damage per level. <b>Bounty contract:</b> +20% cash from runs per level.</p><p>Each upgrade can be purchased up to five levels. Defeating enemies grants XP; each level-up pays a $500 bonus.</p></details>
@@ -468,15 +468,15 @@ function wallyFlash(){
 
 function add(type,mesh,x,z,o){const e=Object.assign({type,mesh,x,z,y:0,r:1.2,dead:false},o);mesh.traverse(m=>m.userData.e=e);ents.push(e);return e}
 /* name, kills to unlock, base hp, points, width */
-const FOES={sedan:['Raider',0,14,300,2.1],interceptor:['Pursuit interceptor',13,22,650,2.2],tank:['Road tank',17,65,1100,3.1],sniper:['Sniper drone',20,15,850,1.8],phantom:['Phantom racer',24,30,1300,2.2],biker:['Biker',2,6,250,1],kami:['Bomber car',3,9,350,2.1],drone:['Gun drone',5,8,400,2],van:['Burst van',7,24,500,2.3],mine:['Mine layer',9,20,500,2.3],shield:['Shield car',11,14,600,2.1],rig:['Armored rig',999999,70,2000,3]};
+const FOES={sedan:['Raider',0,14,300,2.1],interceptor:['Pursuit interceptor',13,22,650,2.2],tank:['Road tank',17,65,1100,3.1],sniper:['Sniper drone',20,15,850,1.8],phantom:['Phantom racer',24,30,1300,2.2],biker:['Biker',2,6,250,1],kami:['Bomber car',3,9,350,2.1],drone:['Gun drone',5,8,400,2],van:['Burst van',7,24,500,2.3],mine:['Mine layer',9,20,500,2.3],shield:['Shield car',11,14,600,2.1],laser:['Lancer drone',15,18,900,1.7],emp:['EMP bruiser',18,32,950,2.6],spike:['Spike-layer truck',22,28,1050,2.5],rig:['Armored rig',999999,70,2000,3]};
 let seen={sedan:1};
 function foeModel(k){
  if(k==='sedan')return car([0xe03a3a,0xd94a1f,0xc42d6b][Math.random()*3|0]);
  if(k==='interceptor'){const m=car(0x202c42);box(m,.35,.12,4.2,0x19e0ff,-.55,1.1,0,true);box(m,.35,.12,4.2,0x19e0ff,.55,1.1,0,true);return m}
  if(k==='tank'){const m=car(0x59633f,true);box(m,3.5,.35,5,0x333b2b,0,2.9,0);box(m,.7,.7,2.8,0x252c22,0,3.3,-1);return m}
- if(k==='sniper'){const m=foeModel('drone');box(m,.12,.12,3,0xff4d4d,0,.1,-1.7,true);return m}
+ if(k==='sniper'||k==='laser'){const m=foeModel('drone');box(m,.12,.12,3,k==='laser'?0x55eaff:0xff4d4d,0,.1,-1.7,true);if(k==='laser')box(m,1.5,.12,.12,0x55eaff,0,.15,0,true);return m}
  if(k==='phantom'){const m=car(0x4b1d79);box(m,2.4,.12,4.5,0x19e0ff,0,1.2,0,true);return m}
- if(k==='rig'){const m=car(0x8e1f2f,true);box(m,.5,.5,1,0x111111,0,3.2,1);return m}
+ if(k==='emp'){const m=car(0x263e55,true);box(m,2.4,.25,2.5,0x19e0ff,0,2.3,-.4,true);for(const x of[-1,1])box(m,.25,1.1,.25,0x19e0ff,x,2.1,.2,true);return m}\n if(k==='spike'){const m=car(0x424b32,true);box(m,2.8,.25,2.5,0x30352b,0,2.2,-.3);for(const x of[-1,0,1])box(m,.16,.7,.16,0xffc02e,x,2.7,.2,true);return m}\n if(k==='rig'){const m=car(0x8e1f2f,true);box(m,.5,.5,1,0x111111,0,3.2,1);return m}
  if(k==='biker'||k==='drone'){const g=new T.Group();g.wheels=[];g.rotors=[];
   if(k==='biker'){for(const z of[-.9,.9]){const w=new T.Group();w.position.set(0,.45,z);box(w,.25,.85,.5,0x0a0a0c,0,0,0);box(w,.25,.5,.85,0x0a0a0c,0,0,0);g.add(w);g.wheels.push(w)}
    box(g,.45,.4,1.7,0xff5a1f,0,.8,0);box(g,.55,.8,.4,0x1c2230,0,1.45,.1);box(g,.42,.42,.42,0xe03a3a,0,2.05,-.05);box(g,.25,.15,.1,0xff2a2a,0,.9,.95,true)}
@@ -493,17 +493,31 @@ function spawnEnemy(boss,forcedKind){
  let k=boss?'rig':forcedKind||open.find(k=>!seen[k])||(Math.random()<.25?'sedan':open[Math.random()*open.length|0]);
  if(!boss&&!seen[k]){seen[k]=1;say('New threat: '+FOES[k][0],2.2)}
  const[,,base,,width]=FOES[k],m=foeModel(k),h=boss?base+lvl*25:base+lvl*(k==='biker'||k==='drone'?1.5:3);
- const e=add('enemy',m,R(-6,6),-150,{kind:k,boss,hp:h,max:h,tz:boss?-26:-R(14,34),tx:R(-6,6),think:0,shoot:R(1.5,3),w:width,v:0,fuse:R(2,3.5),drop:2,y:k==='drone'?4.5:0});
+ const e=add('enemy',m,R(-6,6),-150,{kind:k,boss,hp:h,max:h,tz:boss?-26:-R(14,34),tx:R(-6,6),think:0,shoot:R(1.5,3),w:width,v:0,fuse:R(2,3.5),drop:2,y:(k==='drone'||k==='sniper'||k==='laser')?4.5:0,empCd:R(3,5),spikeCd:R(2,3),laserCd:R(2,3),laserAim:0});
  if(k==='shield'){const p=new T.Mesh(boxG,new T.MeshBasicMaterial({color:0x19e0ff,transparent:true,opacity:.4,depthWrite:false}));p.scale.set(2.8,2,.15);p.position.set(0,1.4,2.7);p.userData.e=e;m.add(p);e.plate=p;e.shield=22+lvl*4}}
 function dropMine(e){const g=new T.Group();box(g,1.3,.5,1.3,0x2b3118,0,.35,0);box(g,.6,.35,.6,0xff2a2a,0,.75,0,true);scene.add(g);add('barrel',g,e.x,e.z+3.2,{w:1.4,hp:2,rel:1})}
 function enemyAct(e,dt,lvl){
- if(e.kind==='drone'||e.kind==='sniper'){e.y=4.3+Math.sin(time*3+e.max)*.7;if(e.mesh.rotors)e.mesh.rotors.forEach(r=>r.rotation.y+=dt*40)}
+ if(e.kind==='drone'||e.kind==='sniper'||e.kind==='laser'){e.y=4.3+Math.sin(time*3+e.max)*.7;if(e.mesh.rotors)e.mesh.rotors.forEach(r=>r.rotation.y+=dt*40)}
  if(e.kind==='interceptor'||e.kind==='phantom'){e.tx=clamp(meX+(meX>e.x?-2.5:2.5),-6,6);if(e.kind==='phantom'&&Math.random()<dt*.18){e.mesh.visible=false;setTimeout(()=>{if(!e.dead)e.mesh.visible=true},220)}}
  if(e.kind==='tank')e.shoot=Math.max(e.shoot,2.8);
  if(e.charging){e.tx=e.z<-12?meX:e.tx;e.z+=22*dt;
   if(e.z>-3.6&&e.z<3&&Math.abs(e.x-meX)<2.1&&air<1.5){boom(e.mesh.position.clone().setY(1),true);kill(e);damage(20)}else if(e.z>10)kill(e);return}
  if(e.kind==='kami'){if(e.z>-45){e.fuse-=dt;if(e.fuse<=0){e.charging=true;say('Bomber charging. Shoot or jump!',1.4);snd(2200,.4,.35)}}return}
  if(e.kind==='mine'){e.drop-=dt;if(e.drop<=0&&e.z<-14&&e.z>-60){dropMine(e);e.drop=Math.max(1.6,3.2-lvl*.2)}return}
+ if(e.kind==='laser'){
+  e.laserCd-=dt;
+  if(e.laserCd<=0&&e.z>-48){e.laserCd=4.8;e.laserAim=.72;e.laserX=meX;say('LANCER LOCKING ON // BREAK LINE',1.1)}
+  if(e.laserAim>0){e.laserAim-=dt;const a=e.mesh.position.clone().setY(e.y),b=new T.Vector3(e.laserX+bend(0),.7,0);tracer(a,b,0x55eaff,.055,.06);if(e.laserAim<=0){tracer(a,b,0xff3344,.22,.22);if(Math.abs(meX-e.laserX)<1.25&&air<2)damage(13);else say('Lancer beam evaded',.9)}}
+  return
+ }
+ if(e.kind==='emp'){
+  e.empCd-=dt;
+  if(e.empCd<=0&&e.z>-48){e.empCd=5.8;say('EMP PULSE // MOVE AWAY',1.2);spark(e.mesh.position.clone().setY(1.4),26,0x19e0ff,.8,13);if(Math.abs(meX-e.x)<4.2&&air<2){damage(9);meX=clamp(meX+(meX>=e.x?2.2:-2.2),-6,6);firing=false;setTimeout(()=>{if(st==='play')firing=true},650)}}return
+ }
+ if(e.kind==='spike'){
+  e.spikeCd-=dt;
+  if(e.spikeCd<=0&&e.z<-13&&e.z>-52){e.spikeCd=3.6;const g=new T.Group();for(let i=0;i<7;i++){const x=(i-3)*.62;box(g,.12,.55,.75,0xffc02e,x,.34,0,true);box(g,.25,.12,.9,0x252b32,x,.08,0)}scene.add(g);add('barrel',g,e.x,e.z+5,{w:4.8,hp:3,rel:1});say('SPIKE STRIP DEPLOYED',1)}return
+ }
  e.shoot-=dt;if(e.shoot>0||e.z<-50)return;
  const volley=e.kind==='van'?[-2.2,0,2.2]:e.boss?[0,R(-2,2)]:[R(-.6,.6)];
  volley.forEach((ox,i)=>{enemyShot(e);const shot=ents[ents.length-1];shot.ox=ox;shot.dur+=i*.18;if(e.kind==='biker')shot.dur=1.5});
