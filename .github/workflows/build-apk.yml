@@ -31,9 +31,8 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SUPABASE_URL: https://gkqludtxqahnpmzhwfkn.supabase.co
         run: |
-          curl --fail --silent --show-error \
+          curl --fail-with-body --silent --show-error \
             -X POST "$SUPABASE_URL/storage/v1/object/game-downloads/HighwayPursuit.apk" \
-            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
             -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
             -H "Content-Type: application/vnd.android.package-archive" \
             -H "x-upsert: true" \
