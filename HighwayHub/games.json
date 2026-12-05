@@ -7,14 +7,15 @@
       "title": "Highway Pursuit",
       "studio": "Highway Studios",
       "genre": "Action",
-      "version": "0.1.0",
-      "description": "A high-speed on-rails shooter. Lock on, open fire, and survive the pursuit.",
+      "version": "0.3.3",
+      "description": "A high-speed highway shooter. Battle enemy vehicles, pull off aerial tricks, and intercept freight trains.",
       "packageName": "com.highwaypursuit.game",
       "minimumAndroidVersion": 8,
-      "apkUrl": "",
+      "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
-        "First Highway Hub catalog entry.",
-        "Download link will appear when a signed Highway Pursuit APK is published."
+        "Cinematic freight-train intercept; the player stays on the highway.",
+        "Persistent gunner outfit, skin tone, and headgear customization.",
+        "Improved synthesized sound effects and sound toggle."
       ]
     }
   ]
