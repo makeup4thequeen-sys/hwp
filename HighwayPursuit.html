@@ -194,7 +194,7 @@ function playerModel(type,color){const g=car(color);const wheels=g.wheels;
 function setCar(type,color){if(model)me.remove(model);model=playerModel(type,PAINT[color][1]);model.position.set(0,-1,0);me.add(model);model.add(gunner)}
 
 let rampT=4,ents=[],fx=[],st='menu',hp,heat,hot,score,kills,time,rocketCd,spawnT,hazT,shake,msgT=0,combo,comboT,firing=false,fireCd=0,meX=0,meV=0,muted=false,bossNext;
-let trainGroup=null,trainWheels=[],trainActive=false,trainPlayed=false,trainTimer=0;
+let trainGroup=null,trainWheels=[],trainActive=false,trainPlayed=false,trainTimer=0,trainPhase='',stationGroup=null,boardingRamp=null,trainSpawnTimer=0,trainWaveCount=0;
 let best=0;try{best=+localStorage.getItem('hp-best')||0}catch(e){}
 const mouse=new T.Vector2(0,.1),ray=new T.Raycaster(),aim=new T.Vector3();
 
@@ -328,9 +328,9 @@ function foeModel(k){
  if(k==='van'){box(m,2.3,1.5,2.8,0x6f35a8,0,1.85,.6);for(const x of[-.7,0,.7])box(m,.22,.22,.8,0x111111,x,2.2,2.2)}
  if(k==='mine'){box(m,2.3,.15,1.6,0x2b3118,0,1.2,1.4);for(const x of[-.65,0,.65])box(m,.5,.45,.5,0xff2a2a,x,1.5,1.6,true)}
  return m}
-function spawnEnemy(boss){
+function spawnEnemy(boss,forcedKind){
  const lvl=Math.floor(kills/5),open=Object.keys(FOES).filter(k=>k!=='rig'&&(st==='menu'||FOES[k][1]<=kills));
- let k=boss?'rig':open.find(k=>!seen[k])||(Math.random()<.25?'sedan':open[Math.random()*open.length|0]);
+ let k=boss?'rig':forcedKind||open.find(k=>!seen[k])||(Math.random()<.25?'sedan':open[Math.random()*open.length|0]);
  if(!boss&&!seen[k]){seen[k]=1;say('New threat: '+FOES[k][0],2.2)}
  const[,,base,,width]=FOES[k],m=foeModel(k),h=boss?base+lvl*25:base+lvl*(k==='biker'||k==='drone'?1.5:3);
  const e=add('enemy',m,R(-6,6),-150,{kind:k,boss,hp:h,max:h,tz:boss?-26:-R(14,34),tx:R(-6,6),think:0,shoot:R(1.5,3),w:width,v:0,fuse:R(2,3.5),drop:2,y:k==='drone'?4.5:0});
@@ -393,7 +393,7 @@ function stunts(dt){hopCd-=dt;
   if(st==='menu'&&!trick&&!demoTricked&&vy>6){demoTricked=true;action(['KeyA','KeyS','KeyD','KeyE'][Math.random()*4|0])}
   if(air<=0&&vy<0)land()}
  if(wheelT>0){wheelT-=dt;if(wheelT<=0){score+=Math.round(150*stat()[6]);say('Two wheels  +'+Math.round(150*stat()[6]),1)}}}
-function reset(){if(trainGroup){scene.remove(trainGroup);trainGroup=null;trainWheels=[]}trainActive=false;trainPlayed=false;trainTimer=0;$('trainStatus').textContent='';$('bars').textContent='';wallyGlow=0;$('speedsterFlash').style.opacity=0;seen={sedan:1};air=vy=hopCd=wheelT=0;flying=false;trick=null;done=[];onRamp=null;rampT=4;for(const e of ents)scene.remove(e.mesh);for(const f of fx)scene.remove(f.m);ents=[];fx=[];maxHp=Math.round((100+20*L('armor'))*stat()[3]);hp=maxHp;msgT=0;banked=st==='menu';heat=0;hot=false;score=kills=time=shake=rocketCd=comboT=0;combo=1;spawnT=.5;hazT=2;meX=meV=0;bossNext=5}
+function reset(){if(trainGroup){scene.remove(trainGroup);trainGroup=null;trainWheels=[]}trainActive=false;trainPlayed=false;trainTimer=0;trainPhase='';trainSpawnTimer=0;trainWaveCount=0;if(stationGroup){scene.remove(stationGroup);stationGroup=null}if(boardingRamp){scene.remove(boardingRamp);boardingRamp=null}if(trainGroup){scene.remove(trainGroup);trainGroup=null;trainWheels=[]}$('trainStatus').textContent='';$('bars').textContent='';wallyGlow=0;$('speedsterFlash').style.opacity=0;seen={sedan:1};air=vy=hopCd=wheelT=0;flying=false;trick=null;done=[];onRamp=null;rampT=4;for(const e of ents)scene.remove(e.mesh);for(const f of fx)scene.remove(f.m);ents=[];fx=[];maxHp=Math.round((100+20*L('armor'))*stat()[3]);hp=maxHp;msgT=0;banked=st==='menu';heat=0;hot=false;score=kills=time=shake=rocketCd=comboT=0;combo=1;spawnT=.5;hazT=2;meX=meV=0;bossNext=5}
 
 function pick(){ray.setFromCamera(mouse,cam);
  const hits=ray.intersectObjects(ents.filter(e=>!e.dead&&e.type!=='ramp').map(e=>e.mesh),true);
@@ -477,6 +477,26 @@ function spawnRamp(){const g=new T.Group(),x=[-4,0,4][Math.random()*3|0];
  for(const t of[-2,0,2]){const m=box(g,3.4,.05,.45,0xffa42b,0,1.02-t*.3,t,true);m.rotation.x=.29}
  for(const px of[-1.5,1.5]){box(g,.25,1.7,.25,0x59606e,px,.85,-2.8);box(g,.25,.9,.25,0x59606e,px,.45,0)}
  scene.add(g);add('ramp',g,x,-210,{w:3.4,hp:1e9,rel:1})}
+function buildStation(){
+ if(stationGroup)scene.remove(stationGroup);
+ const g=new T.Group();
+ // A proper rail-side platform, canopy, warning lights and station sign.
+ box(g,15,.35,72,0x343d49,12,.05,-35);
+ for(const z of[-65,-5])for(const x of[7,17]){box(g,.45,8,.45,0x586575,x,4,z);box(g,11,.35,1.2,0x303b49,12,8,z)}
+ box(g,10,1.2,.5,0x182332,12,7.1,-34);
+ box(g,8,.16,.2,0xffb32e,12,7.12,-34,true);
+ for(const z of[-58,-34,-10]){box(g,.5,2,.5,0x202a38,6.2,1,z);box(g,.7,.2,.7,0xff2b32,6.2,2.2,z,true)}
+ for(const x of[7,17])for(const z of[-62,-8])box(g,.25,1.2,.25,0xffb32e,x,.8,z,true);
+ scene.add(g);stationGroup=g;
+}
+function buildBoardingRamp(){
+ if(boardingRamp)scene.remove(boardingRamp);
+ const g=new T.Group();
+ const deck=box(g,7,.28,11,0x9aa7b5,3.2,.55,-8);deck.rotation.z=-.08;
+ for(let z=-12;z<=-3;z+=1.5)box(g,6.9,.08,.18,0xffb32e,3.2,.78,z,true);
+ for(const x of[0,6.4]){box(g,.25,1.1,.25,0x4a5664,x,.55,-13);box(g,.25,.9,.25,0x4a5664,x,.45,-3)}
+ scene.add(g);boardingRamp=g;
+}
 function buildTrain(){
  if(trainGroup)scene.remove(trainGroup);
  const g=new T.Group();trainWheels=[];
@@ -510,7 +530,7 @@ function buildTrain(){
   box(g,18,.22,.65,0x4b382d,0,-1.05,z);
  }
  for(const x of[-4.2,4.2])box(g,.28,.35,260,0x66727f,x,-.83,0);
- scene.add(g);trainGroup=g;
+ scene.add(g);g.position.x=11;trainGroup=g;
 }
 function drive(dt){/* AI driver: score candidate positions, avoid hazards, trail the target */
  const tgt=ents.filter(e=>!e.dead&&e.type==='enemy').sort((a,b)=>b.z-a.z)[0];
@@ -559,19 +579,22 @@ function update(dt){
  time+=dt;dist+=speed*dt;
  curve=Math.sin(dist*.0031)*Math.sin(dist*.0013+1)*1.6;slope=Math.sin(dist*.0022+2)*.8;
  const off=dist%(SL*N);
- slices.forEach((s,i)=>{let z=(i*SL+off)%(SL*N)-SL*(N-4);s.position.set(bend(z),hill(z),z);s.rotation.y=-Math.atan(2*curve*z*.0001);s.visible=!trainActive});
- if(trainActive){trainTimer-=dt;trainWheels.forEach(w=>w.rotation.x-=dt*18);if(trainTimer<=0){trainActive=false;if(trainGroup){scene.remove(trainGroup);trainGroup=null;trainWheels=[]}say('Back on the highway',2.2)}}
- $('trainStatus').textContent=trainActive?'FREIGHT TRAIN  //  '+Math.ceil(trainTimer)+'s':'';
+ slices.forEach((s,i)=>{let z=(i*SL+off)%(SL*N)-SL*(N-4);s.position.set(bend(z),hill(z),z);s.rotation.y=-Math.atan(2*curve*z*.0001);s.visible=true});
+ if(trainPhase==='station'){trainTimer-=dt;if(trainTimer<=0){trainPhase='boarding';trainTimer=3.2;buildTrain();buildBoardingRamp();say('BOARDING RAMP DEPLOYED',2);shake=Math.max(shake,.35)}}
+ else if(trainPhase==='boarding'){trainTimer-=dt;meX+=(5.2-meX)*Math.min(1,dt*1.8);if(trainTimer<=0){trainPhase='raid';trainActive=true;trainTimer=38;trainSpawnTimer=1;trainWaveCount=0;if(stationGroup){scene.remove(stationGroup);stationGroup=null}if(boardingRamp){scene.remove(boardingRamp);boardingRamp=null}say('FREIGHT TRAIN RAID  •  MOTORCYCLE GANG INBOUND',3);for(let i=0;i<5;i++)spawnEnemy(false,'biker');shake=Math.max(shake,.7)}}
+ else if(trainPhase==='raid'){trainTimer-=dt;trainSpawnTimer-=dt;trainWheels.forEach(w=>w.rotation.x-=dt*24);if(trainSpawnTimer<=0&&trainWaveCount<4){for(let i=0;i<4;i++)spawnEnemy(false,'biker');trainWaveCount++;trainSpawnTimer=7.5;say('MORE RIDERS CLOSING IN',1.6)}if(trainTimer<=0){trainPhase='exit';trainTimer=3.2;say('CLEAR THE TRAIN  •  RETURN TO HIGHWAY',2.5)}}
+ else if(trainPhase==='exit'){trainTimer-=dt;meX+=(0-meX)*Math.min(1,dt*1.5);if(trainTimer<=0){trainActive=false;trainPhase='';if(trainGroup){scene.remove(trainGroup);trainGroup=null;trainWheels=[]}say('BACK ON THE HIGHWAY',2.4)}}
+ $('trainStatus').textContent=trainPhase==='station'?'RAILWAY STATION // APPROACH':trainPhase==='boarding'?'BOARDING FREIGHT TRAIN':trainPhase==='raid'?'FREIGHT TRAIN RAID // '+Math.ceil(trainTimer)+'s':trainPhase==='exit'?'RETURNING TO HIGHWAY':'';
  const garage=(!$('garage').hidden||!$('arsenal').hidden)&&demo;
  if(playing&&!garage){
-  if(!demo&&!trainPlayed&&time>=24){trainPlayed=true;trainActive=true;trainTimer=30;buildTrain();say('FREIGHT TRAIN AHEAD  •  BOARD THE TRAIN',3.2);shake=Math.max(shake,.25)}
+  if(!demo&&!trainPlayed&&time>=24){trainPlayed=true;trainPhase='station';trainTimer=5.5;buildStation();say('RAILWAY STATION AHEAD  •  MOVE RIGHT',3.2);shake=Math.max(shake,.25)}
   drive(dt);
-  rampT-=dt;if(rampT<=0){spawnRamp();rampT=R(5,9);hazT=Math.max(hazT,1)}
-  const lvl=Math.floor(kills/5),n=ents.filter(e=>e.type==='enemy').length;
-  spawnT-=dt;
-  if(kills>=bossNext){if(!ents.some(e=>e.boss)){spawnEnemy(true);bossNext+=8;say('Armored rig ahead',2.2)}}
-  else if(spawnT<=0&&n<Math.min(1+Math.floor((kills+2)/4),4)){spawnEnemy(false);spawnT=2}
-  hazT-=dt;if(hazT<=0){spawnHazard();hazT=R(1.1,2.4)/(1+lvl*.08)}
+  if(!trainPhase){rampT-=dt;if(rampT<=0){spawnRamp();rampT=R(5,9);hazT=Math.max(hazT,1)}
+   const lvl=Math.floor(kills/5),n=ents.filter(e=>e.type==='enemy').length;
+   spawnT-=dt;
+   if(kills>=bossNext){if(!ents.some(e=>e.boss)){spawnEnemy(true);bossNext+=8;say('Armored rig ahead',2.2)}}
+   else if(spawnT<=0&&n<Math.min(1+Math.floor((kills+2)/4),4)){spawnEnemy(false);spawnT=2}
+   hazT-=dt;if(hazT<=0){spawnHazard();hazT=R(1.1,2.4)/(1+lvl*.08)}}
   rocketCd=Math.max(0,rocketCd-dt);comboT-=dt;if(comboT<=0)combo=1;
   for(const e of ents){if(e.dead)continue;
    if(e.type==='enemy'){if(e.stun>0){e.stun-=dt;e.think=.5;e.tx=e.x;e.shoot=Math.max(e.shoot,.8);if(Math.random()<dt*20)spark(e.mesh.position.clone().setY(2),1,0x19e0ff,.35,5)}e.think-=dt;if(e.think<=0){e.think=R(.9,2.4);e.tx=R(-6,6);if(!e.boss)e.tz=-R(13,38)}
@@ -606,7 +629,7 @@ function update(dt){
   const shot=Math.floor(time/7)%3,[cx,cy,cz]=[[meX*.75,5.4,9.5],[meX+7.5,3.2,5],[meX-6,7.5,11]][shot];
   cam.position.set(cx,cy+air*.4,cz);cam.lookAt(meX*.6+bend(-18),1.4+hill(-18),-14);
   if(w>640)cam.setViewOffset(w,h,-Math.min(430,w*.45)/2,0,w,h);else cam.setViewOffset(w,h,0,h*.28,w,h)}
- else{cam.clearViewOffset();cam.position.set(meX*.75+R(-1,1)*shake*.5,5.4+air*.55+R(-1,1)*shake*.5,9.5);cam.lookAt(meX*.45+bend(-35),1.6+hill(-35),-18)}
+ else{cam.clearViewOffset();if(trainPhase==='boarding'){cam.position.set(meX+9,7,8);cam.lookAt(9,2,-26)}else if(trainPhase==='station'){cam.position.set(meX+7,6.5,10);cam.lookAt(10,2,-30)}else{cam.position.set(meX*.75+R(-1,1)*shake*.5,5.4+air*.55+R(-1,1)*shake*.5,9.5);cam.lookAt(meX*.45+bend(-35),1.6+hill(-35),-18)}}
  cam.updateMatrixWorld();
  moon.position.x=-70-curve*40;
  scene.updateMatrixWorld();
