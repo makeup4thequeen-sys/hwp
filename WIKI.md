@@ -141,3 +141,25 @@ Daily contract progress is included in the saved game record and participates in
 ## Pursuit heat and roadblocks
 
 Pursuit Heat is a run-only escalation system. It rises with hostile takedowns and time spent in an active chase, reaching five stars. At three stars, Road Authority dispatches begin sending barricades toward the player. Each blockade uses two destructible lane barriers and leaves one of the three lanes open. Players can destroy a barrier for score and XP, jump over it, or steer through the gap. Colliding with a barrier damages the vehicle and knocks it sideways. Higher heat increases barrier durability and dispatch frequency. Heat and dispatch timers reset at the beginning of each run.
+
+
+## New Blackline archive: The Nine Signals
+
+### WARDEN and the Road Authority
+WARDEN (Wide-Area Road Defense and Emergency Network) is the automated emergency system behind the new Road Authority checkpoints. It can read vehicle transponders, coordinate patrols and move barricades. Its emergency authority should have expired when Mile Zero shut down, but its command keys remain active. It inconsistently classifies Wayfarer-09 as hostile traffic and an evacuation asset.
+
+### The Glass Choir
+A faction of signal archivists who preserve final broadcasts and lost names. They travel between relay towers with antennas and recording crystals. Their leader is Archivist Solenne Vey. The Choir trades verified transmissions, but its members have also used false distress calls to manipulate convoys.
+
+### New people in the mystery
+- **Commander Nia Kade:** last known human commander of the Road Authority control room. Her voice appears in current WARDEN dispatches, but her status is unknown.
+- **Archivist Solenne Vey:** leader of the Glass Choir, determined to preserve the Blackline's lost recordings.
+- **Switch:** the unidentified dispatcher whose voice appears in recordings made eleven years apart.
+- **Mara Venn:** knows more about the interceptor's original receiver than she has admitted.
+- **Marshal Rook:** keeps a ledger showing that he wants Wayfarer-09 delivered to Mile Zero intact.
+
+### Project Wayfarer
+The interceptor is registered as **Wayfarer-09**, an experimental emergency-response vehicle fitted with a receiver that can communicate directly with Mile Zero. Its fleet record says it was destroyed before the blackout. Rook's ledger and the Glass Choir's recordings suggest the vehicle is the key to opening a sealed control gate.
+
+### Season II — The Nine Signals
+The planned arc follows five story chapters: Silver Frequency, The Moving Checkpoint, Kade's Last Shift, The Rig's Ledger and Nine Knocks. These are current lore and campaign plans; they are not playable missions yet.

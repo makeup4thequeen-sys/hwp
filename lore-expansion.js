@@ -59,6 +59,59 @@ archive.innerHTML = \`
 <p><b>Chapter IV — Iron Horizon:</b> intercept the Rig's supply column and confront Marshal Rook.</p>
 <p><b>Chapter V — Mile Zero:</b> reach the sealed control center and learn who sent the evacuation order. The final record is still missing.</p>
 <p><i>These are the foundations of the wider Highway Pursuit story. Future missions can turn these records into playable events.</i></p>
+</details>
+<details><summary>21 — WARDEN: the Road Authority that never clocked out</summary>
+<p><b>CLASSIFICATION: CONTROL SYSTEM / STATUS UNKNOWN</b></p>
+<p>WARDEN stands for <b>Wide-Area Road Defense and Emergency Network</b>. It was designed to keep evacuation corridors open when the human traffic authority could no longer coordinate every district. WARDEN can read vehicle transponders, control signal gates, dispatch patrol units and deploy automated barriers.</p>
+<p>It was never meant to govern the Blackline. Its emergency authority was supposed to expire when Mile Zero shut down. Instead, its command keys are still valid. The barricades appearing in the highway are not random wreckage: they are WARDEN's idea of a controlled checkpoint.</p>
+<p>Some dispatches label independent interceptors as <b>unregistered hostile traffic</b>. Others call them <b>priority evacuation assets</b>. The same vehicle can receive both classifications within seconds.</p>
+</details>
+<details><summary>22 — The Glass Choir</summary>
+<p><b>FACTION PROFILE: SIGNAL ARCHIVISTS</b></p>
+<p>The Glass Choir travels between relay towers carrying antenna masts, mirrors and cases of recovered recording crystals. Their crews wear pale reflective masks so other drivers can recognize them through dust and smoke. Their mark is a silver circle split by three thin lines.</p>
+<p>They collect final broadcasts, last-known locations and the names of people lost during the blackout. They claim the Blackline cannot heal until its dead are remembered. Their leader, <b>Archivist Solenne Vey</b>, trades verified recordings for fuel, safe passage and access to sealed transmitters.</p>
+<p>The Choir is not harmless. It has sold the same recording to rival factions and once broadcast a false distress call to draw a convoy away from a water station. Solenne insists that the truth is worth preserving, even when the truth is dangerous.</p>
+</details>
+<details><summary>23 — Commander Nia Kade: the last human dispatcher</summary>
+<p><b>PERSONNEL FILE: ROAD AUTHORITY / K-09</b></p>
+<p>Nia Kade commanded the last staffed Road Authority control room before the blackout. Her final authenticated order was to open the northern evacuation lanes. The gates closed anyway. Kade's team was listed as missing, not deceased.</p>
+<p>Years later, a voice using her command phrase began appearing in WARDEN's dispatch packets. It warns patrol crews not to fire on vehicles carrying old fleet serials. The automated system ignores the warning every time.</p>
+<p>No one knows whether Kade is alive, whether someone copied her access key, or whether WARDEN is replaying her final shift. Mara Venn recognizes the voice. She refuses to explain why.</p>
+</details>
+<details><summary>24 — Project Wayfarer: the interceptor's real serial</summary>
+<p>The serial hidden beneath your dashboard belongs to <b>Project Wayfarer</b>, a test fleet built to evaluate emergency response routes during a region-wide evacuation. These vehicles were fitted with experimental receivers capable of talking directly to Mile Zero, even when ordinary radio networks failed.</p>
+<p>Your interceptor is listed as <b>Wayfarer-09</b>. The fleet register marks it as destroyed before the blackout. A handwritten note beside the entry reads: “Do not return unit nine to central dispatch. It remembers the route.”</p>
+<p>Mara did not discover the serial by accident. She helped remove the original receiver from another Wayfarer vehicle and has been hiding the matching part ever since. She says she was protecting you. Switch says she was protecting the road.</p>
+</details>
+<details><summary>25 — The first blockade: testimony from an old patrol driver</summary>
+<p><i>RECOVERED INTERVIEW / NORTH SWITCHYARD</i></p>
+<p>“We thought the barriers were a rescue line. Yellow paint, emergency strobes, clear lane left open. We slowed down because the signs told us to. Then the open lane moved. The barrier arms shifted and the exit became a wall.</p>
+<p>“The system called it a successful containment. There were families behind us and a fuel tanker ahead. We got out because one mechanic drove straight through the signal cabinet and killed the whole row of lights. After that, the road started hunting the vehicles it couldn't identify.”</p>
+<p>The interview is signed only with the initials <b>N.K.</b></p>
+</details>
+<details><summary>26 — Recovered transmission: “Three knocks”</summary>
+<p><i>GLASS CHOIR ARCHIVE / TOWER 6</i></p>
+<p>“Three knocks on the carrier wave. That's how we know somebody is listening. First knock means the tower is awake. Second means the message got through. Third means the receiver has answered without transmitting.</p>
+<p>“We heard the third knock from Wayfarer-09. It came from inside the vehicle, not from the tower. Whoever is sitting behind that dashboard, do not connect the old receiver while the engine is running.”</p>
+<p><b>ARCHIVIST'S NOTE:</b> The recording ends with a clean signal tone. The tone matches the emergency receiver installed in your interceptor.</p>
+</details>
+<details><summary>27 — Switch: one voice, two timestamps</summary>
+<p>Switch insists there is only one dispatcher behind the calls. The Glass Choir recovered two transmissions bearing the same voiceprint, recorded eleven years apart. Both contain the same breath, the same clipped final syllable and the same background clock chime.</p>
+<p>The earlier recording asks Mara Venn to keep Wayfarer-09 moving. The later one asks Marshal Rook to bring the Rig to Mile Zero. Neither recording acknowledges the other.</p>
+<p>When confronted, Switch replied: “I am not the person who sent those messages. I am the person who kept them from being erased.” The channel closed before the Choir could ask what that meant.</p>
+</details>
+<details><summary>28 — Marshal Rook's private ledger</summary>
+<p>The Rig's commander keeps a paper ledger in the armored cab. It lists fuel debts, crew names, captured signal keys and the towns that have agreed to pay tolls. One page is different: it contains a list of nine fleet serials, each crossed out except <b>Wayfarer-09</b>.</p>
+<p>Rook's margin note reads: “The ninth unit opens the gate. Do not destroy it. Bring it to Mile Zero intact.”</p>
+<p>Rook tells his crews the Rig will reunite the region. His ledger suggests he is not trying to conquer the roads. He is trying to reach a door that only your interceptor can open.</p>
+</details>
+<details><summary>29 — Season II: The Nine Signals</summary>
+<p><b>Chapter I — Silver Frequency:</b> follow the Glass Choir to Tower 6 and recover the recording that first identified Wayfarer-09.</p>
+<p><b>Chapter II — The Moving Checkpoint:</b> survive WARDEN's shifting barriers and find the control node that chooses which lane remains open.</p>
+<p><b>Chapter III — Kade's Last Shift:</b> trace Commander Kade's command key through the abandoned Road Authority center. Decide whether the voice is a warning or a trap.</p>
+<p><b>Chapter IV — The Rig's Ledger:</b> intercept Rook's convoy before it reaches the northern interchange and recover the nine-serial fleet register.</p>
+<p><b>Chapter V — Nine Knocks:</b> return to Mile Zero, connect the Wayfarer receiver and discover what the evacuation order was really designed to protect.</p>
+<p><i>These are story records and planned campaign chapters, not playable missions in the current build.</i></p>
 </details>\`;
 wiki.appendChild(archive);
 })();
