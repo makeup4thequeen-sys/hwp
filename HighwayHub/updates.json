@@ -18,13 +18,14 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
-        "Stabilizes APK signing so future in-app updates use a consistent certificate.",
-        "Fixes the frozen chase caused by an enemy AI level-scope error.",
-        "Includes the World Wiki and Buggy Ball special weapon."
+        "Adds a cinematic, front-facing freight-train encounter without forcing the player off the highway.",
+        "Restores and improves sound effects, with an in-game sound toggle.",
+        "Adds persistent gunner customization: suit, skin tone, and headgear.",
+        "Keeps the permanent APK signing identity for seamless future updates."
       ]
     }
   ]
