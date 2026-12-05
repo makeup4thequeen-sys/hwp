@@ -36,9 +36,13 @@
   }
   async function loadCatalog(){
     try {
-      const response=await fetch(cfg.catalogUrl||"./games.json",{cache:"no-store"});
-      if(!response.ok)throw Error("Catalog unavailable");
-      const data=await response.json();games=Array.isArray(data.games)?data.games:[];
+      let data=window.HIGHWAY_HUB_GAMES;
+      if(!data){
+        const response=await fetch(cfg.catalogUrl||"./games.json",{cache:"no-store"});
+        if(!response.ok)throw Error("Catalog unavailable");
+        data=await response.json();
+      }
+      games=Array.isArray(data.games)?data.games:[];
       renderGames();
     } catch(e) { $("gamesGrid").innerHTML='<div class="empty-library"><h3>Store catalog unavailable.</h3><p>Check the games.json file and try again.</p></div>'; }
   }
