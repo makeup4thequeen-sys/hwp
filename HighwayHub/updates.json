@@ -18,13 +18,13 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
+        "Stabilizes APK signing so future in-app updates use a consistent certificate.",
         "Fixes the frozen chase caused by an enemy AI level-scope error.",
-        "Includes the World Wiki and Buggy Ball special weapon.",
-        "Keeps the existing local save data and progression."
+        "Includes the World Wiki and Buggy Ball special weapon."
       ]
     }
   ]
