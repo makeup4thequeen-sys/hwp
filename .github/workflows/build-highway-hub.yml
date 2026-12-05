@@ -58,7 +58,7 @@ jobs:
             -H "x-upsert: true" --data-binary @HighwayHub.apk
           curl --fail --silent --show-error -X POST "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/game-downloads/updates.json" \
             -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
-            -H "Content-Type: application/json" \
+            -H "Content-Type: application/vnd.android.package-archive" \
             -H "x-upsert: true" --data-binary @HighwayHub/updates.json
       - name: Upload Highway Hub APK
         uses: actions/upload-artifact@v4
