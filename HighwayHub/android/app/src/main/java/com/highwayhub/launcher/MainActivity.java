@@ -14,6 +14,7 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private WebView web;
     private String pendingAuthLink;
+    private boolean pageReady = false;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -30,6 +31,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                pageReady = true;
                 deliverPendingAuthLink();
             }
         });
@@ -51,7 +53,7 @@ public class MainActivity extends Activity {
     }
 
     private void deliverPendingAuthLink() {
-        if (web == null || pendingAuthLink == null) return;
+        if (web == null || !pageReady || pendingAuthLink == null) return;
         final String link = pendingAuthLink;
         pendingAuthLink = null;
         String encoded = JSONObject.quote(link);
