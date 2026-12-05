@@ -1,0 +1,44 @@
+name: Build Highway Hub APK
+on:
+  push:
+    branches:
+      - feature/enemies-leveling-limited-gacha
+    paths:
+      - 'HighwayHub/**'
+      - '.github/workflows/build-highway-hub.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Package Highway Hub web interface
+        run: |
+          mkdir -p HighwayHub/android/app/src/main/assets
+          cp HighwayHub/index.html HighwayHub/android/app/src/main/assets/index.html
+          cp HighwayHub/style.css HighwayHub/android/app/src/main/assets/style.css
+          cp HighwayHub/config.js HighwayHub/android/app/src/main/assets/config.js
+          cp HighwayHub/games.js HighwayHub/android/app/src/main/assets/games.js
+          cp HighwayHub/app.js HighwayHub/android/app/src/main/assets/app.js
+      - name: Build Android launcher
+        working-directory: HighwayHub/android
+        run: gradle :app:assembleDebug --no-daemon
+      - name: Rename APK
+        run: cp HighwayHub/android/app/build/outputs/apk/debug/app-debug.apk HighwayHub.apk
+      - name: Upload Highway Hub APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HighwayHub-APK
+          path: HighwayHub.apk
+          if-no-files-found: error
+          retention-days: 30
