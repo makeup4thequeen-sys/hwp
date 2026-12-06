@@ -717,8 +717,11 @@ function scheduleGachaNotification(){
 }
 $('gachaNotify').addEventListener('change',e=>{
  save.gachaNotifications=e.target.checked;persist();
- if(save.gachaNotifications)scheduleGachaNotification();
- else if(window.HighwayPursuitNative&&window.HighwayPursuitNative.cancelGachaNotification)window.HighwayPursuitNative.cancelGachaNotification();
+ if(save.gachaNotifications){
+  // Ask Android 13+ for notification permission before scheduling the local alarm.
+  try{if(window.HighwayPursuitNative&&window.HighwayPursuitNative.requestGachaNotificationPermission)window.HighwayPursuitNative.requestGachaNotificationPermission()}catch(e){console.warn('Notification permission request failed',e)}
+  scheduleGachaNotification();
+ }else if(window.HighwayPursuitNative&&window.HighwayPursuitNative.cancelGachaNotification)window.HighwayPursuitNative.cancelGachaNotification();
 });
 $('pull').onclick=()=>{
  const key=limitedRotation().key;if(save.cash<1200)return;save.cash-=1200;
