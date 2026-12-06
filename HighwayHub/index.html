@@ -99,6 +99,20 @@
         <section class="panel-card social-panel friends-panel">
           <div class="eyebrow">YOUR NETWORK</div><h3>Friends <span class="friend-count" id="friendCount">0</span></h3><div id="friendsList" class="friends-grid"><p class="fine-print">Your friends will appear here.</p></div>
         </section>
+        <section class="panel-card social-panel chat-panel">
+          <div class="eyebrow">PRIVATE MESSAGES</div><h3>Driver chat</h3>
+          <div class="chat-layout">
+            <div id="chatContacts" class="chat-contacts"><p class="fine-print">Your accepted friends will appear here.</p></div>
+            <div class="chat-thread">
+              <div id="chatThreadHead" class="chat-thread-head">Select a friend</div>
+              <div id="chatMessages" class="chat-messages"><div class="chat-empty"><strong>Your conversations.</strong>Choose an accepted friend to start chatting.</div></div>
+              <form id="chatCompose" class="chat-compose">
+                <textarea id="chatInput" maxlength="2000" placeholder="Write a message…" aria-label="Message" disabled></textarea>
+                <button id="chatSend" class="primary-button" type="submit" disabled>Send</button>
+              </form>
+            </div>
+          </div>
+        </section>
       </div>
     </section>
     <footer><span>HIGHWAY HUB <span class="muted">· YOUR GAMES, YOUR WORLD.</span></span><span id="footerVersion">EARLY PREVIEW</span></footer>
