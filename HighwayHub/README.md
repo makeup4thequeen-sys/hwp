@@ -1,12 +1,15 @@
 # Highway Hub — private store preview
 
-This is the first browser-preview build of Highway Hub. It is designed as a private storefront for games published by one owner. It is separate from the Highway Pursuit game itself.
+Highway Hub is the companion launcher and social home for the Highway game collection. It is separate from the Highway Pursuit game itself.
 
 ## What works in this preview
 
 - Responsive store and library screens.
 - Highway Pursuit catalog card populated from `games.json`.
 - Account modal with sign-in, account creation, and password-reset flows.
+- Editable public profiles with unique usernames, bios, avatar photos and cover images.
+- Username search, incoming friend requests, accepted friends and friend removal.
+- Profile and friend data stored in Supabase with row-level access rules; profile images use a dedicated public image bucket with owner-only uploads.
 - Supabase email authentication integration, activated after configuration.
 - APK download action when a real signed APK URL is supplied in the catalog.
 
@@ -32,7 +35,7 @@ The existing Highway Pursuit Android package name is `com.highwaypursuit.game`.
 
 ### 3. Android installation behavior
 
-When Highway Hub downloads an APK from outside Google Play, Android's package installer asks the user to approve the installation. The user may need to allow Highway Hub to install unknown apps in Android settings. A normal third-party launcher cannot silently install or update another app.
+Highway Hub no longer requests permission to install other apps. It opens the APK download through Android's normal browser/download flow. When the download finishes, the user opens it from Downloads and confirms installation in Android's package installer. This avoids the launcher having its own install-packages permission, but Android or Play Protect may still display warnings based on app reputation or the downloaded APK.
 
 ## Preview locally
 
@@ -43,6 +46,10 @@ python -m http.server 8000
 ```
 
 Then open `http://localhost:8000`.
+
+### Profile and social data
+
+The `hub_profiles` and `hub_friend_requests` tables are created in Supabase by the `highway_hub_profiles_and_friends` migration. The `hub-profile-images` Storage bucket holds user avatar and cover images. Users can view profiles while signed in, but only the profile owner can edit their profile or upload/replace/delete their own images. Friend requests are visible only to the two users involved.
 
 ## Next engineering stage
 

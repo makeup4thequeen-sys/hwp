@@ -43,7 +43,6 @@
     let people=[];
     if(ids.length){const result=await client.from("hub_profiles").select("id,username,bio,avatar_path,banner_path").in("id",ids);if(result.error)throw result.error;people=result.data||[];}
     const byId=Object.fromEntries(people.map(p=>[p.id,p]));
-    $("incomingRequests").innerHTML=incoming.length?incoming.map(r=>byId[r.sender_id]?userCard(byId[r.sender_id],"Accept","accept")+"" : "").join(""):"<p class='empty-social'>No incoming requests.</p>";
     // Add decline actions beside each incoming request.
     $("incomingRequests").innerHTML=incoming.length?incoming.map(r=>{const p=byId[r.sender_id];return p?userCard(p,"Accept","accept",'data-request-id="'+esc(r.id)+'"') .replace('</button></div>','</button><button class="small-button secondary-button" data-social-action="decline" data-request-id="'+esc(r.id)+'">Decline</button></div>'):"";}).join(""):"<p class='empty-social'>No incoming requests.</p>";
     const friends=accepted.map(r=>byId[r.sender_id===user.id?r.recipient_id:r.sender_id]).filter(Boolean);

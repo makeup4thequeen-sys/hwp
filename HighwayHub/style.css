@@ -45,3 +45,5 @@
 .friends-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:9px;margin-top:14px}
 .empty-social{font-size:11px;color:#8d9bb0;padding:8px 0}
 @media(max-width:750px){.profile-editor-body{grid-template-columns:1fr;gap:0;padding:0 17px 20px}.profile-avatar-wrap{margin-top:-44px}.profile-edit-fields{padding-top:12px}.social-columns{grid-template-columns:1fr}.profile-card-heading{align-items:flex-start;flex-direction:column}.profile-cover{height:130px}}
+
+.mobile-social{display:none}@media(max-width:650px){.mobile-social{display:inline-flex;margin-left:auto;margin-right:8px;padding:8px 11px}}
