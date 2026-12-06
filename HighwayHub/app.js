@@ -114,39 +114,14 @@
     const aa=String(a||"0").split(".").map(Number), bb=String(b||"0").split(".").map(Number);
     for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x>y)return 1;if(x<y)return -1;}return 0;
   };
-  const activeDownloads = new Map();
   function startUpdateDownload(row){
     if(!row.url){toast("No download is available yet.");return;}
     const native=window.HighwayHubNative;
-    if(!native?.downloadApk || !native?.getDownloadStatus || !native?.installDownloaded){
-      if(native?.openUrl) native.openUrl(row.url); else window.open(row.url,"_blank","noopener");
-      toast("Opening APK download. Install it when Android prompts.");
-      return;
-    }
-    const id=native.downloadApk(row.url,row.title+" update");
-    if(!id){toast("Could not start the APK download.");return;}
-    const button=document.querySelector('[data-download-id="'+id+'"]');
-    const target=row.button;
-    if(target){target.disabled=true;target.textContent="0%";}
-    toast("Downloading "+row.title+"…");
-    const poll=()=>{
-      let state;
-      try{state=JSON.parse(native.getDownloadStatus(id));}catch(e){state={status:"error"};}
-      if(target && state.status==="downloading"){target.textContent=(state.progress||0)+"%";return;}
-      if(state.status==="complete"){
-        clearInterval(timer);
-        if(target){target.disabled=false;target.textContent="Install update";target.onclick=()=>{
-          const ok=native.installDownloaded(id,row.sha256||"");
-          if(ok){target.disabled=true;target.textContent="Opening installer…";toast("Android is opening the installer. Approve the update there.");}
-          else toast("Install could not start. Check Android's install permission and the APK checksum.");
-        };}
-        toast(row.title+" downloaded. Ready to install.");
-      }else if(state.status==="failed"||state.status==="error"||state.status==="missing"){
-        clearInterval(timer);if(target){target.disabled=false;target.textContent="Retry download";}
-        toast("Download failed. Check your connection and retry.");
-      }
-    };
-    const timer=setInterval(poll,900);activeDownloads.set(id,timer);poll();
+    // Deliberately hand APK downloads to the browser/system download manager.
+    // Highway Hub no longer requests permission to install other apps.
+    if(native?.openUrl) native.openUrl(row.url);
+    else window.open(row.url,"_blank","noopener");
+    toast("Opening the APK download. When it finishes, open it from Downloads to install.");
   }
   async function checkForUpdates(showPanel=true){
     const button=$("updatesButton"), panel=$("updatePanel"), summary=$("updateSummary"), items=$("updateItems");
