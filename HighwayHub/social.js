@@ -74,7 +74,10 @@
   }
   async function openChat(friendId){
     const friend=chatFriends.find(p=>p.id===friendId);if(!friend)return;activeChatUser=friend;renderChatContacts();
-    $("chatThreadHead").textContent="@"+friend.username;$("chatInput").disabled=false;$("chatSend").disabled=false;$("chatMessages").innerHTML='<div class="chat-empty">Loading conversation…</div>';
+    $("chatThreadHead").textContent="@"+friend.username;
+    const input=$("chatInput");input.disabled=false;input.readOnly=false;$("chatSend").disabled=false;
+    const chatStatus=$("chatStatus");if(chatStatus){chatStatus.textContent="";chatStatus.classList.remove("error");}
+    $("chatMessages").innerHTML='<div class="chat-empty">Loading conversation…</div>';
     const filter="and(sender_id.eq."+user.id+",recipient_id.eq."+friendId+"),and(sender_id.eq."+friendId+",recipient_id.eq."+user.id+")";
     const {data,error}=await client.from("hub_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or(filter).order("created_at",{ascending:true}).limit(300);
     if(error){$("chatMessages").innerHTML='<div class="chat-empty">'+esc(error.message)+'</div>';return;}
@@ -82,6 +85,8 @@
     const marked=await client.from("hub_messages").update({read_at:new Date().toISOString()}).eq("sender_id",friendId).eq("recipient_id",user.id).is("read_at",null);
     if(marked.error)status("Messages loaded, but read status could not be updated.",true);
     await loadConversations();
+    input.focus({preventScroll:true});
+    window.HighwayHubNative?.focusChatInput?.();
   }
   function renderMessages(messages){
     $("chatMessages").innerHTML=messages.length?messages.map(m=>'<div class="chat-bubble '+(m.sender_id===user.id?"mine":"")+'">'+esc(m.body).split(String.fromCharCode(10)).join("<br>")+'<span class="chat-time">'+new Date(m.created_at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</span></div>').join(""):'<div class="chat-empty"><div><strong>No messages yet.</strong>Say hello and start the conversation.</div></div>';
@@ -89,11 +94,30 @@
   }
   $("chatContacts")?.addEventListener("click",e=>{const button=e.target.closest("[data-chat-user]");if(button&&user)openChat(button.dataset.chatUser);});
   $("chatCompose")?.addEventListener("submit",async e=>{
-    e.preventDefault();const body=$("chatInput").value.trim();if(!user||!activeChatUser||!body||body.length>2000)return;
-    const button=$("chatSend");button.disabled=true;
-    try{const {error}=await client.from("hub_messages").insert({sender_id:user.id,recipient_id:activeChatUser.id,body});if(error)throw error;$("chatInput").value="";await openChat(activeChatUser.id);}
-    catch(err){status(err.message||"Message could not be sent.",true);}
-    finally{button.disabled=!activeChatUser;}
+    e.preventDefault();
+    const input=$("chatInput"),body=input.value.trim(),recipient=activeChatUser;
+    const chatStatus=$("chatStatus"),button=$("chatSend");
+    if(!user||!recipient||!body||body.length>2000){
+      if(chatStatus){chatStatus.textContent=!recipient?"Choose a friend before sending a message.":"Write a message before sending.";chatStatus.classList.add("error");}
+      return;
+    }
+    button.disabled=true;
+    if(chatStatus){chatStatus.textContent="Sending…";chatStatus.classList.remove("error");}
+    try{
+      const {error}=await client.from("hub_messages").insert({sender_id:user.id,recipient_id:recipient.id,body});
+      if(error)throw error;
+      input.value="";
+      if(chatStatus)chatStatus.textContent="Message sent.";
+      await openChat(recipient.id);
+      if(chatStatus)chatStatus.textContent="Message sent.";
+    }catch(err){
+      const message=err?.message||"Message could not be sent. Check your connection and try again.";
+      if(chatStatus){chatStatus.textContent=message;chatStatus.classList.add("error");}
+      status(message,true);
+    }finally{button.disabled=!activeChatUser;}
+  });
+  $("chatInput")?.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){e.preventDefault();$("chatCompose")?.requestSubmit();}
   });
   function setupChatRealtime(){
     if(chatChannel){client.removeChannel(chatChannel);chatChannel=null;}if(!user)return;
