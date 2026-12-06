@@ -192,7 +192,7 @@ for(let i=0;i<N;i++){const g=new T.Group();
   cx.fillStyle='#ffffff';cx.font='bold 30px Arial';cx.fillText(memeCaptions[index],320,205);
   const tex=new T.CanvasTexture(fallback);
   const loader=new T.TextureLoader();loader.setCrossOrigin('anonymous');
-  loader.load(url,t=>{t.colorSpace=T.SRGBColorSpace;memeTextures[index]=t},undefined,()=>{});
+  loader.load(url,t=>{tex.image=t.image;tex.needsUpdate=true;t.dispose()},undefined,()=>{});
   return tex;
  });
  function addMemeBillboard(parent,side,index){
