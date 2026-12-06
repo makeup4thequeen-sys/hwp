@@ -215,17 +215,57 @@ if(!WEAPONS[save.weapon])save.weapon='std';save.weapons=save.weapons||['std'];
 const GUNS={mg:['Machine gun','Reliable and accurate',0,.095,.037,2,0xffe08a],shotgun:['Scattergun','Six pellets per blast, also clips cars nearby',2000,.45,.13,2.2,0xffb25a],cannon:['Autocannon','Heavy shells that explode on impact',4000,.35,.1,9,0xff7a1a],minigun:['Minigun','Very fast fire that runs cool per shot',5000,.045,.016,1.3,0xfff3c4],sniper:['Long rifle','Slow, huge hits that pierce through cars',6000,.7,.2,18,0xffffff],tesla:['Tesla coil','Lightning that jumps to two more enemies',9000,.15,.05,2.4,0x8fd8ff],laser:['Beam laser','Steady beam with the highest damage',12000,.05,.017,1.6,0xff3df0],burst:['Burst rifle','Three-round burst with tight, accurate shots',3500,.22,.075,2.8,0x70e8ff],flame:['Flame projector','Short-range fire blast that scorches groups',7500,.28,.11,3.2,0xff6a22],plasma:['Plasma repeater','Rapid energy bolts with a small splash effect',10500,.12,.055,3.8,0x9b72ff]};
 try{const v=JSON.parse(localStorage.getItem('hp-save'));if(v&&v.guns){save.guns=v.guns;save.gun=v.gun}}catch(e){}
 if(!GUNS[save.gun])save.gun='mg';save.guns=save.guns||['mg'];
-function setGun(k){for(const c of barrel.children.slice())barrel.remove(c);const b=(w,h,d,c,x,y,z,g)=>box(barrel,w,h,d,c,x,y,z,g),dark=0x15181e;
- if(k==='shotgun'){for(const x of[-.14,.14])b(.22,.22,1,dark,x,0,-.5);b(.55,.3,.35,0x6b4a2f,0,-.05,0)}
- else if(k==='cannon'){b(.4,.4,.7,0x4b5340,0,0,-.2);b(.26,.26,1.2,dark,0,0,-.75);b(.36,.36,.2,dark,0,0,-1.3)}
- else if(k==='minigun'){for(const[x,y]of[[0,.15],[0,-.15],[.15,0],[-.15,0]])b(.09,.09,1.3,0x59606e,x,y,-.65);b(.45,.45,.25,dark,0,0,-.1)}
- else if(k==='sniper'){b(.12,.12,2,dark,0,0,-.9);b(.14,.16,.55,0x59606e,0,.2,-.3);b(.2,.3,.5,0x4b5340,0,-.05,.1)}
- else if(k==='tesla'){b(.16,.16,1.2,0x59606e,0,0,-.55);for(const z of[-.4,-.75,-1.1])b(.44,.44,.1,0x19e0ff,0,0,z,true)}
- else if(k==='laser'){b(.34,.34,1,0xe8edf2,0,0,-.4);b(.12,.12,.5,0xff3df0,0,0,-1.1,true);b(.38,.08,.7,0xff3df0,0,.2,-.4,true)}
- else if(k==='burst'){b(.16,.16,1.6,dark,-.13,0,-.7);b(.16,.16,1.6,dark,.13,0,-.7);b(.4,.25,.35,0x59606e,0,0,-.1)}
- else if(k==='flame'){b(.45,.4,.65,0x4b3028,0,0,-.2);b(.3,.3,.9,0xff6a22,0,0,-.85,true);b(.5,.5,.25,0xffa42b,0,0,-1.3,true)}
- else if(k==='plasma'){b(.4,.35,.7,0x30304b,0,0,-.2);b(.22,.22,1.25,0x9b72ff,0,0,-.8,true);b(.5,.5,.18,0xcab4ff,0,0,-1.35,true)}
- else b(.18,.2,1.3,dark,0,0,-.6)}
+function setGun(k){
+ for(const c of barrel.children.slice())barrel.remove(c);
+ const b=(w,h,d,c,x,y,z,g)=>box(barrel,w,h,d,c,x,y,z,g),dark=0x15181e,steel=0x59636d,poly=0x343d43,wood=0x72543a;
+ const cyl=(radius,length,color,x,y,z)=>{const m=new T.Mesh(new T.CylinderGeometry(radius,radius,length,10),mat(color));m.rotation.x=Math.PI/2;m.position.set(x,y,z);barrel.add(m);return m};
+ const rail=(x,y,z,len)=>{b(.08,.08,len,0x77818a,x,y,z);for(let i=0;i<len*5;i++)b(.13,.045,.07,0x30383e,x,y,z-len/2+i*.2)};
+ // shared receiver, with weapon-specific body and furniture
+ if(k==='mg'){
+  b(.38,.34,.68,poly,0,0,-.05);b(.13,.13,1.45,steel,0,.02,-.95);b(.32,.25,.48,dark,0,-.3,.35);
+  b(.18,.42,.22,wood,0,-.32,-.02);b(.42,.16,.28,0x454f52,0,.23,-.15);rail(0,.22,-.55,.75);
+  b(.12,.12,.35,steel,0,.18,-.35);
+ }else if(k==='shotgun'){
+  b(.48,.3,.65,wood,0,-.03,.12);b(.15,.15,1.55,steel,-.14,.04,-.92);b(.15,.15,1.55,steel,.14,.04,-.92);
+  b(.5,.25,.42,0x5b4635,0,-.02,-.35);b(.22,.42,.28,wood,0,-.32,.4);b(.5,.2,.3,wood,0,-.04,.58);
+  b(.42,.12,.18,0x30383e,0,.18,-.18);
+ }else if(k==='cannon'){
+  b(.55,.52,.8,0x465345,0,0,.02);b(.32,.32,1.9,0x252c2b,0,.03,-1.15);b(.52,.52,.25,0x252c2b,0,.03,-2.12);
+  b(.62,.18,.5,0x65705c,0,-.36,.3);b(.32,.58,.3,0x303b32,0,-.42,.12);
+  cyl(.13,.28,0xb8a77b,0,.32,-.2);b(.55,.12,.22,0x78846a,0,.32,-.05);
+ }else if(k==='minigun'){
+  for(let i=0;i<6;i++){const a=i*Math.PI/3,x=Math.cos(a)*.2,y=Math.sin(a)*.2;cyl(.065,1.85,0x7b858b,x,y,-.9)}
+  b(.58,.58,.42,0x252b30,0,0,-.02);cyl(.27,.28,0x90999a,0,0,-1.9);
+  b(.6,.42,.42,0x39464b,0,-.34,.35);b(.18,.22,.5,0x59636a,0,.38,-.25);
+ }else if(k==='sniper'){
+  b(.18,.18,2.15,dark,0,.02,-.92);b(.48,.22,.42,wood,0,-.02,.48);b(.16,.4,.3,wood,0,-.28,.12);
+  b(.16,.18,.5,steel,0,.18,-.42);b(.16,.16,.42,0x222b30,0,.2,-.5);
+  cyl(.1,.58,0x181e23,0,.31,-.46);b(.55,.1,.16,0x333d42,0,.37,-.46);
+  b(.13,.12,.38,steel,0,.02,-1.95);
+ }else if(k==='tesla'){
+  b(.48,.42,.65,0x344e57,0,0,0);b(.16,.16,1.25,steel,0,.02,-.68);
+  for(let i=0;i<3;i++){const z=-.35-i*.38;b(.56,.08,.08,0x22dfff,0,.28,z,true);b(.08,.56,.08,0x22dfff,0,0,z,true)}
+  b(.3,.3,.24,0x163d4c,0,0,-1.25,true);b(.18,.18,.3,0x9eeeff,0,0,-1.43,true);
+  b(.24,.5,.25,0x293c43,0,-.34,.1);
+ }else if(k==='laser'){
+  b(.46,.32,.8,0x40464e,0,0,0);b(.17,.17,1.35,0xd7e1e5,0,.03,-.78);b(.32,.3,.35,0x242b35,0,0,-1.25);
+  b(.58,.08,.65,0xff3df0,0,.24,-.35,true);b(.1,.1,1.05,0xff8aff,0,.08,-.78,true);
+  b(.28,.48,.3,0x59606e,0,-.32,.12);b(.12,.12,.4,0xc8aaff,0,.28,-.3,true);
+ }else if(k==='burst'){
+  b(.5,.32,.65,0x38444b,0,0,0);b(.11,.11,1.55,steel,-.15,.04,-.86);b(.11,.11,1.55,steel,.15,.04,-.86);
+  b(.28,.42,.28,0x202a30,0,-.28,-.08);b(.42,.16,.38,wood,0,-.03,.42);b(.5,.13,.22,steel,0,.22,-.1);
+  rail(0,.2,-.5,.75);b(.12,.18,.35,0x6b7780,0,.33,-.48);
+ }else if(k==='flame'){
+  b(.58,.48,.78,0x594235,0,0,.05);b(.36,.36,.7,0x323b3c,0,.02,-.6);b(.4,.4,.55,0xff6a22,0,.02,-1.1,true);
+  b(.4,.28,.32,0x9a5427,0,-.3,.25);b(.5,.12,.5,0x8c603e,0,-.05,.55);
+  cyl(.2,.22,0xffa42b,0,.02,-1.42);b(.62,.08,.12,0xffc16b,0,.28,-.4,true);
+ }else if(k==='plasma'){
+  b(.55,.42,.7,0x35304c,0,0,.05);b(.26,.26,1.35,0x8067a9,0,.02,-.78,true);
+  b(.5,.5,.24,0x29283b,0,0,-1.45);b(.34,.34,.18,0xcab4ff,0,0,-1.58,true);
+  b(.22,.48,.3,0x4d4264,0,-.34,.12);b(.54,.1,.5,0x9b72ff,0,.27,-.18,true);
+  for(let x of[-.18,.18])b(.08,.08,.8,0xbda6ff,x,-.12,-.72,true);
+ }
+}
 let tab='mg';
 function renderArsenal(){$('tabGun').className=tab==='mg'?'sel':'';$('tabSpec').className=tab==='mg'?'':'sel';
  if(tab==='mg'){$('cash4').textContent='Cash $'+save.cash;$('weapons').textContent='';
