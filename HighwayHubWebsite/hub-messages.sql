@@ -19,14 +19,17 @@ create index if not exists hub_messages_recipient_created_idx
 
 alter table public.hub_messages enable row level security;
 
+drop policy if exists "Friends can read their direct messages" on public.hub_messages;
 create policy "Friends can read their direct messages"
 on public.hub_messages for select to authenticated
 using (auth.uid() = sender_id or auth.uid() = recipient_id);
 
+drop policy if exists "Friends can send direct messages" on public.hub_messages;
 create policy "Friends can send direct messages"
 on public.hub_messages for insert to authenticated
 with check (
   auth.uid() = sender_id
+  and read_at is null
   and exists (
     select 1 from public.hub_friend_requests f
     where f.status = 'accepted'
@@ -38,6 +41,7 @@ with check (
   )
 );
 
+drop policy if exists "Recipients can mark messages read" on public.hub_messages;
 create policy "Recipients can mark messages read"
 on public.hub_messages for update to authenticated
 using (auth.uid() = recipient_id and read_at is null)
@@ -47,4 +51,14 @@ grant select, insert on public.hub_messages to authenticated;
 revoke update on public.hub_messages from authenticated;
 grant update (read_at) on public.hub_messages to authenticated;
 
-alter publication supabase_realtime add table public.hub_messages;
+do $
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'hub_messages'
+  ) then
+    alter publication supabase_realtime add table public.hub_messages;
+  end if;
+end $;
