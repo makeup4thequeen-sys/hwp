@@ -153,8 +153,15 @@
           if(label)label.textContent=status.status==="paused"?"Download paused by Android.":"Downloading in Highway Hub… "+(status.total>0?percent+"%":"");
         }else if(status.status==="successful"){
           row.downloadState="successful";
-          if(row.button){row.button.disabled=false;row.button.textContent="Open Downloads";row.button.dataset.openDownloads="true";}
-          if(label)label.textContent="Download complete. Open Android Downloads and tap the APK to install.";
+          if(row.button){row.button.disabled=false;row.button.textContent="Install now";row.button.dataset.installApk="true";}
+          const installerResult=String(native.installDownloadedApk?.(id)||"unavailable");
+          if(installerResult==="launched"){
+            if(label)label.textContent="Download complete. Android's installer has opened; confirm the update there.";
+          }else if(installerResult==="permission_required"){
+            if(label)label.textContent="Allow Highway Hub to install apps on the Android settings screen, return here, then tap Install now.";
+          }else if(label){
+            label.textContent=installerResult.startsWith("ERROR:")?installerResult.slice(6):"Download complete. Tap Install now to open Android's installer.";
+          }
           activeDownloads.delete(id);
         }else if(status.status==="failed"){
           if(row.button){row.button.disabled=false;row.button.textContent="Retry download";row.button.dataset.openDownloads="";}
@@ -201,7 +208,14 @@
       items.querySelectorAll("[data-update-key]").forEach(button=>button.addEventListener("click",()=>{
         const row=rows.find(r=>r.key===button.dataset.updateKey);
         if(!row)return;
-        if(row.downloadState==="successful"||button.dataset.openDownloads==="true"){openSystemDownloads();return;}
+        if(row.downloadState==="successful"||button.dataset.installApk==="true"){
+          const result=String(window.HighwayHubNative?.installDownloadedApk?.(row.downloadId)||"unavailable");
+          const status=$("updateItems").querySelector('[data-download-status="'+row.key+'"]');
+          if(result==="launched"){if(status)status.textContent="Android's installer is open. Confirm the installation to update Highway Hub.";}
+          else if(result==="permission_required"){if(status)status.textContent="Allow installs from Highway Hub in Android settings, return here, and tap Install now again.";}
+          else if(status)status.textContent=result.startsWith("ERROR:")?result.slice(6):"Installer unavailable. You can open Android Downloads.";
+          return;
+        }
         startUpdateDownload(row,button);
       }));
       const ready=rows.filter(r=>r.available).length;
