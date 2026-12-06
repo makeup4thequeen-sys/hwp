@@ -512,7 +512,11 @@ function renderArsenal(){$('tabGun').className=tab==='mg'?'sel':'';$('tabSpec').
  const specialOrder=['breach','sentinel',...Object.keys(WEAPONS).filter(k=>!['breach','sentinel'].includes(k))];
  for(const k of specialOrder){const[name,,desc,price,cd]=WEAPONS[k],own=save.weapons.includes(k),passTier=k==='stormlance'?19:k==='voidbreaker'?26:0,row=document.createElement('div');row.className='up'+(save.weapon===k?' sel':'');
   row.innerHTML=`<div style="min-width:0"><b>${name}${passTier?' · SEASON PASS EXCLUSIVE':''}</b><small>${desc}. Reload ${cd}s.${passTier?' Unlock at Season 1 Tier '+passTier+'.':''}</small></div>`;
-  const b=document.createElement('button');b.textContent=save.weapon===k?'Equipped':own?'Equip':passTier?'Unlock at Tier '+passTier:'Buy 
+  const b=document.createElement('button');
+  b.textContent=save.weapon===k?'Equipped':own?'Equip':passTier?'Unlock at Tier '+passTier:'Buy $'+price;
+  b.disabled=save.weapon===k||(!own&&(!!passTier||save.cash<price));
+  b.onclick=()=>{if(passTier&&!own)return;if(!own){save.cash-=price;save.weapons.push(k)}save.weapon=k;persist();renderArsenal()};
+  row.append(b);$('weapons').append(row)}}
 const stat=()=>CARS[st==='menu'?'cruiser':save.car];
 function renderGarage(){
  $('cash3').textContent='Cash $'+save.cash;$('cars').textContent='';
