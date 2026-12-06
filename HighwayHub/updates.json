@@ -19,17 +19,18 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.4.6",
+      "version": "0.4.7",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
-        "Adds Open World: Mile Zero as a separate free-driving mode with keyboard and mobile touch controls.",
-        "Explore the first Blackline County district, including a garage, relay tower, crash site and connected roads.",
-        "Begins the playable Nine Signals questline: meet Mara Venn, trace the WARDEN relay and recover the signal recorder.",
-        "Completing the opening quest awards $750 and 250 XP; quest progress is saved with existing local and Highway Hub cloud saves.",
-        "Preserves the original on-rails Pursuit Mode and permanent APK signing certificate."
+        "Limited Car Gacha now has a visible pity counter: after nine unsuccessful pulls, the tenth pull guarantees the featured car.",
+        "Gacha car listings show actual vehicle bonuses instead of flavor descriptions.",
+        "Optional Android notification alerts when the featured gacha car rotates every three hours. Requires notification permission.",
+        "Adds a live FPS counter.",
+        "Includes the separate Mile Zero Open World mode while preserving the original on-rails Pursuit Mode.",
+        "Permanent APK signing certificate remains unchanged."
       ],
-      "versionCode": 19
+      "versionCode": 20
     }
   ]
 }

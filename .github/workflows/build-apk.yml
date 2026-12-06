@@ -7,6 +7,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unpack Android project
         run: unzip -q HighwayPursuit-android.zip -d unpacked
+      - name: Install native gacha notification support
+        run: |
+          cp MainActivity.java unpacked/HighwayPursuit/app/src/main/java/com/highwaypursuit/game/MainActivity.java
+          cp AndroidManifest.xml unpacked/HighwayPursuit/app/src/main/AndroidManifest.xml
+          cp GachaAlarmReceiver.java unpacked/HighwayPursuit/app/src/main/java/com/highwaypursuit/game/GachaAlarmReceiver.java
+          cp GachaBootReceiver.java unpacked/HighwayPursuit/app/src/main/java/com/highwaypursuit/game/GachaBootReceiver.java
       - name: Copy latest game into Android assets
         run: |
           mkdir -p unpacked/HighwayPursuit/app/src/main/assets
@@ -28,7 +34,7 @@ jobs:
       - name: Set Highway Pursuit release version
         working-directory: unpacked/HighwayPursuit
         run: |
-          sed -i "s/versionCode [0-9]*/versionCode 19/; s/versionName '[^']*'/versionName '0.4.6'/" app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode 20/; s/versionName '[^']*'/versionName '0.4.7'/" app/build.gradle
           grep -E 'versionCode|versionName' app/build.gradle
       - name: Validate game JavaScript
         run: |

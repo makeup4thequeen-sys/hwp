@@ -244,3 +244,12 @@ Highway Pursuit includes Low, Balanced and High graphics presets. They adjust th
 Open World is a separate free-driving mode. Pursuit Mode remains the original on-rails shooter. Mile Zero includes a small explorable service town, connected roads, roadside buildings, a garage, an eastern relay tower and a western crash site. Keyboard and touch controls support acceleration, reverse/braking and steering; E or Interact advances nearby story objectives.
 
 The opening playable quest, **The Nine Signals: First Ping**, asks the driver to meet Mara Venn at the garage, trace a WARDEN relay signal, and recover a recorder from a crash site. Completing the chain awards $750 and 250 XP. Quest stage is stored in the existing local game save and included in the existing Highway Hub cloud-save payload. This is the first district slice, not the full Blackline County map.
+
+
+## Gacha fairness, notifications and FPS (0.4.7)
+
+The Limited Car Gacha keeps a 5% base chance per pull, with a hard pity guarantee: after nine consecutive misses, the tenth pull awards the currently featured car. The pity counter is saved in the normal local/cloud game save. Limited vehicle cards list gameplay bonuses (armor, trick speed, jump launch, trick score and weapon damage) rather than lore descriptions.
+
+Players can opt in to Android notifications from the Limited Car Gacha screen. The Android app schedules a local notification for the next shared three-hour UTC rotation, repeats at subsequent rotations, and restores the schedule after reboot. Android notification permission is required. A live FPS readout is shown at the top of the game.
+
+Release 0.4.7 uses versionCode 20. The existing permanent APK signing workflow and certificate assertion are preserved.
