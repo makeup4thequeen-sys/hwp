@@ -225,3 +225,10 @@ The main menu now includes a dedicated Blackline Market screen. It lists the new
 ## Limited Car Gacha — exclusive collection (0.4.3)
 
 The Limited Car Gacha now contains ten brand-new vehicles that are exclusive to the limited gacha and are not sold through the standard garage or Blackline Market. The featured exclusive rotates globally every three hours using UTC time. Each $1,200 pull has a 5% chance to unlock the currently featured car; duplicates return $900 and unsuccessful pulls return $100. The gacha screen displays all ten exclusive vehicles and marks the current featured vehicle. Each exclusive vehicle has its own model silhouette, visual details and performance profile.
+
+
+## Driver progression, Season Pass and Vehicle Mastery (0.4.4)
+
+Driver levels now provide more than cash: every five levels grants a permanent +2% armor and weapon-damage rank bonus, while level-ups also advance Season Pass progress. Season 1 — Blackline Uprising is a free 30-tier pass. Enemy kills, survival time and daily contract XP advance the pass; rewards are automatically granted and include cash, paints, gunner cosmetics, main guns, special weapons, vehicles and the Season 1-exclusive Wayfarer-09 at tier 30. The season runs in 30-day UTC cycles.
+
+Every owned vehicle has its own ten-level Vehicle Mastery track. Destroy enemies and survive pursuits while using a vehicle to earn its mastery XP. Mastery bonuses are limited to armor, main weapon damage, special weapon damage and stunt score; they do not affect steering, handling or acceleration. Vehicle mastery and season progress are included in local saves and cloud-save conflict comparisons.

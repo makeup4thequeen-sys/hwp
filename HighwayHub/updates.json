@@ -19,14 +19,15 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.4.3",
+      "version": "0.4.4",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
-        "Adds ten brand-new vehicles exclusive to the Limited Car Gacha, each with its own visual design and performance profile.",
-        "Features one exclusive vehicle every three hours on a shared UTC rotation; pulls have a 5% chance to unlock the featured vehicle.",
-        "Adds a visible ten-car exclusive collection roster and keeps limited vehicles unavailable from normal garage purchases.",
-        "Retains the existing Blackline Market, quality-of-life settings, lore, pursuit heat, roadblocks, achievements and save system."
+        "Adds a free 30-tier Season Pass with gameplay-earned rewards including vehicles, weapon unlocks, gunner gear, paints and cash.",
+        "Adds meaningful driver-level milestones: every five levels grants permanent armor and weapon damage bonuses.",
+        "Adds Vehicle Mastery for every owned vehicle, with ten mastery levels and vehicle-specific armor, weapon, special damage and stunt-score bonuses.",
+        "Mastery and Season Pass progression are saved locally and included in Highway Hub cloud-save comparisons.",
+        "Season 1 introduces the exclusive Wayfarer-09 vehicle at the final pass tier; existing limited-gacha vehicles remain exclusive to their gacha."
       ]
     }
   ]
