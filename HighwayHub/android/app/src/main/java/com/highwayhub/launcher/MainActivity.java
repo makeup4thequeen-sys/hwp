@@ -20,6 +20,10 @@ import android.os.Build;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import org.json.JSONObject;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -32,6 +36,41 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getAppVersion() {
             try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
             catch (Exception e) { return "0.0.0"; }
+        }
+        @JavascriptInterface public String getAppVersionCode() {
+            try { return Integer.toString(getPackageManager().getPackageInfo(getPackageName(), 0).versionCode); }
+            catch (Exception e) { return "0"; }
+        }
+        @JavascriptInterface public String getUpdateManifest() {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL("https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/updates.json?refresh=" + System.currentTimeMillis());
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(15000);
+                connection.setUseCaches(false);
+                connection.setRequestProperty("Cache-Control", "no-cache");
+                connection.setRequestProperty("Accept", "application/json");
+                int status = connection.getResponseCode();
+                if (status < 200 || status >= 300) {
+                    return new JSONObject().put("_error", "Update service returned HTTP " + status).toString();
+                }
+                try (InputStream input = connection.getInputStream(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                    byte[] buffer = new byte[8192];
+                    int count;
+                    while ((count = input.read(buffer)) != -1) {
+                        output.write(buffer, 0, count);
+                        if (output.size() > 2 * 1024 * 1024) throw new Exception("Update catalog is unexpectedly large.");
+                    }
+                    return output.toString("UTF-8");
+                }
+            } catch (Exception error) {
+                try { return new JSONObject().put("_error", "Could not reach Highway Hub updates: " + (error.getMessage() == null ? "network error" : error.getMessage())).toString(); }
+                catch (Exception ignored) { return "{\"_error\":\"Update check failed.\"}"; }
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
         }
         @JavascriptInterface public String getInstalledVersion(String packageName) {
             try { PackageInfo info=getPackageManager().getPackageInfo(packageName,0); return info.versionName==null?"":info.versionName; }
