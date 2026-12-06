@@ -19,19 +19,15 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.4.8",
+      "version": "0.4.9",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
-        "Existing saves receive a one-time gacha pity catch-up: the next featured pull is guaranteed because previous failed pulls were not recorded by older versions.",
-        "Limited Car Gacha has a visible pity counter: after nine misses, the tenth pull guarantees the featured car.",
-        "Gacha car listings show actual vehicle bonuses instead of flavor descriptions.",
-        "Optional Android notification alerts when the featured gacha car rotates every three hours. Requires notification permission.",
-        "Adds a live FPS counter.",
-        "Includes Mile Zero Open World while preserving the original on-rails Pursuit Mode.",
-        "Permanent APK signing certificate remains unchanged."
+        "Adds a heavy M142-inspired 6×6 missile carrier enemy with a visible lane-lock warning and paired guided missiles.",
+        "The two-wheel trick now has a defensive purpose: time it during a missile salvo to dodge both missiles and earn bonus score and XP.",
+        "Preserves the existing on-rails pursuit controls, progression, saves and permanent APK signing certificate."
       ],
-      "versionCode": 21
+      "versionCode": 22
     }
   ]
 }

@@ -262,3 +262,8 @@ The Limited Car Gacha keeps a 5% base chance per pull, with a hard pity guarante
 Limited vehicle cards list gameplay bonuses (armor, trick speed, jump launch, trick score and weapon damage) rather than lore descriptions. Players can opt in to Android notifications from the Limited Car Gacha screen. The Android app schedules a local notification for the next shared three-hour UTC rotation, repeats at subsequent rotations, and restores the schedule after reboot. Android notification permission is required. A live FPS readout is shown at the top of the game.
 
 Release 0.4.8 uses versionCode 21. The existing permanent APK signing workflow and certificate assertion are preserved.
+
+
+## Missile carrier and two-wheel counterplay (0.4.9)
+
+A new heavy 6×6 missile carrier joins the pursuit after 26 kills. Its elevated multi-tube launcher paints the player's current lane with a visible lock warning before firing a paired guided salvo. The two-wheel trick is now a defensive counter: activating it as the missiles reach the player causes a clean dodge, awards bonus score and XP, and avoids the impact. Mistiming the trick leaves the player vulnerable to the missiles.
