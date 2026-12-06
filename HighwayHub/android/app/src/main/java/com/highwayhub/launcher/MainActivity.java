@@ -6,6 +6,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.ValueCallback;
 import android.webkit.JavascriptInterface;
 import android.graphics.Color;
 import android.content.Intent;
@@ -19,6 +20,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private String pendingAuthLink;
     private boolean pageReady = false;
+    private static final int FILE_CHOOSER_REQUEST = 7301;
+    private ValueCallback<Uri[]> pendingFileChooser;
 
     public class HighwayHubBridge {
         @JavascriptInterface public String getAppVersion() {
@@ -59,7 +62,22 @@ public class MainActivity extends Activity {
                 deliverPendingAuthLink();
             }
         });
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view,
+                    ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
+                if (pendingFileChooser != null) pendingFileChooser.onReceiveValue(null);
+                pendingFileChooser = filePathCallback;
+                try {
+                    Intent chooser = fileChooserParams.createIntent();
+                    startActivityForResult(chooser, FILE_CHOOSER_REQUEST);
+                    return true;
+                } catch (Exception error) {
+                    pendingFileChooser = null;
+                    filePathCallback.onReceiveValue(null);
+                    return false;
+                }
+            }
+        });
         setContentView(web);
         handleAuthIntent(getIntent());
         if (state == null) web.loadUrl("file:///android_asset/index.html");
@@ -82,10 +100,21 @@ public class MainActivity extends Activity {
         String encoded = JSONObject.quote(link);
         web.evaluateJavascript("window.dispatchEvent(new CustomEvent('highwayhub-auth-link',{detail:" + encoded + "}));", null);
     }
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == FILE_CHOOSER_REQUEST) {
+            if (pendingFileChooser != null) {
+                Uri[] results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+                pendingFileChooser.onReceiveValue(results);
+                pendingFileChooser = null;
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
     @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent);setIntent(intent);handleAuthIntent(intent); }
     @Override protected void onSaveInstanceState(Bundle out) { if (web != null) web.saveState(out);super.onSaveInstanceState(out); }
     @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack();else super.onBackPressed(); }
     @Override protected void onPause() { if (web != null) web.onPause();super.onPause(); }
     @Override protected void onResume() { super.onResume();if (web != null) web.onResume(); }
-    @Override protected void onDestroy() { if (web != null) { web.destroy();web=null; }super.onDestroy(); }
+    @Override protected void onDestroy() { if (pendingFileChooser != null) { pendingFileChooser.onReceiveValue(null); pendingFileChooser=null; } if (web != null) { web.destroy();web=null; }super.onDestroy(); }
 }
