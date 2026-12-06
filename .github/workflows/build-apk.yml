@@ -34,7 +34,7 @@ jobs:
       - name: Set Highway Pursuit release version
         working-directory: unpacked/HighwayPursuit
         run: |
-          sed -i "s/versionCode [0-9]*/versionCode 27/; s/versionName '[^']*'/versionName '0.5.2'/" app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode 28/; s/versionName '[^']*'/versionName '0.5.3'/" app/build.gradle
           grep -E 'versionCode|versionName' app/build.gradle
       - name: Validate game JavaScript
         run: |
@@ -94,7 +94,15 @@ jobs:
           p='HighwayHub/updates.json'
           with open(p, encoding='utf-8') as f: data=json.load(f)
           for game in data.get('games', []):
-              if game.get('id') == 'highway-pursuit': game['sha256']=os.environ['GAME_SHA']
+              if game.get('id') == 'highway-pursuit':
+                  game['sha256']=os.environ['GAME_SHA']
+                  game['version']='0.5.3'
+                  game['versionCode']=28
+                  game['releaseNotes']=[
+                      "Added the He Tryna Ignore It meme to the random roadside billboard rotation.",
+                      "Mobile garage and limited-car gacha show clear gameplay boost breakdowns for exclusive cars.",
+                      "Preserves existing game systems, saved progress, and permanent APK signing certificate."
+                  ]
           with open(p,'w',encoding='utf-8') as f: json.dump(data,f,indent=2)
           PY
       - name: Publish update manifest to Highway Hub
