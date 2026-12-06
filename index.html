@@ -754,7 +754,12 @@ function renderMarket(){
  }
  for(const k of ['breach','sentinel']){
   const[name,,desc,price]=WEAPONS[k],own=save.weapons.includes(k),equipped=save.weapon===k;
-  row('marketSpecials',name,desc,equipped?'Equipped':own?'Equip':'Buy 
+  row('marketSpecials',name,desc,equipped?'Equipped':own?'Equip':'Buy '+String.fromCharCode(36)+price,equipped||(!own&&save.cash<price),()=>{
+   if(!own){save.cash-=price;save.weapons.push(k)}
+   save.weapon=k;persist();renderMarket();renderArsenal();
+  });
+ }
+ // Stormlance and Voidbreaker are earned only from their Season Pass tiers.
  for(const name of ['Neon orange','Ice chrome','Blackline camo']){
   const i=PAINT.findIndex(p=>p[0].toLowerCase()===name.toLowerCase()),[paintName]=PAINT[i],price=PAINT[i][2],own=save.colors.includes(i),selected=save.color===i;
   row('marketPaint',paintName+' finish','Premium garage paint finish',selected?'Applied':own?'Apply':'Buy $'+price,selected||(!own&&save.cash<price),()=>{
