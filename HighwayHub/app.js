@@ -202,12 +202,23 @@
     if(showPanel)panel?.classList.remove("hidden");
     if(summary)summary.textContent="Checking Highway Hub’s Supabase update catalog…";
     try{
-      const response=await fetch(UPDATE_MANIFEST_URL+"?refresh="+Date.now(),{cache:"no-store"});
-      if(!response.ok)throw new Error("Update manifest returned HTTP "+response.status);
-      const manifest=await response.json();
+      let manifest;
+      const native=window.HighwayHubNative;
+      if(typeof native?.getUpdateManifest==="function"){
+        const raw=String(native.getUpdateManifest()||"");
+        if(!raw)throw new Error("Android returned an empty update catalog.");
+        manifest=JSON.parse(raw);
+        if(manifest._error)throw new Error(manifest._error);
+      }else{
+        const response=await fetch(UPDATE_MANIFEST_URL+"?refresh="+Date.now(),{cache:"no-store"});
+        if(!response.ok)throw new Error("Update manifest returned HTTP "+response.status);
+        manifest=await response.json();
+      }
       const hub=manifest.hub||{};
       const currentHub=installedHubVersion();
-      const hubAvailable=compareVersions(hub.version,currentHub)>0;
+      const currentHubCode=Number(native?.getAppVersionCode?.()||0);
+      const hubVersionCompare=compareVersions(hub.version,currentHub);
+      const hubAvailable=hubVersionCompare>0||(hubVersionCompare===0&&Number(hub.versionCode||0)>currentHubCode);
       const rows=[];
       rows.push({key:"highway-hub",title:"Highway Hub",current:"Installed "+currentHub,latest:"Latest "+(hub.version||"unknown"),available:hubAvailable,url:hub.apkUrl,sha256:hub.sha256||"",notes:hub.releaseNotes||[],kind:"launcher"});
       for(const game of (manifest.games||[])){
