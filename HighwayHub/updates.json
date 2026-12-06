@@ -30,6 +30,19 @@
         "Preserves existing game systems, saved progress, and permanent APK signing certificate."
       ],
       "versionCode": 25
+    },
+    {
+      "id": "highway-survival",
+      "title": "Highway Survival: Dead City",
+      "version": "0.1.0",
+      "versionCode": 1,
+      "packageName": "com.highwaystudios.highwaysurvival",
+      "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwaySurvival.apk",
+      "releaseNotes": [
+        "First playable 3D abandoned coastal city prototype.",
+        "Switchable first-person and third-person camera.",
+        "Scavenging, food, water, health, inventory, and six distinct weapon silhouettes."
+      ]
     }
   ]
 }
