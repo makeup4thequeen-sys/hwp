@@ -1,6 +1,18 @@
 (() => {
   const cfg = window.HIGHWAY_HUB_CONFIG || {};
   const $ = id => document.getElementById(id);
+  // Bind this first so the update control survives unrelated startup errors.
+  const earlyUpdatesButton = $("updatesButton");
+  if (earlyUpdatesButton) {
+    earlyUpdatesButton.addEventListener("click", () => {
+      if (typeof checkForUpdates === "function") checkForUpdates(true);
+      else {
+        const panel = $("updatePanel"), summary = $("updateSummary");
+        panel?.classList.remove("hidden");
+        if (summary) summary.textContent = "The update checker did not finish loading. Close and reopen Highway Hub, then try again.";
+      }
+    });
+  }
   let supabase = null, mode = "signin", session = null, games = [];
   const configured = !!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
   if (configured) supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
@@ -198,10 +210,12 @@
   setInterval(refreshActiveDownloads,1200);
   async function checkForUpdates(showPanel=true){
     const button=$("updatesButton"), panel=$("updatePanel"), summary=$("updateSummary"), items=$("updateItems");
-    if(button){button.disabled=true;button.textContent="Checking…";}
+    if(button){button.disabled=true;button.textContent="Checking…";button.setAttribute("aria-busy","true");}
     if(showPanel)panel?.classList.remove("hidden");
     if(summary)summary.textContent="Checking Highway Hub’s Supabase update catalog…";
+    if(items&&showPanel)items.innerHTML='<p class="fine-print">Contacting the update service…</p>';
     try{
+      if(showPanel)await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,60)));
       let manifest;
       const native=window.HighwayHubNative;
       if(typeof native?.getUpdateManifest==="function"){
@@ -261,9 +275,8 @@
     }catch(error){
       if(summary)summary.textContent="Could not check updates: "+(error.message||"network error")+". Check your connection and try again.";
       if(items)items.innerHTML='<p class="fine-print">The Supabase update service could not be reached. Check your connection and try again.</p>';
-    }finally{if(button){button.disabled=false;button.textContent="Check for updates";}}
+    }finally{if(button){button.disabled=false;button.textContent="Check for updates";button.removeAttribute("aria-busy");}}
   }
-  $("updatesButton")?.addEventListener("click",()=>checkForUpdates(true));
   if(supabase){supabase.auth.getSession().then(({data})=>{session=data.session;updateAccount();});supabase.auth.onAuthStateChange((_event,next)=>{session=next;updateAccount();});}
-  updateAccount();loadCatalog();setMode("signin");checkForUpdates(false);
+  updateAccount();loadCatalog();setMode("signin");
 })();
