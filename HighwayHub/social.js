@@ -45,9 +45,9 @@
     const byId=Object.fromEntries(people.map(p=>[p.id,p]));
     // Add decline actions beside each incoming request.
     $("incomingRequests").innerHTML=incoming.length?incoming.map(r=>{const p=byId[r.sender_id];return p?userCard(p,"Accept","accept",'data-request-id="'+esc(r.id)+'"') .replace('</button></div>','</button><button class="small-button secondary-button" data-social-action="decline" data-request-id="'+esc(r.id)+'">Decline</button></div>'):"";}).join(""):"<p class='empty-social'>No incoming requests.</p>";
-    const friends=accepted.map(r=>byId[r.sender_id===user.id?r.recipient_id:r.sender_id]).filter(Boolean);
+    const friends=accepted.map(r=>({profile:byId[r.sender_id===user.id?r.recipient_id:r.sender_id],requestId:r.id})).filter(x=>x.profile);
     $("friendCount").textContent=String(friends.length);
-    $("friendsList").innerHTML=friends.length?friends.map(p=>userCard(p,"Remove","remove")).join(""):"<p class='empty-social'>No friends yet. Search for a username to add your first friend.</p>";
+    $("friendsList").innerHTML=friends.length?friends.map(x=>userCard(x.profile,"Remove","remove",'data-request-id="'+esc(x.requestId)+'"')).join(""):"<p class='empty-social'>No friends yet. Search for a username to add your first friend.</p>";
   }
   async function load(){
     if(!user){$("socialSignedOut").classList.remove("hidden");$("socialWorkspace").classList.add("hidden");return;}
@@ -112,7 +112,7 @@
         const {error}=await client.from("hub_friend_requests").update({status:action==="accept"?"accepted":"declined",updated_at:new Date().toISOString()}).eq("id",requestId);
         if(error)throw error;await loadNetwork();
       }else if(action==="remove"){
-        const {error}=await client.from("hub_friend_requests").delete().eq("status","accepted").or("sender_id.eq."+user.id+",recipient_id.eq."+user.id).or("sender_id.eq."+id+",recipient_id.eq."+id);
+        const {error}=await client.from("hub_friend_requests").delete().eq("id",requestId).eq("status","accepted");
         if(error)throw error;await loadNetwork();
       }
     }catch(err){status(err.message||"That action failed.",true);button.disabled=false;}
