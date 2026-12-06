@@ -232,3 +232,8 @@ The Limited Car Gacha now contains ten brand-new vehicles that are exclusive to 
 Driver levels now provide more than cash: every five levels grants a permanent +2% armor and weapon-damage rank bonus, while level-ups also advance Season Pass progress. Season 1 — Blackline Uprising is a free 30-tier pass. Enemy kills, survival time and daily contract XP advance the pass; rewards are automatically granted and include cash, paints, gunner cosmetics, main guns, special weapons, vehicles and the Season 1-exclusive Wayfarer-09 at tier 30. The season runs in 30-day UTC cycles.
 
 Every owned vehicle has its own ten-level Vehicle Mastery track. Destroy enemies and survive pursuits while using a vehicle to earn its mastery XP. Mastery bonuses are limited to armor, main weapon damage, special weapon damage and stunt score; they do not affect steering, handling or acceleration. Vehicle mastery and season progress are included in local saves and cloud-save conflict comparisons.
+
+
+## Performance and comfort settings (0.4.5)
+
+Highway Pursuit includes Low, Balanced and High graphics presets. They adjust the WebGL render resolution and cap the game loop at 30, 45 or 60 FPS respectively. The selected preset is stored in the local game save. Low is intended for weaker or overheating phones; High favors sharper visuals and may use more battery and produce more heat. Existing aim sensitivity, screen-shake and auto-pause settings remain available.
