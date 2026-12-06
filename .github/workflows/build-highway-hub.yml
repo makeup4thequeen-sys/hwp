@@ -26,9 +26,10 @@ jobs:
         run: |
           node --check HighwayHub/app.js
           node --check HighwayHub/games.js
+          node --check HighwayHub/social.js
           python3 -m json.tool HighwayHub/updates.json >/dev/null
-          grep -q "versionCode 9" HighwayHub/android/app/build.gradle
-          grep -q "versionName '0.3.6'" HighwayHub/android/app/build.gradle
+          grep -q "versionCode 10" HighwayHub/android/app/build.gradle
+          grep -q "versionName '0.3.7'" HighwayHub/android/app/build.gradle
           if grep -q 'REQUEST_INSTALL_PACKAGES' HighwayHub/android/app/src/main/AndroidManifest.xml; then
             echo "Highway Hub must not request APK installation permission."
             exit 1
@@ -81,8 +82,8 @@ jobs:
           import json
           p='HighwayHub/updates.json'
           with open(p, encoding='utf-8') as f: data=json.load(f)
-          data.setdefault('hub', {})['version']='0.3.6'
-          data['hub']['versionCode']=9
+          data.setdefault('hub', {})['version']='0.3.7'
+          data['hub']['versionCode']=10
           data['hub']['sha256']=__import__('os').environ.get('HUB_SHA','')
           with open(p,'w',encoding='utf-8') as f: json.dump(data,f,indent=2)
           PY
