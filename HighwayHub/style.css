@@ -72,3 +72,6 @@
 .chat-empty{display:grid;place-items:center;flex:1;padding:22px;text-align:center;color:#91a0b5;font-size:11px;line-height:1.6}
 .chat-empty strong{display:block;color:#eaf2fb;font:600 16px var(--display);margin-bottom:6px}
 @media(max-width:750px){.chat-layout{grid-template-columns:1fr}.chat-contacts{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));max-height:180px}.chat-thread{min-height:340px}.chat-messages{max-height:300px}.chat-compose input{font-size:16px}}
+
+/* Highway Survival store tile */
+.survival-art{background:linear-gradient(180deg,#9bb8a9 0%,#526f66 48%,#172b29 100%)}.survival-art:before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#101c1c 0,transparent 72%),repeating-linear-gradient(90deg,transparent 0 23px,#d9e3d522 24px 26px)}.survival-art .art-sun{background:#e6d3a1;opacity:.75;box-shadow:0 0 55px #e7d4a188}.survival-art .art-road{left:42%;width:25%;background:linear-gradient(90deg,#65756a,#34433d,#68786c);border-left:2px dashed #e4ddbd;border-right:2px dashed #e4ddbd}.survival-art .art-car{color:#c7e2a7;text-shadow:0 0 22px #b3d98c}
