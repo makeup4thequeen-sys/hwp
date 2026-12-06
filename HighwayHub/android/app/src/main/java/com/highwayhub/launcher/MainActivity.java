@@ -16,6 +16,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.provider.Settings;
+import android.os.Build;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
@@ -88,6 +89,29 @@ public class MainActivity extends Activity {
                 catch (Exception ignored) { return "{}"; }
             } finally {
                 if (cursor != null) cursor.close();
+            }
+        }
+        @JavascriptInterface public String installDownloadedApk(String downloadId) {
+            try {
+                long id = Long.parseLong(downloadId);
+                DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                if (manager == null) return "ERROR:Android Download Manager is unavailable.";
+                Uri apkUri = manager.getUriForDownloadedFile(id);
+                if (apkUri == null) return "ERROR:The APK download is not complete yet.";
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+                    Intent settingsIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName()));
+                    settingsIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(settingsIntent);
+                    return "permission_required";
+                }
+                Intent install = new Intent(Intent.ACTION_VIEW);
+                install.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(install);
+                return "launched";
+            } catch (Exception error) {
+                return "ERROR:" + (error.getMessage() == null ? "Could not open Android's installer." : error.getMessage());
             }
         }
         @JavascriptInterface public void openDownloads() {
