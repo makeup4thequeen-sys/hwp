@@ -28,8 +28,8 @@ jobs:
           node --check HighwayHub/games.js
           node --check HighwayHub/social.js
           python3 -m json.tool HighwayHub/updates.json >/dev/null
-          grep -q "versionCode 12" HighwayHub/android/app/build.gradle
-          grep -q "versionName '0.3.9'" HighwayHub/android/app/build.gradle
+          grep -q "versionCode 13" HighwayHub/android/app/build.gradle
+          grep -q "versionName '0.4.0'" HighwayHub/android/app/build.gradle
           grep -q 'android.permission.REQUEST_INSTALL_PACKAGES' HighwayHub/android/app/src/main/AndroidManifest.xml
       - name: Package Highway Hub web interface
         run: |
@@ -79,8 +79,8 @@ jobs:
           import json
           p='HighwayHub/updates.json'
           with open(p, encoding='utf-8') as f: data=json.load(f)
-          data.setdefault('hub', {})['version']='0.3.9'
-          data['hub']['versionCode']=12
+          data.setdefault('hub', {})['version']='0.4.0'
+          data['hub']['versionCode']=13
           data['hub']['sha256']=__import__('os').environ.get('HUB_SHA','')
           with open(p,'w',encoding='utf-8') as f: json.dump(data,f,indent=2)
           PY
