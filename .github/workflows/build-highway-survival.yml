@@ -88,11 +88,11 @@ jobs:
               item={'id':'highway-survival','title':'Highway Survival: Dead City','version':'0.1.0','versionCode':1,'packageName':'com.highwaystudios.highwaysurvival','apkUrl':'https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwaySurvival.apk'}
               games.append(item)
           item['sha256']=os.environ['GAME_SHA']
-          item['version']='0.1.0'
-          item['versionCode']=1
+          item['version']='0.1.1'
+          item['versionCode']=2
           item['packageName']='com.highwaystudios.highwaysurvival'
           item['apkUrl']='https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwaySurvival.apk'
-          item['releaseNotes']=['First playable 3D abandoned coastal city prototype.','Switchable first-person and third-person camera.','Scavenging, food, water, health, inventory, and six distinct weapon silhouettes.']
+          item['releaseNotes']=['Highway Survival now has its own distinct launcher icon.','Added walking and running limb animations and corrected first-person camera orientation.','Added searchable building crates and closets with randomized supplies.','Fixed mobile movement joystick and separated touch-look controls.']
           with open(p,'w',encoding='utf-8') as f: json.dump(data,f,indent=2)
           PY
           curl --fail --silent --show-error -X POST "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/game-downloads/updates.json" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" -H "Content-Type: application/json" -H "x-upsert: true" --data-binary @HighwayHub/updates.json
