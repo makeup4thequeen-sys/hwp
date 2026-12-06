@@ -19,18 +19,16 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.4.9",
+      "version": "0.5.0",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
-        "Freight train encounter now includes a real boarding sequence, carriage traversal, rooftop combat and a cinematic return to the pursuit.",
-        "Blackline Field Archive adds separate main-weapon and special-weapon tier lists, plus a complete enemy index with 3D model previews.",
-        "Season launch cinematic showcases new season content and rewards.",
-        "Season Pass adds two exclusive special weapons: Stormlance and Voidbreaker.",
-        "Includes Mile Zero Open World improvements while preserving the original on-rails Pursuit Mode.",
-        "Permanent APK signing certificate remains unchanged."
+        "Blackline Field Archive and World Wiki now open in a dedicated full-screen opaque menu.",
+        "3D model previews are isolated from the live pursuit background and framed in their own viewer.",
+        "Moved the sound toggle into Settings & Controls.",
+        "Preserves existing game systems, saved progress, and permanent APK signing certificate."
       ],
-      "versionCode": 24
+      "versionCode": 25
     }
   ]
 }
