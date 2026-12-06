@@ -78,6 +78,7 @@ jobs:
           APK=HighwaySurvival/android/app/build/outputs/apk/debug/app-debug.apk
           curl --fail --silent --show-error -X POST "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/game-downloads/HighwaySurvival.apk" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" -H "Content-Type: application/vnd.android.package-archive" -H "x-upsert: true" --data-binary @"$APK"
           export GAME_SHA=$(sha256sum "$APK" | awk '{print $1}')
+          curl --fail --silent --show-error "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/updates.json?refresh=$GITHUB_RUN_ID" -o HighwayHub/updates.json
           python3 - <<'PY'
           import json, os
           p='HighwayHub/updates.json'
