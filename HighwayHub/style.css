@@ -47,3 +47,28 @@
 @media(max-width:750px){.profile-editor-body{grid-template-columns:1fr;gap:0;padding:0 17px 20px}.profile-avatar-wrap{margin-top:-44px}.profile-edit-fields{padding-top:12px}.social-columns{grid-template-columns:1fr}.profile-card-heading{align-items:flex-start;flex-direction:column}.profile-cover{height:130px}}
 
 .mobile-social{display:none}@media(max-width:650px){.mobile-social{display:inline-flex;margin-left:auto;margin-right:8px;padding:8px 11px}}
+
+/* Shared Highway Hub direct messaging UI */
+.chat-panel h3{font:600 19px var(--display);margin:6px 0 15px}
+.chat-layout{display:grid;grid-template-columns:minmax(190px,.75fr) minmax(0,1.5fr);gap:12px}
+.chat-contacts{display:grid;gap:8px;align-content:start;max-height:420px;overflow:auto}
+.chat-contact{display:flex;align-items:center;gap:9px;width:100%;min-width:0;padding:10px;border:1px solid #293b51;border-radius:10px;background:#0d1726;color:#f4f6fb;text-align:left}
+.chat-contact.active{border-color:var(--cyan);background:#14283a}
+.chat-contact img,.chat-contact .social-user-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}
+.chat-contact-copy{display:grid;gap:4px;min-width:0;flex:1}
+.chat-contact-copy strong,.chat-contact-copy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-contact-copy strong{font:600 12px var(--display)}
+.chat-contact-copy span{font-size:10px;color:#91a0b5}
+.unread-count{min-width:20px;height:20px;display:grid;place-items:center;border-radius:99px;background:var(--cyan);color:#07131d;font-size:10px;font-weight:800}
+.chat-thread{display:flex;flex-direction:column;min-height:340px;border:1px solid #293b51;border-radius:12px;background:#0b1422;overflow:hidden}
+.chat-thread-head{padding:12px 14px;border-bottom:1px solid #293b51;color:#f4f6fb;font-weight:700;font-size:12px}
+.chat-messages{display:flex;flex:1;flex-direction:column;gap:8px;min-height:230px;max-height:340px;overflow:auto;padding:12px}
+.chat-bubble{max-width:86%;padding:9px 11px;border-radius:11px;background:#1a2a3e;color:#eaf2fb;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.chat-bubble.mine{align-self:flex-end;background:#1c4650}
+.chat-time{display:block;margin-top:4px;font-size:9px;color:#9eacc0}
+.chat-compose{display:flex;gap:8px;padding:10px;border-top:1px solid #293b51}
+.chat-compose textarea{flex:1;min-width:0;min-height:40px;max-height:100px;resize:vertical;padding:10px;border:1px solid #34445d;border-radius:9px;background:#0a1220;color:#fff;font:12px var(--font)}
+.chat-compose button{align-self:flex-end;padding:10px 13px}
+.chat-empty{display:grid;place-items:center;flex:1;padding:22px;text-align:center;color:#91a0b5;font-size:11px;line-height:1.6}
+.chat-empty strong{display:block;color:#eaf2fb;font:600 16px var(--display);margin-bottom:6px}
+@media(max-width:750px){.chat-layout{grid-template-columns:1fr}.chat-contacts{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));max-height:180px}.chat-thread{min-height:340px}.chat-messages{max-height:300px}.chat-compose textarea{font-size:16px}}
