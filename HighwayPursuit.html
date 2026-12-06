@@ -165,17 +165,6 @@ function car(color,truck){
 const bend=z=>curve*z*z*.0001, hill=z=>slope*z*z*.00004;
 let curve=0,slope=0,dist=0;
 const SL=6,N=48,slices=[];
-for(let i=0;i<N;i++){const g=new T.Group();
- box(g,17,.2,SL+.3,i%2?0x252a33:0x272d37,0,-.1,0);
- box(g,60,.2,SL+.3,i%2?0x3a2a24:0x402e27,-38.5,-.25,0);box(g,60,.2,SL+.3,i%2?0x3a2a24:0x402e27,38.5,-.25,0);
- for(const x of[-8,8])box(g,.18,.05,SL+.3,0xffa42b,x,.02,0,true);
- if(i%2)for(const x of[-2.7,2.7])box(g,.16,.05,3,0xdfe6ee,x,.02,0,true);
- for(const x of[-9,9]){box(g,.35,.3,SL+.3,0x8c96a6,x,.75,0);box(g,.2,.8,.2,0x555d6b,x,.35,0)}
- if(i%6==0){const s=i%12?1:-1;box(g,.25,8,.25,0x59606e,s*10,4,0);box(g,3,.2,.35,0x59606e,s*8.6,8,0);box(g,1,.18,.5,0xffc466,s*7.4,7.85,0,true)}
- for(const s of[-1,1])if(Math.random()<.6){const h=R(2,11);const m=new T.Mesh(new T.ConeGeometry(R(2,6),h,5),mat(0x5a3b30));m.position.set(s*R(18,50),h/2-.3,0);g.add(m)}
- if(i%5===2||Math.random()<.12){const side=Math.random()<.5?-1:1;addMemeBillboard(g,side,Math.random()*memeSources.length|0)}
- scene.add(g);slices.push(g)}
-
  // Random roadside meme billboards. Original meme images are loaded from their public image hosts;
  // readable fallback panels appear if a host blocks cross-origin image loading.
  const memeSources=[
@@ -212,6 +201,19 @@ for(let i=0;i<N;i++){const g=new T.Group();
   const caption=new T.Mesh(new T.PlaneGeometry(7.15,.58),new T.MeshBasicMaterial({map:new T.CanvasTexture(captionCanvas),transparent:false,side:T.DoubleSide}));
   caption.position.set(0,3.45,.22);board.add(caption);
  }
+
+
+for(let i=0;i<N;i++){const g=new T.Group();
+ box(g,17,.2,SL+.3,i%2?0x252a33:0x272d37,0,-.1,0);
+ box(g,60,.2,SL+.3,i%2?0x3a2a24:0x402e27,-38.5,-.25,0);box(g,60,.2,SL+.3,i%2?0x3a2a24:0x402e27,38.5,-.25,0);
+ for(const x of[-8,8])box(g,.18,.05,SL+.3,0xffa42b,x,.02,0,true);
+ if(i%2)for(const x of[-2.7,2.7])box(g,.16,.05,3,0xdfe6ee,x,.02,0,true);
+ for(const x of[-9,9]){box(g,.35,.3,SL+.3,0x8c96a6,x,.75,0);box(g,.2,.8,.2,0x555d6b,x,.35,0)}
+ if(i%6==0){const s=i%12?1:-1;box(g,.25,8,.25,0x59606e,s*10,4,0);box(g,3,.2,.35,0x59606e,s*8.6,8,0);box(g,1,.18,.5,0xffc466,s*7.4,7.85,0,true)}
+ for(const s of[-1,1])if(Math.random()<.6){const h=R(2,11);const m=new T.Mesh(new T.ConeGeometry(R(2,6),h,5),mat(0x5a3b30));m.position.set(s*R(18,50),h/2-.3,0);g.add(m)}
+ // Exactly one billboard occupies the marked roadside bay on this highway loop.
+ if(i===Math.floor(N*.68))addMemeBillboard(g,1,Math.floor(Math.random()*memeTextures.length));
+ scene.add(g);slices.push(g)}
 
 const moon=new T.Mesh(new T.CircleGeometry(22,40),new T.MeshBasicMaterial({color:0xff9d57,fog:false}));moon.position.set(-70,35,-400);scene.add(moon);
 
