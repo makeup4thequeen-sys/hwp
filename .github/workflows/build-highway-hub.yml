@@ -80,7 +80,7 @@ jobs:
           import json
           p='HighwayHub/updates.json'
           with open(p, encoding='utf-8') as f: data=json.load(f)
-          data.setdefault('hub', {})['version']='0.4.0'
+          data.setdefault('hub', {})['version']='0.4.1'
           data['hub']['versionCode']=14
           data['hub']['sha256']=__import__('os').environ.get('HUB_SHA','')
           with open(p,'w',encoding='utf-8') as f: json.dump(data,f,indent=2)
