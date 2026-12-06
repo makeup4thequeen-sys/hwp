@@ -2,7 +2,7 @@
   const $=id=>document.getElementById(id);
   const client=window.HIGHWAY_HUB_SUPABASE;
   if(!client)return;
-  let user=null, profile=null, avatarFile=null, bannerFile=null;
+  let user=null, profile=null, avatarFile=null, bannerFile=null, chatFriends=[], activeChatUser=null, chatChannel=null;
   const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const status=(message,error=false)=>{const el=$("profileStatus");if(el){el.textContent=message;el.style.color=error?"#ff9ba7":"#55e0d0";}};
   function publicImage(path){return path?client.storage.from("hub-profile-images").getPublicUrl(path).data.publicUrl:"";}
@@ -48,12 +48,56 @@
     const friends=accepted.map(r=>({profile:byId[r.sender_id===user.id?r.recipient_id:r.sender_id],requestId:r.id})).filter(x=>x.profile);
     $("friendCount").textContent=String(friends.length);
     $("friendsList").innerHTML=friends.length?friends.map(x=>userCard(x.profile,"Remove","remove",'data-request-id="'+esc(x.requestId)+'"')).join(""):"<p class='empty-social'>No friends yet. Search for a username to add your first friend.</p>";
+    chatFriends=friends.map(x=>x.profile);
+    await loadConversations();
+    if(activeChatUser&&!chatFriends.some(p=>p.id===activeChatUser.id)){activeChatUser=null;renderChatEmpty("That driver is no longer in your friends list.");}
   }
   async function load(){
     if(!user){$("socialSignedOut").classList.remove("hidden");$("socialWorkspace").classList.add("hidden");return;}
     $("socialSignedOut").classList.add("hidden");$("socialWorkspace").classList.remove("hidden");
-    try{await ensureProfile();renderProfile();await loadNetwork();}
+    try{await ensureProfile();renderProfile();await loadNetwork();setupChatRealtime();}
     catch(e){status(e.message||"Could not load your profile.",true);}
+  }
+
+  function renderChatEmpty(message){$("chatThreadHead").textContent=activeChatUser?"@"+activeChatUser.username:"Select a friend";$("chatMessages").innerHTML='<div class="chat-empty"><div><strong>Driver chat</strong>'+esc(message)+'</div></div>';}
+  function renderChatContacts(unread={},last={}){
+    if(!chatFriends.length){$("chatContacts").innerHTML='<div class="chat-empty">Add a friend first. Private chat is available between accepted friends.</div>';return;}
+    const sorted=[...chatFriends].sort((a,b)=>(last[b.id]?.created_at||"").localeCompare(last[a.id]?.created_at||""));
+    $("chatContacts").innerHTML=sorted.map(p=>{const recent=last[p.id],count=unread[p.id]||0,src=publicImage(p.avatar_path);return '<button type="button" class="chat-contact '+(activeChatUser?.id===p.id?"active":"")+'" data-chat-user="'+esc(p.id)+'">'+(src?'<img src="'+esc(src)+'" alt="">':'<div class="social-user-avatar social-user-fallback">'+esc((p.username||"?")[0].toUpperCase())+'</div>')+'<span class="chat-contact-copy"><strong>@'+esc(p.username)+'</strong><span>'+esc(recent?.body||"Start a conversation")+'</span></span>'+(count?'<span class="unread-count">'+count+'</span>':"")+'</button>';}).join("");
+  }
+  async function loadConversations(){
+    if(!user)return;
+    const {data,error}=await client.from("hub_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("sender_id.eq."+user.id+",recipient_id.eq."+user.id).order("created_at",{ascending:false}).limit(300);
+    if(error)throw error;
+    const unread={},last={};for(const m of data||[]){const other=m.sender_id===user.id?m.recipient_id:m.sender_id;if(!last[other])last[other]=m;if(m.recipient_id===user.id&&!m.read_at)unread[other]=(unread[other]||0)+1;}
+    renderChatContacts(unread,last);
+  }
+  async function openChat(friendId){
+    const friend=chatFriends.find(p=>p.id===friendId);if(!friend)return;activeChatUser=friend;renderChatContacts();
+    $("chatThreadHead").textContent="@"+friend.username;$("chatInput").disabled=false;$("chatSend").disabled=false;$("chatMessages").innerHTML='<div class="chat-empty">Loading conversation…</div>';
+    const filter="and(sender_id.eq."+user.id+",recipient_id.eq."+friendId+"),and(sender_id.eq."+friendId+",recipient_id.eq."+user.id+")";
+    const {data,error}=await client.from("hub_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or(filter).order("created_at",{ascending:true}).limit(300);
+    if(error){$("chatMessages").innerHTML='<div class="chat-empty">'+esc(error.message)+'</div>';return;}
+    renderMessages(data||[]);
+    const marked=await client.from("hub_messages").update({read_at:new Date().toISOString()}).eq("sender_id",friendId).eq("recipient_id",user.id).is("read_at",null);
+    if(marked.error)status("Messages loaded, but read status could not be updated.",true);
+    await loadConversations();
+  }
+  function renderMessages(messages){
+    $("chatMessages").innerHTML=messages.length?messages.map(m=>'<div class="chat-bubble '+(m.sender_id===user.id?"mine":"")+'">'+esc(m.body).split(String.fromCharCode(10)).join("<br>")+'<span class="chat-time">'+new Date(m.created_at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</span></div>').join(""):'<div class="chat-empty"><div><strong>No messages yet.</strong>Say hello and start the conversation.</div></div>';
+    $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+  }
+  $("chatContacts")?.addEventListener("click",e=>{const button=e.target.closest("[data-chat-user]");if(button&&user)openChat(button.dataset.chatUser);});
+  $("chatCompose")?.addEventListener("submit",async e=>{
+    e.preventDefault();const body=$("chatInput").value.trim();if(!user||!activeChatUser||!body||body.length>2000)return;
+    const button=$("chatSend");button.disabled=true;
+    try{const {error}=await client.from("hub_messages").insert({sender_id:user.id,recipient_id:activeChatUser.id,body});if(error)throw error;$("chatInput").value="";await openChat(activeChatUser.id);}
+    catch(err){status(err.message||"Message could not be sent.",true);}
+    finally{button.disabled=!activeChatUser;}
+  });
+  function setupChatRealtime(){
+    if(chatChannel){client.removeChannel(chatChannel);chatChannel=null;}if(!user)return;
+    chatChannel=client.channel("hub-chat-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"hub_messages",filter:"recipient_id=eq."+user.id},async payload=>{await loadConversations();if(activeChatUser&&payload.new.sender_id===activeChatUser.id)await openChat(activeChatUser.id);}).subscribe();
   }
   async function uploadImage(file,kind){
     if(!file)return profile[kind+"_path"]||null;
@@ -118,5 +162,5 @@
     }catch(err){status(err.message||"That action failed.",true);button.disabled=false;}
   });
   client.auth.getSession().then(({data})=>{user=data.session?.user||null;load();});
-  client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;profile=null;load();});
+  client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;profile=null;activeChatUser=null;chatFriends=[];if(chatChannel){client.removeChannel(chatChannel);chatChannel=null;}load();});
 })();
