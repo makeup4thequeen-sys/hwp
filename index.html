@@ -543,12 +543,12 @@ function renderArsenal(){$('tabGun').className=tab==='mg'?'sel':'';$('tabSpec').
 const stat=()=>CARS[st==='menu'?'cruiser':save.car];
 function renderGarage(){
  $('cash3').textContent='Cash $'+save.cash;$('cars').textContent='';
- const exclusive=new Set([...LIMITED_CAR_POOL,'wayfarer']);
+ const exclusive=new Set([...LIMITED_CAR_POOL,'wayfarer','phantom']);
  const carOrder=[...LIMITED_CAR_POOL,'wayfarer','trail','vortex','warden',...Object.keys(CARS).filter(k=>!exclusive.has(k)&&!['trail','vortex','warden'].includes(k))];
  for(const k of carOrder){
   const[name,desc,price]=CARS[k],own=save.cars.includes(k),limited=exclusive.has(k),row=document.createElement('div');
   row.className='up'+(view.car===k?' sel':'');
-  const info=document.createElement('div');info.className='info';info.innerHTML='<b>'+name+'</b><small>'+desc+'</small>';info.onclick=()=>preview(k,view.color);
+  const info=document.createElement('div');info.className='info';const shownDetails=limited?'GAMEPLAY BOOSTS: '+carBoostSummary(k):desc;info.innerHTML='<b>'+name+'</b><small>'+shownDetails+'</small>';info.onclick=()=>preview(k,view.color);
   const b=document.createElement('button');b.textContent=save.car===k?'Driving':own?'Drive':k==='wayfarer'?'Season Pass exclusive':limited?'Limited Gacha exclusive':'Buy $'+price;
   b.disabled=save.car===k||(!own&&(limited||save.cash<price));
   b.onclick=()=>{if(!own){save.cash-=price;save.cars.push(k)}save.car=k;persist();preview(k,view.color)};
@@ -691,8 +691,9 @@ const LIMITED_ROTATION_MS=3*60*60*1000;
 function limitedRotation(now=Date.now()){const slot=Math.floor(now/LIMITED_ROTATION_MS),index=((slot%LIMITED_CAR_POOL.length)+LIMITED_CAR_POOL.length)%LIMITED_CAR_POOL.length;return {key:LIMITED_CAR_POOL[index],slot,endsAt:(slot+1)*LIMITED_ROTATION_MS}}
 function carBoostSummary(key){
  const c=CARS[key]||CARS.cruiser,p=n=>{const v=Math.round((n-1)*100);return (v>0?'+':'')+v+'%'};
- const trick=Math.round((1/c[4]-1)*100);
- return 'Armor '+p(c[3])+' • Trick speed '+(trick>0?'+':'')+trick+'% • Jump launch '+p(c[5])+' • Trick score '+p(c[6])+' • Weapon damage '+p(c[7]||1);
+ // Compare trick speed with the standard Interceptor, whose trick timer is 0.75.
+ const trick=Math.round((.75/c[4]-1)*100);
+ return 'Maximum armor '+p(c[3])+' • Trick speed '+(trick>0?'+':'')+trick+'% • Jump launch '+p(c[5])+' • Trick score '+p(c[6])+' • Weapon damage '+p(c[7]||1);
 }
 function renderGachaClock(){
  const r=limitedRotation(),car=CARS[r.key];if(!$('gachaCarName'))return;
