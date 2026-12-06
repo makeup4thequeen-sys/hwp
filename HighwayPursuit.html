@@ -168,20 +168,24 @@ const SL=6,N=48,slices=[];
  // Random roadside meme billboards. Original meme images are loaded from their public image hosts;
  // readable fallback panels appear if a host blocks cross-origin image loading.
  const memeSources=[
-  'https://i.kym-cdn.com/photos/images/newsfeed/003/269/823/b2f.jpeg',
-  'https://miro.medium.com/v2/resize%3Afit%3A2000/1%2A9C2fHW0D21salnfqaAwdlA.png',
-  'https://i.chzbgr.com/full/9772190464/h61F01525/tableware-should-do-something-11-5',
-  'https://i.kym-cdn.com/photos/images/original/002/565/653/f85.png'
+  'memes/flintstones-strongman.jpg',
+  'memes/pearto.jpg',
+  'memes/patrick-rabbit.jpg'
  ];
- const memeCaptions=['HE TRYNA IGNORE IT 😭','THIS IS FINE','I SHOULD DO SOMETHING','THIS IS NOT FINE'];
+ const memeCaptions=['FLINTSTONES GYM CHECK 💪','PEARTO HAS ARRIVED 🍐','PATRICK THE UKRAINIAN RABBIT 🐇'];
  const memeTextures=memeSources.map((url,index)=>{
   const fallback=document.createElement('canvas');fallback.width=640;fallback.height=360;
   const cx=fallback.getContext('2d');cx.fillStyle='#101722';cx.fillRect(0,0,640,360);
   cx.fillStyle='#ffa42b';cx.font='bold 38px Arial';cx.textAlign='center';cx.fillText('HIGHWAY MEME',320,115);
   cx.fillStyle='#ffffff';cx.font='bold 30px Arial';cx.fillText(memeCaptions[index],320,205);
   const tex=new T.CanvasTexture(fallback);
-  const loader=new T.TextureLoader();loader.setCrossOrigin('anonymous');
-  loader.load(url,t=>{tex.image=t.image;tex.needsUpdate=true;t.dispose()},undefined,()=>{});
+  const loader=new T.TextureLoader();
+  loader.load(url,loaded=>{
+   tex.image=loaded.image;
+   tex.colorSpace=T.SRGBColorSpace||tex.colorSpace;
+   tex.needsUpdate=true;
+   loaded.dispose();
+  },undefined,()=>console.warn('Billboard image could not load:',url));
   return tex;
  });
  function addMemeBillboard(parent,side,index){
@@ -212,7 +216,12 @@ for(let i=0;i<N;i++){const g=new T.Group();
  if(i%6==0){const s=i%12?1:-1;box(g,.25,8,.25,0x59606e,s*10,4,0);box(g,3,.2,.35,0x59606e,s*8.6,8,0);box(g,1,.18,.5,0xffc466,s*7.4,7.85,0,true)}
  for(const s of[-1,1])if(Math.random()<.6){const h=R(2,11);const m=new T.Mesh(new T.ConeGeometry(R(2,6),h,5),mat(0x5a3b30));m.position.set(s*R(18,50),h/2-.3,0);g.add(m)}
  // Exactly one billboard occupies the marked roadside bay on this highway loop.
- if(i===Math.floor(N*.68))addMemeBillboard(g,1,Math.floor(Math.random()*memeTextures.length));
+ if(i===Math.floor(N*.68)){
+  // One billboard location per highway loop, mirrored on both shoulders.
+  const memeIndex=Math.floor(Math.random()*memeTextures.length);
+  addMemeBillboard(g,-1,memeIndex);
+  addMemeBillboard(g,1,memeIndex);
+ }
  scene.add(g);slices.push(g)}
 
 const moon=new T.Mesh(new T.CircleGeometry(22,40),new T.MeshBasicMaterial({color:0xff9d57,fog:false}));moon.position.set(-70,35,-400);scene.add(moon);
