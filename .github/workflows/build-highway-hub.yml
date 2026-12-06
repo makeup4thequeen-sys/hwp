@@ -28,12 +28,9 @@ jobs:
           node --check HighwayHub/games.js
           node --check HighwayHub/social.js
           python3 -m json.tool HighwayHub/updates.json >/dev/null
-          grep -q "versionCode 10" HighwayHub/android/app/build.gradle
-          grep -q "versionName '0.3.7'" HighwayHub/android/app/build.gradle
-          if grep -q 'REQUEST_INSTALL_PACKAGES' HighwayHub/android/app/src/main/AndroidManifest.xml; then
-            echo "Highway Hub must not request APK installation permission."
-            exit 1
-          fi
+          grep -q "versionCode 11" HighwayHub/android/app/build.gradle
+          grep -q "versionName '0.3.8'" HighwayHub/android/app/build.gradle
+          grep -q 'android.permission.REQUEST_INSTALL_PACKAGES' HighwayHub/android/app/src/main/AndroidManifest.xml
       - name: Package Highway Hub web interface
         run: |
           mkdir -p HighwayHub/android/app/src/main/assets
