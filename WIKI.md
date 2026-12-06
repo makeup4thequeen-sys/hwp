@@ -253,3 +253,12 @@ The Limited Car Gacha keeps a 5% base chance per pull, with a hard pity guarante
 Players can opt in to Android notifications from the Limited Car Gacha screen. The Android app schedules a local notification for the next shared three-hour UTC rotation, repeats at subsequent rotations, and restores the schedule after reboot. Android notification permission is required. A live FPS readout is shown at the top of the game.
 
 Release 0.4.7 uses versionCode 20. The existing permanent APK signing workflow and certificate assertion are preserved.
+
+
+## Gacha fairness, notifications and FPS (0.4.8)
+
+The Limited Car Gacha keeps a 5% base chance per pull, with a hard pity guarantee: after nine consecutive misses, the tenth pull awards the currently featured car. Existing local saves and imported legacy cloud saves receive a one-time pity catch-up because earlier versions did not record failed pulls; this gives existing players a guaranteed next featured pull. The migration flag prevents repeated claims. New saves start with the normal pity counter.
+
+Limited vehicle cards list gameplay bonuses (armor, trick speed, jump launch, trick score and weapon damage) rather than lore descriptions. Players can opt in to Android notifications from the Limited Car Gacha screen. The Android app schedules a local notification for the next shared three-hour UTC rotation, repeats at subsequent rotations, and restores the schedule after reboot. Android notification permission is required. A live FPS readout is shown at the top of the game.
+
+Release 0.4.8 uses versionCode 21. The existing permanent APK signing workflow and certificate assertion are preserved.
