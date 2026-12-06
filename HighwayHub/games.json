@@ -7,12 +7,13 @@
       "title": "Highway Pursuit",
       "studio": "Highway Studios",
       "genre": "Action",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "description": "A high-speed highway shooter with Highway Hub account sync, cloud saves, achievements, enemy vehicles, aerial tricks, and cinematic freight-train encounters.",
       "packageName": "com.highwaypursuit.game",
       "minimumAndroidVersion": 8,
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
+        "Every main gun now has a distinct, detailed 3D model and silhouette.",
         "High-speed highway action, vehicle combat, progression and gacha."
       ]
     },
