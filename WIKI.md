@@ -237,3 +237,10 @@ Every owned vehicle has its own ten-level Vehicle Mastery track. Destroy enemies
 ## Performance and comfort settings (0.4.5)
 
 Highway Pursuit includes Low, Balanced and High graphics presets. They adjust the WebGL render resolution and cap the game loop at 30, 45 or 60 FPS respectively. The selected preset is stored in the local game save. Low is intended for weaker or overheating phones; High favors sharper visuals and may use more battery and produce more heat. Existing aim sensitivity, screen-shake and auto-pause settings remain available.
+
+
+## Open World — Mile Zero (0.4.6)
+
+Open World is a separate free-driving mode. Pursuit Mode remains the original on-rails shooter. Mile Zero includes a small explorable service town, connected roads, roadside buildings, a garage, an eastern relay tower and a western crash site. Keyboard and touch controls support acceleration, reverse/braking and steering; E or Interact advances nearby story objectives.
+
+The opening playable quest, **The Nine Signals: First Ping**, asks the driver to meet Mara Venn at the garage, trace a WARDEN relay signal, and recover a recorder from a crash site. Completing the chain awards $750 and 250 XP. Quest stage is stored in the existing local game save and included in the existing Highway Hub cloud-save payload. This is the first district slice, not the full Blackline County map.

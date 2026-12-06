@@ -19,14 +19,16 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.4.5",
+      "version": "0.4.6",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
         "Adds Low, Balanced and High graphics presets with reduced render resolution and 30/45/60 FPS targets to help control lag, heat and battery use.",
         "Graphics quality is saved locally and restored automatically.",
         "Preserves the Season Pass, Vehicle Mastery, limited car gacha, cloud saves and permanent APK signing certificate."
-      ]
+      ],
+      "versionCode": 19,
+      "changelog": "Open World: Mile Zero free-driving mode, mobile driving controls, and the opening Nine Signals questline. Pursuit Mode remains the original on-rails shooter."
     }
   ]
 }
