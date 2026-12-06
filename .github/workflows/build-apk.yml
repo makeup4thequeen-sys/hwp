@@ -100,7 +100,7 @@ jobs:
                   game['versionCode']=29
                   game['releaseNotes']=[
                       "Roadside memes now share one designated billboard location, so only one billboard appears per highway loop.",
-                      "Patrick the Ukrainian rabbit and other existing memes take turns on the single billboard.",
+                      "The single billboard displays one randomly selected meme, including Patrick the Ukrainian rabbit.",
                       "Limited-car gameplay boost breakdowns remain visible in the garage and gacha roster.",
                       "Preserves existing game systems, saved progress, and permanent APK signing certificate."
                   ]
