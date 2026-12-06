@@ -212,3 +212,11 @@ The main menu now includes a dedicated Blackline Market screen. It lists the new
 - The pause screen includes a restart action with a confirmation warning; restarting discards the unbanked current run.
 - Settings & Controls includes aim sensitivity (60–180%), optional camera shake, and auto-pause when the app loses focus or is backgrounded.
 - Settings are stored in the existing game save record and therefore follow the existing cloud-save synchronization path.
+
+
+## Limited vehicle rotation (0.4.2)
+
+- The Limited Car Gacha cycles through ten vehicles: Neon Phantom, Muscle, Dune Buggy, Pickup, Hypercar, Military Humvee, Trailbreaker, Vortex GT, Roadwarden, and Interceptor.
+- One vehicle is featured per three-hour UTC slot. The rotation is deterministic and shared by all players; reopening the game does not reset it.
+- Each $1,200 pull has a 5% chance to unlock the current featured vehicle. Duplicate drops return $900; unsuccessful pulls return $100.
+- The gacha screen shows the featured vehicle, its description, and a live countdown to the next rotation.
