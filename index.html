@@ -419,7 +419,8 @@ for(let i=0;i<N;i++){const g=new T.Group();
  if(i%2)for(const x of[-2.7,2.7])box(g,.16,.05,3,0xdfe6ee,x,.02,0,true);
  for(const x of[-9,9]){box(g,.35,.3,SL+.3,0x8c96a6,x,.75,0);box(g,.2,.8,.2,0x555d6b,x,.35,0)}
  if(i%6==0){const s=i%12?1:-1;box(g,.25,8,.25,0x59606e,s*10,4,0);box(g,3,.2,.35,0x59606e,s*8.6,8,0);box(g,1,.18,.5,0xffc466,s*7.4,7.85,0,true)}
- if(Math.random()<.13)addMemeBillboard(g);
+ // One designated billboard bay per complete highway loop.
+ if(i===Math.floor(N*.68))addMemeBillboard(g);
  for(const s of[-1,1])if(Math.random()<.6){const h=R(2,11);const m=new T.Mesh(new T.ConeGeometry(R(2,6),h,5),mat(0x5a3b30));m.position.set(s*R(18,50),h/2-.3,0);g.add(m)}
  scene.add(g);slices.push(g)}
 const moon=new T.Mesh(new T.CircleGeometry(22,40),new T.MeshBasicMaterial({color:0xff9d57,fog:false}));moon.position.set(-70,35,-400);scene.add(moon);
