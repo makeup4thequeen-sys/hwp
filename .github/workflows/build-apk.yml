@@ -102,7 +102,7 @@ jobs:
                   game['versionCode']=31
                   game['releaseNotes']=[
                       "Fixed roadside billboards to display real images instead of the Scientists Reveal the Hi text fallback.",
-                      "Added the supplied Flintstones-style strongman and Pearto images alongside Patrick the Ukrainian rabbit.",
+                      "Added the supplied Flintstones-style strongman and Pearto images alongside Patrick the Ukrainian rabbit; all three images are bundled locally for reliable display on web and Android.",
                       "The highway keeps one billboard at the designated location per loop; all other meme rotation entries remain intact.",
                       "Limited-car gameplay boost breakdowns remain visible in the garage and gacha roster.",
                       "Preserves existing game systems, saved progress, and permanent APK signing certificate."
