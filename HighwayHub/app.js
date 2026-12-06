@@ -59,8 +59,32 @@
   $("gamesGrid").addEventListener("click",event=>{
     const button=event.target.closest("[data-install]");if(!button)return;
     const game=games.find(g=>g.id===button.dataset.install);if(!game?.apkUrl)return;
-    window.location.href=game.apkUrl;
-    toast("Your APK download is starting. Android will ask you to approve installation.");
+    const native=window.HighwayHubNative;
+    if(native&&typeof native.startApkDownload==="function"){
+      const downloadId=native.startApkDownload(game.apkUrl,game.title);
+      if(!downloadId||String(downloadId).startsWith("ERROR:")){toast(String(downloadId||"Could not start the APK download."));return;}
+      button.disabled=true;button.textContent="Downloading…";
+      const timer=setInterval(()=>{
+        let status;
+        try{status=JSON.parse(native.getDownloadStatus(String(downloadId))||"{}")}catch(e){status={status:"failed"}}
+        if(status.status==="successful"){
+          clearInterval(timer);button.textContent="Opening installer…";
+          const result=native.installDownloadedApk(String(downloadId));
+          if(result==="permission_required"){toast("Allow Highway Hub to install apps, then return and tap Download APK again.");button.disabled=false;button.textContent="Install APK";}
+          else if(String(result).startsWith("ERROR:")){toast(String(result));button.disabled=false;button.textContent="Install APK";}
+          else{toast("Android installer opened. Confirm the installation there.");button.textContent="Installer opened";}
+        }else if(status.status==="failed"){
+          clearInterval(timer);button.disabled=false;button.textContent="Retry download";toast("APK download failed. Please try again.");
+        }else{
+          const done=Number(status.downloaded||0),total=Number(status.total||0);
+          button.textContent=total>0?"Downloading "+Math.floor(done/total*100)+"%":"Downloading…";
+        }
+      },1200);
+      toast("Downloading "+game.title+". Android will ask you to approve installation.");
+    }else{
+      window.location.href=game.apkUrl;
+      toast("Your APK download is starting. Android will ask you to approve installation.");
+    }
   });
   document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>{
     const view=button.dataset.view, library=view==="library", social=view==="social";
