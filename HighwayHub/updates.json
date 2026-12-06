@@ -6,12 +6,13 @@
     "branch": "feature/enemies-leveling-limited-gacha"
   },
   "hub": {
-    "version": "0.4.0",
-    "versionCode": 13,
+    "version": "0.4.1",
+    "versionCode": 14,
     "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayHub.apk",
     "releaseNotes": [
-      "Fixed Android update checks by retrieving the Supabase manifest through the native app bridge.",
-      "Update detection now checks both version name and Android version code.",
+      "Fixed the Android Check for updates button so it responds immediately and displays progress.",
+      "Manual update checks no longer compete with an automatic network check during app startup.",
+      "Update detection continues to compare both version name and Android version code.",
       "APK updates remain hosted on Supabase and retain the permanent signing key."
     ]
   },
