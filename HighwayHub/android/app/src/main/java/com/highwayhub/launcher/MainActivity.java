@@ -17,6 +17,8 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.provider.Settings;
 import android.os.Build;
+import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
@@ -114,6 +116,14 @@ public class MainActivity extends Activity {
                 return "ERROR:" + (error.getMessage() == null ? "Could not open Android's installer." : error.getMessage());
             }
         }
+        @JavascriptInterface public void focusChatInput() {
+            runOnUiThread(() -> {
+                if (web == null) return;
+                web.requestFocus(View.FOCUS_DOWN);
+                InputMethodManager keyboard = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                if (keyboard != null) keyboard.showSoftInput(web, InputMethodManager.SHOW_IMPLICIT);
+            });
+        }
         @JavascriptInterface public void openDownloads() {
             try {
                 Intent intent = new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS);
@@ -131,6 +141,8 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(9,13,22));
         getWindow().setNavigationBarColor(Color.rgb(9,13,22));
         web = new WebView(this);
+        web.setFocusable(true);
+        web.setFocusableInTouchMode(true);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
