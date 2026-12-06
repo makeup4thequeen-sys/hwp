@@ -36,6 +36,10 @@ public class MainActivity extends Activity {
             try { PackageInfo info=getPackageManager().getPackageInfo(packageName,0); return info.versionName==null?"":info.versionName; }
             catch (PackageManager.NameNotFoundException e) { return ""; }
         }
+        @JavascriptInterface public String getInstalledVersionCode(String packageName) {
+            try { PackageInfo info=getPackageManager().getPackageInfo(packageName,0); return Integer.toString(info.versionCode); }
+            catch (PackageManager.NameNotFoundException e) { return "0"; }
+        }
         @JavascriptInterface public String downloadApk(String url, String title) {
             try {
                 URL parsed = new URL(url);

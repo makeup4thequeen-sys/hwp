@@ -165,11 +165,17 @@
       const rows=[];
       rows.push({title:"Highway Hub",current:"Installed "+currentHub,latest:"Latest "+(hub.version||"unknown"),available:hubAvailable,url:hub.apkUrl,sha256:hub.sha256||"",notes:hub.releaseNotes||[],kind:"launcher"});
       for(const game of (manifest.games||[])){
-        let installed="";
-        try{installed=window.HighwayHubNative?.getInstalledVersion?.(game.packageName)||"";}catch(e){}
+        let installed="",installedCode=0;
+        try{
+          installed=window.HighwayHubNative?.getInstalledVersion?.(game.packageName)||"";
+          installedCode=Number(window.HighwayHubNative?.getInstalledVersionCode?.(game.packageName)||0);
+        }catch(e){}
         const isInstalled=!!installed;
-        const available=isInstalled?compareVersions(game.version,installed)>0:false;
-        rows.push({title:game.title||game.id,current:isInstalled?"Installed "+installed:"Not detected as installed",latest:"Latest "+(game.version||"unknown"),available,url:game.apkUrl,sha256:game.sha256||"",notes:game.releaseNotes||[],kind:"game",installed:isInstalled});
+        const versionCompare=compareVersions(game.version,installed);
+        const available=isInstalled?(versionCompare>0||(versionCompare===0&&Number(game.versionCode||0)>installedCode)):false;
+        const currentLabel=isInstalled?"Installed "+installed+(installedCode?" (build "+installedCode+")":""):"Not detected as installed";
+        const latestLabel="Latest "+(game.version||"unknown")+(game.versionCode?" (build "+game.versionCode+")":"");
+        rows.push({title:game.title||game.id,current:currentLabel,latest:latestLabel,available,url:game.apkUrl,sha256:game.sha256||"",notes:game.releaseNotes||[],kind:"game",installed:isInstalled});
       }
       items.innerHTML=rows.map(row=>'<article class="update-item"><div class="update-item-copy"><strong>'+escapeHtml(row.title)+'</strong><span>'+escapeHtml(row.current)+' · '+escapeHtml(row.latest)+'</span>'+(row.notes.length?'<small>'+row.notes.map(escapeHtml).join(" • ")+'</small>':"")+'</div><div class="update-item-action">'+(row.available?'<span class="update-available">UPDATE READY</span>':row.kind==="launcher"?"<span class=\"update-current\">"+(hubAvailable?"UPDATE READY":"UP TO DATE")+"</span>":row.installed?'<span class="update-current">UP TO DATE</span>':'<span class="update-current">AVAILABLE</span>')+'<button class="small-button" '+(row.available||row.kind==="game"&&!row.installed?'':'disabled')+' data-update-url="'+escapeHtml(row.url||"")+'" data-update-title="'+escapeHtml(row.title)+'">'+(row.available||row.kind==="game"&&!row.installed?"Download":"Up to date")+'</button></div></article>').join("");
       items.querySelectorAll("[data-update-url]").forEach(button=>button.addEventListener("click",()=>{

@@ -6,8 +6,8 @@
     "branch": "feature/enemies-leveling-limited-gacha"
   },
   "hub": {
-    "version": "0.3.1",
-    "versionCode": 4,
+    "version": "0.3.2",
+    "versionCode": 5,
     "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayHub.apk",
     "releaseNotes": [
       "Uses the permanent shared signing certificate for future Hub updates.",
