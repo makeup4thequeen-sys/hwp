@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101b20"><title>Highway Survival: Dead City</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#172923;color:#f1f3e9;font-family:Arial,sans-serif}canvas{display:block}#game{position:fixed;inset:0;touch-action:none}.hud{position:absolute;z-index:3;text-shadow:0 2px 5px #000;font-weight:bold;pointer-events:none}.top{top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start}.meters{display:flex;gap:7px;flex-wrap:wrap}.meter{background:#07110dcc;border:1px solid #a8b9a055;border-radius:8px;padding:7px 10px;font-size:12px}.meter b{color:#c7e39b}.right{display:flex;gap:7px;pointer-events:auto}.uiBtn{background:#14251ddd;color:#eaf3e4;border:1px solid #8aa68b88;border-radius:8px;padding:9px 12px;font-weight:bold}.bottom{left:14px;bottom:14px;font-size:12px;background:#07110dcc;padding:9px 12px;border-radius:8px;max-width:55vw}.cross{position:absolute;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%);border:1px solid #eaffdd;border-radius:50%;pointer-events:none}.overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:linear-gradient(120deg,#08130eea,#14251bd9);padding:20px}.panel{width:min(620px,96vw);max-height:92vh;overflow:auto;background:#101d19f2;border:1px solid #8da88b66;border-radius:18px;padding:25px;box-shadow:0 24px 80px #000a}.eyebrow{color:#a8c68f;letter-spacing:3px;font-size:11px;font-weight:bold}.panel h1{font-size:clamp(34px,7vw,62px);line-height:.94;margin:12px 0;color:#d3e2c1}.panel p{line-height:1.55;color:#c0cabb}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.primary{background:#c5d9a4;color:#152017;border:0;border-radius:9px;padding:13px 18px;font-weight:900}.secondary{background:#24372c;color:#eaf3e4;border:1px solid #6d8769;border-radius:9px;padding:12px 16px;font-weight:bold}.hidden{display:none!important}.loot{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);background:#07110de8;padding:10px 15px;border:1px solid #b5d39a;border-radius:8px;z-index:4}.touch{position:absolute;bottom:20px;right:15px;display:flex;gap:9px;z-index:4;pointer-events:auto}.touch button{width:58px;height:58px;border-radius:50%;background:#12241dcc;color:white;border:1px solid #b9d5a5;font-weight:bold}.stick{position:absolute;bottom:22px;left:20px;width:112px;height:112px;border-radius:50%;background:#14251b99;border:1px solid #c0d7a777;z-index:4;touch-action:none}.stick:after{content:"";position:absolute;width:42px;height:42px;border-radius:50%;background:#c2d7a6aa;left:34px;top:34px}@media(min-width:850px){.touch,.stick{display:none}}
+</style></head><body><div id="game"></div>
+<div class="hud top"><div class="meters"><div class="meter">HP <b id="hp">100</b></div><div class="meter">FOOD <b id="food">100</b></div><div class="meter">WATER <b id="water">100</b></div><div class="meter">DAY <b id="day">1</b></div><div class="meter">BAG <b id="bag">0</b></div></div><div class="right"><button class="uiBtn" id="camera">3RD PERSON</button><button class="uiBtn" id="inventory">BAG</button><button class="uiBtn" id="pause">Ⅱ</button></div></div>
+<div class="hud cross"></div><div class="hud bottom" id="hint">WASD move · Mouse look · E scavenge · F fire · V switch camera</div>
+<div class="stick" id="stick"></div><div class="touch"><button id="touchUse">USE</button><button id="touchFire">FIRE</button><button id="touchJump">JUMP</button></div><div id="toast" class="loot hidden"></div>
+<div class="overlay" id="menu"><div class="panel"><div class="eyebrow">HIGHWAY STUDIOS PRESENTS</div><h1>HIGHWAY SURVIVAL<br><span style="color:#a8c68f">DEAD CITY</span></h1><p>A tropical coastal megacity has gone silent. Explore abandoned towers, malls, parking structures and waterfront roads. Scavenge supplies. Stay alive. Discover what happened.</p><p><b>Prototype build 0.1</b> · First / third person · scavenging · survival needs · distinct weapons</p><div class="actions"><button class="primary" id="start">ENTER THE CITY</button><button class="secondary" id="how">CONTROLS</button></div><p id="menunote">Desktop: click to capture mouse. Mobile: use the on-screen controls and drag to look.</p></div></div>
+<div class="overlay hidden" id="bagPanel"><div class="panel"><div class="eyebrow">SURVIVOR INVENTORY</div><h1>FIELD BAG</h1><div id="inventoryList"></div><div class="actions"><button class="secondary" id="closeBag">CLOSE</button><button class="secondary" id="equipNext">SWITCH WEAPON</button></div></div></div>
+<div class="overlay hidden" id="pausePanel"><div class="panel"><div class="eyebrow">PAUSED</div><h1>TAKE A BREATH.</h1><p>The city is still waiting.</p><div class="actions"><button class="primary" id="resume">RESUME</button><button class="secondary" id="backMenu">MAIN MENU</button></div></div></div>
+<script src="three.min.js"></script><script>
+(()=>{
+const root=document.getElementById('game'),$=id=>document.getElementById(id);
+if(!window.THREE){$('menunote').textContent='3D renderer failed to load. Please reload.';return}
+const T=THREE,scene=new T.Scene();scene.background=new T.Color(0x9aaea4);scene.fog=new T.Fog(0x9aaea4,45,230);
+const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);root.appendChild(renderer.domElement);
+const camera=new T.PerspectiveCamera(72,innerWidth/innerHeight,.1,500);
+scene.add(new T.HemisphereLight(0xd7f1dc,0x35443a,1.2));const sun=new T.DirectionalLight(0xffe0b4,1.3);sun.position.set(-40,80,35);scene.add(sun);
+const mat=(c,r=.85)=>new T.MeshStandardMaterial({color:c,roughness:r});
+const mats={asphalt:mat(0x424b45),concrete:mat(0x9b9d8d),glass:mat(0x345b5a,.25),wall:mat(0xb6b2a1),dark:mat(0x202a27),leaf:mat(0x426b43),leaf2:mat(0x71834a),sand:mat(0xb8a77c),metal:mat(0x65716a),rust:mat(0x754d38),water:mat(0x3e7774,.2)};
+const boxGeo=new T.BoxGeometry(1,1,1);
+function box(parent,w,h,d,material,x,y,z){let m=new T.Mesh(boxGeo,material);m.scale.set(w,h,d);m.position.set(x,y,z);parent.add(m);return m}
+function cylinder(parent,rt,rb,h,material,x,y,z,seg=8){let m=new T.Mesh(new T.CylinderGeometry(rt,rb,h,seg),material);m.position.set(x,y,z);parent.add(m);return m}
+function building(x,z,w,d,h,style=0){
+ const g=new T.Group();g.position.set(x,0,z);scene.add(g);const body=style%3===0?mats.wall:style%3===1?mat(0x9bafa7):mat(0xc5bca7);
+ box(g,w,h,d,body,0,h/2,0);box(g,w+1,.5,d+1,mat(0x5d6861),0,h,0);
+ for(let y=2;y<h-1;y+=3.3){for(let xx=-w/2+1;xx<w/2-1;xx+=2.7){box(g,1.65,1.5,.08,mats.glass,xx,y,d/2+.05);box(g,1.65,1.5,.08,mats.glass,xx,y,-d/2-.05)}}
+ for(let zz=-d/2+1;zz<d/2;zz+=3.2){box(g,.08,1.5,1.7,mats.glass,w/2+.05,3,zz);box(g,.08,1.5,1.7,mats.glass,-w/2-.05,3,zz)}
+ // balconies and vegetation
+ for(let y=4;y<h-2;y+=6){for(let xx=-w/2+1;xx<w/2-1;xx+=5){box(g,3,.18,.9,mat(0x777f70),xx,y,d/2+.35);if(Math.random()<.45)tree(g,xx,y+.3,d/2+.6,.65)}}
+ box(g,w*.28,1,d*.22,mats.dark,0,h+0.7,0);return g
+}
+function tree(parent,x,y,z,s=1){let g=new T.Group();g.position.set(x,y,z);parent.add(g);cylinder(g,.13,.22,1.5,mat(0x594b34),0,.75,0);for(let i=0;i<5;i++){let leaf=new T.Mesh(new T.IcosahedronGeometry(.65*s,1),i%2?mats.leaf:mats.leaf2);leaf.position.set((Math.random()-.5)*.8,1.5+Math.random()*.8,(Math.random()-.5)*.8);leaf.scale.set(1,1.1,1);g.add(leaf)}}
+function car(x,z,color=0x62645b){let g=new T.Group();g.position.set(x,0,z);scene.add(g);box(g,2,.8,4,mat(color),0,.65,0);box(g,1.7,.8,1.8,mat(0x344b4a),0,1.35,-.2);for(let xx of[-.95,.95])for(let zz of[-1.25,1.25]){let w=cylinder(g,.42,.42,.25,mats.dark,xx,.42,zz,12);w.rotation.z=Math.PI/2}return g}
+function makeCity(){
+ box(scene,520,.5,520,mats.asphalt,0,-.4,0);
+ // coastal water edge and promenade
+ box(scene,170,.8,42,mats.water,0,-.7,-210);box(scene,170,.5,8,mats.sand,0,-.2,-185);
+ // road grid
+ for(let z=-170;z<=170;z+=42){box(scene,190,.12,13,mat(0x303936),0,-.05,z);for(let x=-88;x<=88;x+=12)box(scene,3,.03,.18,mat(0xc4c5a6),x,.03,z)}
+ for(let x=-84;x<=84;x+=42)box(scene,12,.12,180,mat(0x343d39),x,-.04,0);
+ // building blocks
+ for(let x=-76;x<=76;x+=38)for(let z=-150;z<=140;z+=42){if(Math.abs(x)<20&&Math.abs(z)<22)continue;let h=18+Math.random()*35;building(x,z,22,24,h,Math.floor(Math.random()*3))}
+ // abandoned mall
+ const mall=new T.Group();mall.position.set(50,0,35);scene.add(mall);box(mall,32,9,24,mat(0xb4b3a3),0,4.5,0);box(mall,33,.6,25,mat(0x606c64),0,9,0);for(let x=-13;x<=13;x+=4)box(mall,3.5,4,.12,mats.glass,x,4.3,12.1);box(mall,5,5,.5,mats.dark,0,2.5,12.3);
+ // trees/overgrowth
+ for(let i=0;i<100;i++){let x=(Math.random()-.5)*180,z=(Math.random()-.5)*300;if(Math.abs(x%42)<9&&Math.abs(z%42)<9)continue;tree(scene,x,0,z,.6+Math.random()*.8)}
+ for(let i=0;i<18;i++)car(-80+Math.random()*160,-140+Math.random()*280,[0x777b72,0x6b594b,0x3e5551,0x8c8878][i%4]);
+ // streetlights
+ for(let x=-70;x<=70;x+=35)for(let z=-150;z<=150;z+=42){cylinder(scene,.12,.18,6,mat(0x4a514b),x,3,z);box(scene,1,.12,.15,mat(0x9eaa8e),x+.5,6,z)}
+}
+makeCity();
+const player=new T.Group();scene.add(player);const body=new T.Group();player.add(body);
+let torso=box(body,.75,1.15,.42,mat(0x394c42),0,1.45,0),head=new T.Mesh(new T.SphereGeometry(.28,12,10),mat(0xb58b68));head.position.set(0,2.2,0);body.add(head);
+for(let x of[-.22,.22]){box(body,.22,.8,.25,mat(0x303a34),x,.42,0);box(body,.25,.18,.4,mat(0x252b27),x,.08,.05)}
+for(let x of[-.52,.52])box(body,.2,.85,.22,mat(0x987b61),x,1.5,0);
+const weapon=new T.Group();weapon.position.set(.42,1.45,-.35);body.add(weapon);
+function buildGun(type){weapon.clear();let metal=mat(0x303b38),wood=mat(0x76573c),steel=mat(0x59645f),accent=mat(0x9caa8d);const b=(w,h,d,m,x,y,z)=>box(weapon,w,h,d,m,x,y,z);
+ if(type==='Pipe Shotgun'){b(.25,.22,.65,wood,0,0,0);b(.12,.12,1.2,steel,0,.03,-.78);b(.28,.24,.35,metal,0,-.02,-.25);b(.18,.45,.18,wood,0,-.28,.05)}
+ if(type==='Compact SMG'){b(.32,.3,.58,metal,0,0,0);b(.12,.12,.85,steel,0,.02,-.62);b(.22,.5,.2,metal,0,-.38,-.03);b(.38,.13,.35,wood,0,.04,.42);b(.18,.45,.2,metal,0,-.28,-.2)}
+ if(type==='Hunting Rifle'){b(.22,.2,.62,wood,0,0,.2);b(.1,.1,1.6,steel,0,.06,-.72);b(.42,.2,.28,metal,0,.06,-.25);b(.15,.16,.42,metal,0,.22,-.45);b(.1,.12,.28,accent,0,.37,-.45)}
+ if(type==='Nail Gun'){b(.48,.42,.58,mat(0x68716b),0,0,0);b(.13,.12,.8,steel,0,.04,-.58);b(.32,.3,.38,mat(0x9c6d38),0,-.23,.05);b(.3,.12,.25,metal,0,.22,.12)}
+ if(type==='Revolver'){cylinder(weapon,.16,.16,.42,metal,0,0,0,8).rotation.x=Math.PI/2;b(.1,.1,.7,steel,0,.02,-.48);b(.18,.36,.18,wood,0,-.22,.12)}
+ if(type==='Military Carbine'){b(.28,.26,.65,metal,0,0,0);b(.1,.1,1.25,steel,0,.04,-.75);b(.14,.3,.2,metal,0,-.28,-.1);b(.18,.14,.5,metal,0,.05,.52);b(.16,.18,.3,accent,0,.2,-.25)}
+}
+const weaponTypes=['Pipe Shotgun','Compact SMG','Hunting Rifle','Nail Gun','Revolver','Military Carbine'];let weaponIndex=0;buildGun(weaponTypes[0]);
+const pickups=[],pickupMats=[0x9cc779,0x7cb4c6,0xc5a36a,0x9e8ac8];
+function pickup(x,z,type){let g=new T.Group();g.position.set(x,.7,z);scene.add(g);box(g,.8,.8,.8,mat(pickupMats[type%4]),0,0,0);box(g,.9,.12,.9,mat(0x26332b),0,-.45,0);g.userData={type,used:false};pickups.push(g)}
+for(let i=0;i<34;i++)pickup(-82+Math.random()*164,-155+Math.random()*300,i%4);
+const state={hp:100,food:100,water:100,day:1,bag:{Scrap:0,Food:0,Water:0,Ammo:24,Medicine:1},camera:2,ammo:24,playing:false};
+const inventory=()=>Object.entries(state.bag).map(([k,v])=>'<p><b>'+k+'</b>: '+v+'</p>').join('')+'<p>Equipped: <b>'+weaponTypes[weaponIndex]+'</b></p>';
+let yaw=0,pitch=0,keys={},last=performance.now(),elapsed=0,toastTimer=0,velY=0,onGround=true,mouseDown=false,stickVec={x:0,y:0};
+const toast=m=>{$('toast').textContent=m;$('toast').classList.remove('hidden');toastTimer=2.4};
+function updateHUD(){$('hp').textContent=Math.round(state.hp);$('food').textContent=Math.round(state.food);$('water').textContent=Math.round(state.water);$('day').textContent=state.day;$('bag').textContent=Object.values(state.bag).reduce((a,b)=>a+b,0);$('camera').textContent=state.camera===1?'1ST PERSON':'3RD PERSON'}
+function setCamera(){state.camera=state.camera===1?2:1;updateHUD()}
+function start(){state.playing=true;$('menu').classList.add('hidden');renderer.domElement.requestPointerLock?.();last=performance.now()}
+function pause(){state.playing=false;$('pausePanel').classList.remove('hidden');document.exitPointerLock?.()}
+function resume(){$('pausePanel').classList.add('hidden');state.playing=true;last=performance.now();renderer.domElement.requestPointerLock?.()}
+$('start').onclick=start;$('camera').onclick=setCamera;$('pause').onclick=pause;$('resume').onclick=resume;$('inventory').onclick=()=>{$('inventoryList').innerHTML=inventory();$('bagPanel').classList.remove('hidden');state.playing=false};$('closeBag').onclick=()=>{$('bagPanel').classList.add('hidden');state.playing=true};$('equipNext').onclick=()=>{weaponIndex=(weaponIndex+1)%weaponTypes.length;buildGun(weaponTypes[weaponIndex]);$('inventoryList').innerHTML=inventory();toast('Equipped '+weaponTypes[weaponIndex])};$('backMenu').onclick=()=>{location.reload()};$('how').onclick=()=>toast('WASD move · Mouse look · E scavenge · F fire · V camera · B bag');
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyV')setCamera();if(e.code==='KeyB')$('inventory').click();if(e.code==='Escape'&&state.playing)pause();if(e.code==='KeyE')use();if(e.code==='KeyF'||e.code==='Space')fire();if(e.code==='KeyR')weaponIndex=(weaponIndex+1)%weaponTypes.length,buildGun(weaponTypes[weaponIndex])});
+addEventListener('keyup',e=>keys[e.code]=false);
+renderer.domElement.addEventListener('click',()=>{if(state.playing)renderer.domElement.requestPointerLock?.()});
+addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&state.playing){yaw-=e.movementX*.0025;pitch=Math.max(-.8,Math.min(.8,pitch-e.movementY*.002))}});
+renderer.domElement.addEventListener('touchstart',e=>{if(!state.playing)return;mouseDown=true;}, {passive:true});
+let touchLook=null;renderer.domElement.addEventListener('touchmove',e=>{if(!state.playing||!e.touches.length)return;let t=e.touches[0];if(touchLook){yaw-=(t.clientX-touchLook.x)*.005;pitch=Math.max(-.8,Math.min(.8,pitch-(t.clientY-touchLook.y)*.004))}touchLook={x:t.clientX,y:t.clientY}}, {passive:true});renderer.domElement.addEventListener('touchend',()=>touchLook=null);
+function nearestPickup(){let best=null,dist=3.5;for(let p of pickups){if(p.userData.used)continue;let d=p.position.distanceTo(player.position);if(d<dist){dist=d;best=p}}return best}
+function use(){let p=nearestPickup();if(!p){toast('Nothing nearby to scavenge.');return}p.userData.used=true;p.visible=false;let t=p.userData.type;if(t===0){state.bag.Scrap+=2+Math.floor(Math.random()*4);toast('Scavenged scrap.')}if(t===1){state.bag.Food++;state.food=Math.min(100,state.food+18);toast('Found canned food. Hunger eased.')}if(t===2){state.bag.Water++;state.water=Math.min(100,state.water+22);toast('Found bottled water.')}if(t===3){state.bag.Medicine++;state.hp=Math.min(100,state.hp+18);toast('Found medical supplies.')}updateHUD()}
+function fire(){if(!state.playing)return;if(state.bag.Ammo<=0){toast('Out of ammo. Search for supplies.');return}state.bag.Ammo--;updateHUD();toast(weaponTypes[weaponIndex]+' fired · '+state.bag.Ammo+' rounds left')}
+$('touchUse').onclick=use;$('touchFire').onclick=fire;$('touchJump').onclick=()=>{if(onGround){velY=7;onGround=false}};$('stick').addEventListener('pointermove',e=>{if(e.buttons){let r=$('stick').getBoundingClientRect();stickVec.x=Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/45));stickVec.y=Math.max(-1,Math.min(1,(e.clientY-r.top-r.height/2)/45))}});$('stick').addEventListener('pointerup',()=>stickVec={x:0,y:0});
+const clock=new T.Clock();
+function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000||.016);last=now;
+ if(state.playing){elapsed+=dt;state.food=Math.max(0,state.food-dt*.12);state.water=Math.max(0,state.water-dt*.19);if(state.food<=0||state.water<=0)state.hp=Math.max(0,state.hp-dt*.8);if(elapsed>180){state.day++;elapsed=0;toast('Day '+state.day+' begins.');}
+ let forward=(keys.KeyW?1:0)-(keys.KeyS?1:0)-stickVec.y,right=(keys.KeyD?1:0)-(keys.KeyA?1:0)+stickVec.x;let speed=7;let dx=(Math.sin(yaw)*forward+Math.cos(yaw)*right)*speed*dt,dz=(-Math.cos(yaw)*forward+Math.sin(yaw)*right)*speed*dt;player.position.x=Math.max(-95,Math.min(95,player.position.x+dx));player.position.z=Math.max(-180,Math.min(180,player.position.z+dz));
+ if(keys.Space&&onGround){velY=7;onGround=false}if(!onGround){player.position.y+=velY*dt;velY-=18*dt;if(player.position.y<=0){player.position.y=0;velY=0;onGround=true}}
+ body.rotation.y=0;
+ if(state.camera===1){camera.position.set(player.position.x,player.position.y+1.7,player.position.z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;body.visible=false;weapon.visible=true;weapon.position.set(.32,1.42,-.42)}
+ else{body.visible=true;weapon.visible=true;let target=new T.Vector3(player.position.x,player.position.y+1.4,player.position.z);let offset=new T.Vector3(Math.sin(yaw)*4,2.2,Math.cos(yaw)*4);camera.position.lerp(target.clone().add(offset),.18);camera.lookAt(target);player.rotation.y=yaw}
+ if(nearestPickup())$('hint').textContent='Press E / USE to scavenge nearby supplies · R switch weapon';else $('hint').textContent='WASD move · Mouse look · E scavenge · F fire · V switch camera · R weapon';
+ updateHUD();if(state.hp<=0){state.playing=false;toast('You have fallen. Refresh to begin again.')}
+ }
+ if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.add('hidden')}
+ for(let p of pickups)if(!p.userData.used)p.rotation.y+=dt*.7;
+ renderer.render(scene,camera)
+}
+requestAnimationFrame(frame);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+updateHUD();
+})();
+</script></body></html>
