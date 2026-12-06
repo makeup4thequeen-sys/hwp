@@ -267,3 +267,8 @@ Release 0.4.8 uses versionCode 21. The existing permanent APK signing workflow a
 ## Missile carrier and two-wheel counterplay (0.4.9)
 
 A new heavy 6×6 missile carrier joins the pursuit after 26 kills. Its elevated multi-tube launcher paints the player's current lane with a visible lock warning before firing a paired guided salvo. The two-wheel trick is now a defensive counter: activating it as the missiles reach the player causes a clean dodge, awards bonus score and XP, and avoids the impact. Mistiming the trick leaves the player vulnerable to the missiles.
+
+
+## Open World driving and freight train boarding (0.5.0)
+
+Open World now has distinct accelerator, brake/reverse, steering and handbrake controls, smoother steering response, a spring-follow camera, redesigned mobile touch controls and a saved steering-sensitivity option. Pursuit Mode's freight-train encounter now deploys a side boarding ramp, carries the player vehicle onto an actual carriage roof, lets the vehicle travel across the carriage tops during the raid, and uses a timed disembark sequence to return to the highway. The normal on-rails chase remains unchanged outside this encounter.

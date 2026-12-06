@@ -19,15 +19,16 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.4.9",
+      "version": "0.5.0",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
-        "Adds a heavy M142-inspired 6×6 missile carrier enemy with a visible lane-lock warning and paired guided missiles.",
-        "The two-wheel trick now has a defensive purpose: time it during a missile salvo to dodge both missiles and earn bonus score and XP.",
-        "Preserves the existing on-rails pursuit controls, progression, saves and permanent APK signing certificate."
+        "Open World driving controls now separate acceleration, braking/reverse, steering and handbrake, with smoother vehicle response and camera follow.",
+        "Adds a saved Open World steering sensitivity setting and redesigned mobile touch controls.",
+        "Freight Train encounter is now a playable boarding-and-riding sequence: deployable side ramp, physical carriage rooftops, movement across the train, enemy waves on the carriages and a disembark sequence back to the highway.",
+        "Preserves the original on-rails Pursuit Mode outside the freight train encounter and keeps existing local/cloud progression."
       ],
-      "versionCode": 22
+      "versionCode": 23
     }
   ]
 }
