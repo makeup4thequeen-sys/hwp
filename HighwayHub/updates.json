@@ -6,13 +6,14 @@
     "branch": "feature/enemies-leveling-limited-gacha"
   },
   "hub": {
-    "version": "0.3.5",
-    "versionCode": 8,
+    "version": "0.3.6",
+    "versionCode": 9,
     "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayHub.apk",
     "releaseNotes": [
-      "Fixed Android image selection for profile avatars and cover photos.",
-      "Profile image uploads now use the Android system file picker.",
-      "Retains the permanent signing certificate and existing account data."
+      "Highway Hub now downloads game and launcher APKs through Android Download Manager.",
+      "Update center shows download progress and lets you open completed APKs from Android Downloads.",
+      "Checks installed Highway games and offers updates or first-time installs from the Hub.",
+      "Does not request REQUEST_INSTALL_PACKAGES; Android still requires user confirmation."
     ]
   },
   "games": [

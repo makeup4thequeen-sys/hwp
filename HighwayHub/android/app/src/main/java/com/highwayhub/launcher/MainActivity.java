@@ -1,6 +1,8 @@
 package com.highwayhub.launcher;
 
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.database.Cursor;
 import android.os.Bundle;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -35,6 +37,64 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getInstalledVersionCode(String packageName) {
             try { PackageInfo info=getPackageManager().getPackageInfo(packageName,0); return Integer.toString(info.versionCode); }
             catch (PackageManager.NameNotFoundException e) { return "0"; }
+        }
+        @JavascriptInterface public String startApkDownload(String url, String title) {
+            try {
+                Uri uri = Uri.parse(url);
+                if (!"https".equalsIgnoreCase(uri.getScheme()) ||
+                    !"gkqludtxqahnpmzhwfkn.supabase.co".equalsIgnoreCase(uri.getHost())) {
+                    return "ERROR:Only verified Highway Hub Supabase downloads are allowed.";
+                }
+                DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                if (manager == null) return "ERROR:Android Download Manager is unavailable.";
+                DownloadManager.Request request = new DownloadManager.Request(uri);
+                request.setTitle((title == null || title.trim().isEmpty() ? "Highway game" : title.trim()) + " APK");
+                request.setDescription("Downloaded by Highway Hub. Tap the completed download to install.");
+                request.setMimeType("application/vnd.android.package-archive");
+                request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                request.setAllowedOverMetered(true);
+                request.setAllowedOverRoaming(false);
+                long id = manager.enqueue(request);
+                return Long.toString(id);
+            } catch (Exception error) {
+                return "ERROR:" + (error.getMessage() == null ? "Could not queue APK download." : error.getMessage());
+            }
+        }
+        @JavascriptInterface public String getDownloadStatus(String downloadId) {
+            Cursor cursor = null;
+            try {
+                long id = Long.parseLong(downloadId);
+                DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                if (manager == null) return new JSONObject().put("status", "failed").put("reason", "download_manager_unavailable").toString();
+                cursor = manager.query(new DownloadManager.Query().setFilterById(id));
+                if (cursor == null || !cursor.moveToFirst()) return new JSONObject().put("status", "failed").put("reason", "download_not_found").toString();
+                int state = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+                long downloaded = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                long total = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                int reason = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON));
+                String label = "pending";
+                if (state == DownloadManager.STATUS_RUNNING) label = "running";
+                else if (state == DownloadManager.STATUS_PAUSED) label = "paused";
+                else if (state == DownloadManager.STATUS_SUCCESSFUL) label = "successful";
+                else if (state == DownloadManager.STATUS_FAILED) label = "failed";
+                JSONObject result = new JSONObject();
+                result.put("status", label);
+                result.put("downloaded", downloaded);
+                result.put("total", total);
+                result.put("reason", reason);
+                return result.toString();
+            } catch (Exception error) {
+                try { return new JSONObject().put("status", "failed").put("reason", "status_unavailable").toString(); }
+                catch (Exception ignored) { return "{}"; }
+            } finally {
+                if (cursor != null) cursor.close();
+            }
+        }
+        @JavascriptInterface public void openDownloads() {
+            try {
+                Intent intent = new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS);
+                startActivity(intent);
+            } catch (Exception ignored) { }
         }
         @JavascriptInterface public void openUrl(String url) {
             try { Intent intent=new Intent(Intent.ACTION_VIEW, Uri.parse(url)); startActivity(intent); }

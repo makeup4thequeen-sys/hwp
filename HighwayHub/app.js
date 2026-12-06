@@ -114,31 +114,70 @@
     const aa=String(a||"0").split(".").map(Number), bb=String(b||"0").split(".").map(Number);
     for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x>y)return 1;if(x<y)return -1;}return 0;
   };
-  function startUpdateDownload(row){
+  const activeDownloads = new Map();
+  function startUpdateDownload(row,button){
     if(!row.url){toast("No download is available yet.");return;}
     const native=window.HighwayHubNative;
-    // Deliberately hand APK downloads to the browser/system download manager.
-    // Highway Hub no longer requests permission to install other apps.
-    if(native?.openUrl) native.openUrl(row.url);
-    else window.open(row.url,"_blank","noopener");
-    toast("Opening the APK download. When it finishes, open it from Downloads to install.");
+    if(typeof native?.startApkDownload==="function"){
+      try{
+        const result=String(native.startApkDownload(row.url,row.title)||"");
+        if(!/^\\d+$/.test(result))throw new Error(result.replace(/^ERROR:?/,"")||"Android could not start the download.");
+        row.downloadId=result;row.downloadState="pending";row.button=button;
+        activeDownloads.set(result,row);
+        button.disabled=true;button.textContent="Queued…";
+        const status=$("updateItems").querySelector('[data-download-status="'+row.key+'"]');
+        if(status)status.textContent="Queued in Highway Hub. Download continues in the background.";
+        toast(row.title+" download queued in Highway Hub.");
+      }catch(error){toast(error.message||"Could not start APK download.");}
+      return;
+    }
+    window.open(row.url,"_blank","noopener");
+    toast("Opening the APK download. Android will ask you to confirm installation.");
   }
+  function openSystemDownloads(){
+    const native=window.HighwayHubNative;
+    if(typeof native?.openDownloads==="function")native.openDownloads();
+    else window.open("https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/","_blank","noopener");
+  }
+  function refreshActiveDownloads(){
+    const native=window.HighwayHubNative;
+    if(typeof native?.getDownloadStatus!=="function")return;
+    for(const [id,row] of activeDownloads){
+      try{
+        const status=JSON.parse(native.getDownloadStatus(id)||"{}");
+        const label=$("updateItems").querySelector('[data-download-status="'+row.key+'"]');
+        if(status.status==="running"||status.status==="pending"||status.status==="paused"){
+          const percent=status.total>0?Math.floor(status.downloaded*100/status.total):0;
+          if(row.button){row.button.disabled=true;row.button.textContent=status.total>0?"Downloading "+percent+"%":"Downloading…";}
+          if(label)label.textContent=status.status==="paused"?"Download paused by Android.":"Downloading in Highway Hub… "+(status.total>0?percent+"%":"");
+        }else if(status.status==="successful"){
+          row.downloadState="successful";
+          if(row.button){row.button.disabled=false;row.button.textContent="Open Downloads";row.button.dataset.openDownloads="true";}
+          if(label)label.textContent="Download complete. Open Android Downloads and tap the APK to install.";
+          activeDownloads.delete(id);
+        }else if(status.status==="failed"){
+          if(row.button){row.button.disabled=false;row.button.textContent="Retry download";row.button.dataset.openDownloads="";}
+          if(label)label.textContent="Download failed (Android error "+(status.reason||"unknown")+"). You can retry.";
+          row.downloadId=null;row.downloadState="failed";activeDownloads.delete(id);
+        }
+      }catch(error){}
+    }
+  }
+  setInterval(refreshActiveDownloads,1200);
   async function checkForUpdates(showPanel=true){
     const button=$("updatesButton"), panel=$("updatePanel"), summary=$("updateSummary"), items=$("updateItems");
     if(button){button.disabled=true;button.textContent="Checking…";}
     if(showPanel)panel?.classList.remove("hidden");
-    if(summary)summary.textContent="Checking the published GitHub build manifest…";
+    if(summary)summary.textContent="Checking Highway Hub’s Supabase update catalog…";
     try{
       const response=await fetch(UPDATE_MANIFEST_URL+"?refresh="+Date.now(),{cache:"no-store"});
       if(!response.ok)throw new Error("Update manifest returned HTTP "+response.status);
       const manifest=await response.json();
-      const repositoryUrl=manifest.repository?.url||"https://github.com/makeup4thequeen-sys/hwp";
-      const repoLink=$("repositoryLink");if(repoLink)repoLink.href=repositoryUrl;
       const hub=manifest.hub||{};
       const currentHub=installedHubVersion();
       const hubAvailable=compareVersions(hub.version,currentHub)>0;
       const rows=[];
-      rows.push({title:"Highway Hub",current:"Installed "+currentHub,latest:"Latest "+(hub.version||"unknown"),available:hubAvailable,url:hub.apkUrl,sha256:hub.sha256||"",notes:hub.releaseNotes||[],kind:"launcher"});
+      rows.push({key:"highway-hub",title:"Highway Hub",current:"Installed "+currentHub,latest:"Latest "+(hub.version||"unknown"),available:hubAvailable,url:hub.apkUrl,sha256:hub.sha256||"",notes:hub.releaseNotes||[],kind:"launcher"});
       for(const game of (manifest.games||[])){
         let installed="",installedCode=0;
         try{
@@ -150,20 +189,27 @@
         const available=isInstalled?(versionCompare>0||(versionCompare===0&&Number(game.versionCode||0)>installedCode)):false;
         const currentLabel=isInstalled?"Installed "+installed+(installedCode?" (build "+installedCode+")":""):"Not detected as installed";
         const latestLabel="Latest "+(game.version||"unknown")+(game.versionCode?" (build "+game.versionCode+")":"");
-        rows.push({title:game.title||game.id,current:currentLabel,latest:latestLabel,available,url:game.apkUrl,sha256:game.sha256||"",notes:game.releaseNotes||[],kind:"game",installed:isInstalled});
+        rows.push({key:"game:"+game.id,title:game.title||game.id,current:currentLabel,latest:latestLabel,available,url:game.apkUrl,sha256:game.sha256||"",notes:game.releaseNotes||[],kind:"game",installed:isInstalled});
       }
-      items.innerHTML=rows.map(row=>'<article class="update-item"><div class="update-item-copy"><strong>'+escapeHtml(row.title)+'</strong><span>'+escapeHtml(row.current)+' · '+escapeHtml(row.latest)+'</span>'+(row.notes.length?'<small>'+row.notes.map(escapeHtml).join(" • ")+'</small>':"")+'</div><div class="update-item-action">'+(row.available?'<span class="update-available">UPDATE READY</span>':row.kind==="launcher"?"<span class=\"update-current\">"+(hubAvailable?"UPDATE READY":"UP TO DATE")+"</span>":row.installed?'<span class="update-current">UP TO DATE</span>':'<span class="update-current">AVAILABLE</span>')+'<button class="small-button" '+(row.available||row.kind==="game"&&!row.installed?'':'disabled')+' data-update-url="'+escapeHtml(row.url||"")+'" data-update-title="'+escapeHtml(row.title)+'">'+(row.available||row.kind==="game"&&!row.installed?"Download":"Up to date")+'</button></div></article>').join("");
-      items.querySelectorAll("[data-update-url]").forEach(button=>button.addEventListener("click",()=>{
-        const row=rows.find(r=>r.title===button.dataset.updateTitle);
-        if(row){row.button=button;startUpdateDownload(row);}
+      items.innerHTML=rows.map(row=>{
+        const canDownload=!!row.url&&(row.available||(row.kind==="game"&&!row.installed));
+        const statusText=row.available?"UPDATE READY":row.kind==="launcher"?"UP TO DATE":row.installed?"UP TO DATE":"AVAILABLE";
+        const buttonText=row.available?(row.kind==="launcher"?"Update Hub":"Update"):(row.kind==="game"&&!row.installed?"Install":"Up to date");
+        return '<article class="update-item"><div class="update-item-copy"><strong>'+escapeHtml(row.title)+'</strong><span>'+escapeHtml(row.current)+' · '+escapeHtml(row.latest)+'</span>'+(row.notes.length?'<small>'+row.notes.map(escapeHtml).join(" • ")+'</small>':"")+'<small class="download-status" data-download-status="'+escapeHtml(row.key)+'"></small></div><div class="update-item-action"><span class="'+(row.available?"update-available":"update-current")+'">'+statusText+'</span><button class="small-button" '+(canDownload?'':'disabled')+' data-update-key="'+escapeHtml(row.key)+'">'+buttonText+'</button></div></article>';
+      }).join("");
+      items.querySelectorAll("[data-update-key]").forEach(button=>button.addEventListener("click",()=>{
+        const row=rows.find(r=>r.key===button.dataset.updateKey);
+        if(!row)return;
+        if(row.downloadState==="successful"||button.dataset.openDownloads==="true"){openSystemDownloads();return;}
+        startUpdateDownload(row,button);
       }));
       const ready=rows.filter(r=>r.available).length;
-      summary.textContent=ready?ready+" update"+(ready===1?" is":"s are")+" ready. Downloads are published from the linked GitHub repository.":"Update check complete. The latest published versions are shown below.";
+      summary.textContent=ready?ready+" update"+(ready===1?" is":"s are")+" ready. APKs download through Highway Hub; Android will ask you to confirm each installation.":"Update check complete. The latest published versions are shown below.";
       if(ready>0)panel?.classList.remove("hidden");
       if(showPanel)toast("Update check complete.");
     }catch(error){
       if(summary)summary.textContent="Could not check updates: "+(error.message||"network error")+". Check your connection and try again.";
-      if(items)items.innerHTML='<p class="fine-print">Repository source: <a href="https://github.com/makeup4thequeen-sys/hwp" target="_blank" rel="noopener">makeup4thequeen-sys/hwp</a></p>';
+      if(items)items.innerHTML='<p class="fine-print">The Supabase update service could not be reached. Check your connection and try again.</p>';
     }finally{if(button){button.disabled=false;button.textContent="Check for updates";}}
   }
   $("updatesButton")?.addEventListener("click",()=>checkForUpdates(true));

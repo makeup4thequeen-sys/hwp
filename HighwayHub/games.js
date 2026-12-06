@@ -7,7 +7,7 @@ window.HIGHWAY_HUB_GAMES = {
     title: "Highway Pursuit",
     studio: "Highway Studios",
     genre: "Action",
-    version: "0.3.4",
+    version: "0.5.0",
     description: "A high-speed highway shooter with Highway Hub account sync, cloud saves, achievements, enemy vehicles, aerial tricks, and cinematic freight-train encounters.",
     packageName: "com.highwaypursuit.game",
     minimumAndroidVersion: 8,

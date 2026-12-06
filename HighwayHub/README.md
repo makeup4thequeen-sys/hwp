@@ -11,7 +11,10 @@ Highway Hub is the companion launcher and social home for the Highway game colle
 - Username search, incoming friend requests, accepted friends and friend removal.
 - Profile and friend data stored in Supabase with row-level access rules; profile images use a dedicated public image bucket with owner-only uploads.
 - Supabase email authentication integration, activated after configuration.
-- APK download action when a real signed APK URL is supplied in the catalog.
+- Supabase-hosted update manifest for Highway Hub and every registered Highway game.
+- Android Download Manager downloads game APKs in the background from inside Highway Hub, with progress shown in the update center.
+- Installed-game detection and version/build comparison for each game registered in the update manifest.
+- Completed APKs are opened from Android Downloads so the user can approve installation in Android’s package installer.
 
 ## What still needs configuration
 
@@ -27,7 +30,7 @@ Only the public anon/publishable key belongs in this browser app. Never paste a 
 
 Until this is configured, the storefront works in preview mode and clearly explains that real accounts are not connected.
 
-### 2. Publish Highway Pursuit for download
+### 2. Publish Highway games for in-Hub updates
 
 The `apkUrl` in `games.json` is intentionally blank. A downloadable APK must be built, signed, and uploaded to a stable HTTPS location (for example, a GitHub Release asset). Then put that exact APK URL in the catalog. Do not use an expiring Actions artifact link.
 
@@ -35,7 +38,7 @@ The existing Highway Pursuit Android package name is `com.highwaypursuit.game`.
 
 ### 3. Android installation behavior
 
-Highway Hub no longer requests permission to install other apps. It opens the APK download through Android's normal browser/download flow. When the download finishes, the user opens it from Downloads and confirms installation in Android's package installer. This avoids the launcher having its own install-packages permission, but Android or Play Protect may still display warnings based on app reputation or the downloaded APK.
+Highway Hub uses Android Download Manager to download signed APKs from the Supabase update service in the background. It does not request `REQUEST_INSTALL_PACKAGES` and does not silently install apps. When a download completes, the user opens it from Android Downloads and confirms installation in the Android package installer. Android or Play Protect may still display warnings based on app reputation or the APK. Keep Play Protect enabled.
 
 ## Preview locally
 
