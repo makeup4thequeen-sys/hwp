@@ -35,7 +35,7 @@ jobs:
           from pathlib import Path
           p=Path('HighwaySurvival/android/app/src/main/assets/index.html')
           s=p.read_text(encoding='utf-8')
-          scripts=re.findall(r'<script>([\\s\\S]*?)</script>',s)
+          scripts=re.findall(r'<script>(.*?)</script>',s,re.S)
           assert len(scripts)==1, f'Expected one inline script, found {len(scripts)}'
           Path('/tmp/survival.js').write_text(scripts[0],encoding='utf-8')
           PY
