@@ -204,3 +204,11 @@ All purchases use the existing cash balance and local/cloud save records. Existi
 ## Blackline Market (0.4.0)
 
 The main menu now includes a dedicated Blackline Market screen. It lists the new stock first and lets players purchase and equip the new vehicles, main guns, special weapons and premium paint directly without hunting through the older lists. The same new items are also prioritized at the top of the Garage and Arsenal lists, and the new upgrades are prioritized in Upgrades.
+
+
+## Quality-of-life update (0.4.1)
+
+- A visible pause button is available during a chase, including on touch screens.
+- The pause screen includes a restart action with a confirmation warning; restarting discards the unbanked current run.
+- Settings & Controls includes aim sensitivity (60–180%), optional camera shake, and auto-pause when the app loses focus or is backgrounded.
+- Settings are stored in the existing game save record and therefore follow the existing cloud-save synchronization path.

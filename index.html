@@ -56,6 +56,8 @@ canvas{display:block}
 #trainLetterbox::before,#trainLetterbox::after{content:"";position:absolute;left:0;right:0;height:0;background:#03060b;transition:height .35s ease}
 #trainLetterbox::before{top:0}#trainLetterbox::after{bottom:0}
 #trainLetterbox.active{opacity:1}#trainLetterbox.active::before,#trainLetterbox.active::after{height:6vh}
+#pauseToggle{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:12;pointer-events:auto;font:800 16px var(--font);letter-spacing:.08em;background:rgba(8,14,24,.9);color:var(--ink);border:1px solid var(--sodium);padding:8px 14px;cursor:pointer}#pauseToggle[hidden]{display:none!important}
+#settings .setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px;background:rgba(238,243,248,.08);font-size:19px}#settings input[type=range]{width:48%;accent-color:var(--sodium)}#settings input[type=checkbox]{width:24px;height:24px;accent-color:var(--ok)}#settings .setting-row small{display:block;color:#b8c5d4;font-size:15px}
 #soundToggle{position:absolute;right:16px;top:64px;z-index:12;pointer-events:auto;font:800 16px var(--font);letter-spacing:.08em;background:rgba(8,14,24,.86);color:var(--ok);border:1px solid var(--ok);padding:8px 12px;cursor:pointer}
 #soundToggle.off{color:#ff7777;border-color:#ff7777}
 .gunner-options{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 7px}
@@ -136,6 +138,7 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
  <div id="roadblockWarning" aria-live="assertive"></div>
  <div id="trainLetterbox" aria-hidden="true"></div>
  <button id="soundToggle" type="button" aria-pressed="false">SOUND ON</button>
+ <button id="pauseToggle" type="button" hidden aria-label="Pause chase">Ⅱ PAUSE</button>
  <button id="rocket">ROCKET</button>
  <div id="tricks"><button data-k="KeyW"><kbd>W</kbd>Jump</button><button data-k="KeyA"><kbd>A</kbd>Roll</button><button data-k="KeyS"><kbd>S</kbd>Flip</button><button data-k="KeyE"><kbd>E</kbd>Front flip</button><button data-k="KeyD"><kbd>D</kbd>Spin</button><button data-k="KeyQ"><kbd>Q</kbd>Two wheels</button></div>
  <div id="menu"><div id="side">
@@ -149,6 +152,7 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
    <button class="btn" data-to="shop">Upgrades</button>
    <button class="btn" data-to="contracts">Daily contracts</button>
    <button class="btn" data-to="gacha">Limited car gacha</button>
+   <button class="btn" data-to="settings">Settings & controls</button>
    <button class="btn" data-to="help">How to play</button>
    <button class="btn" data-to="wiki">World wiki</button>
    <button class="btn" id="hpAccountOpen">Highway Hub account</button>
@@ -199,6 +203,14 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
    <h2>Arsenal</h2><div id="cash4" style="font-size:24px;font-weight:700;color:var(--ok)"></div><div class="tabs"><button id="tabGun">Main gun</button><button id="tabSpec">Special</button></div><div id="weapons" style="display:flex;flex-direction:column;gap:6px"></div>
    <button class="btn" data-to="garage">Back</button>
   </div>
+  <div class="screen" id="settings" hidden>
+   <h2>Settings & controls</h2>
+   <p>These comfort settings are saved on this device with your game progress.</p>
+   <label class="setting-row"><span>Aim sensitivity<small id="sensitivityValue">100%</small></span><input id="aimSensitivity" type="range" min="60" max="180" step="5" value="100"></label>
+   <label class="setting-row"><span>Screen shake<small>Disable camera shake from impacts</small></span><input id="screenShake" type="checkbox" checked></label>
+   <label class="setting-row"><span>Auto-pause<small>Pause when the app loses focus or is backgrounded</small></span><input id="autoPause" type="checkbox" checked></label>
+   <button class="btn" id="settingsBack">Back</button>
+  </div>
   <div class="screen" id="help" hidden>
    <h2>How to play</h2>
    <p>Your driver handles the wheel. You handle the gun. Run down the red cars for as long as your armor holds.</p>
@@ -239,6 +251,8 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
    <div class="screen" id="stop" hidden>
    <h2 id="title"></h2><p id="result"></p>
    <button class="btn main" id="again"></button>
+   <button class="btn" id="restart" hidden>Restart chase (discard current run)</button>
+   <button class="btn" id="pauseSettings" hidden>Settings & controls</button>
    <button class="btn" id="toShop">Upgrades</button>
    <button class="btn" id="quit"></button>
   </div>
@@ -349,6 +363,9 @@ const mouse=new T.Vector2(0,.1),ray=new T.Raycaster(),aim=new T.Vector3();
 const UPS=[['dmg','Heavy rounds','+25% main gun damage per level',300],['cool','Cooling jacket','12% less gun heat per level',250],['armor','Armor plating','+20 maximum armor per level',300],['rcd','Quick loader','Special weapon reloads 13% faster per level',350],['blast','Big warheads','+25% special weapon damage per level',400],['pay','Bounty contract','+20% cash from runs per level',500],['trigger','Trigger tuning','4.5% faster main-gun firing per level',450],['guard','Reactive plating','4% less incoming impact and shot damage per level',450]];
 const MAX=10;let save={cash:0,lv:{},level:1,xp:0,totalKills:0,bossesDefeated:0};
 try{const v=JSON.parse(localStorage.getItem('hp-save'));if(v&&typeof v==='object'&&!Array.isArray(v))save={...save,...v,lv:v.lv&&typeof v.lv==='object'?v.lv:{}}}catch(e){}
+save.settings={aimSensitivity:100,screenShake:true,autoPause:true,...(save.settings&&typeof save.settings==='object'?save.settings:{})};
+save.settings.aimSensitivity=Math.max(60,Math.min(180,Number(save.settings.aimSensitivity)||100));
+save.settings.screenShake=save.settings.screenShake!==false;save.settings.autoPause=save.settings.autoPause!==false;
 save.level=Math.max(1,+save.level||1);save.xp=Math.max(0,+save.xp||0);save.totalKills=Math.max(0,+save.totalKills||0);save.bossesDefeated=Math.max(0,+save.bossesDefeated||0);if(!CARS[save.car])save.car='cruiser';if(!PAINT[save.color])save.color=0;save.cars=save.cars||['cruiser'];save.colors=save.colors||[0];
 save.gunner=save.gunner&&typeof save.gunner==='object'?save.gunner:{};
 save.gunner.suit=Math.min(GUNNER_SUITS.length-1,Math.max(0,Number.isInteger(+save.gunner.suit)?+save.gunner.suit:0));
@@ -596,9 +613,14 @@ function renderMarket(){
   });
  }
 }
-function show(id){for(const n of['home','market','shop','contracts','gacha','help','wiki','stop','garage','gunner','arsenal'])$(n).hidden=n!==id;view={car:save.car,color:save.color};setCar(save.car,save.color);setGun(save.gun);
- if(id==='market')renderMarket();if(id==='gacha')renderGacha();if(id==='contracts')renderDailyContracts();if(id==='garage'){reset();renderGarage()}if(id==='gunner'){reset();renderGunner()}if(id==='arsenal'){reset();renderArsenal()}$('menu').hidden=!id;$('tag').hidden=st!=='menu';stage.classList.toggle('demo',st==='menu');if(id)renderShop()}
-function toMenu(to='home'){st='menu';firing=false;gunId=null;reset();show(to)}
+function show(id){for(const n of['home','market','shop','contracts','gacha','help','wiki','stop','garage','gunner','arsenal','settings'])$(n).hidden=n!==id;view={car:save.car,color:save.color};setCar(save.car,save.color);setGun(save.gun);
+ if(id==='settings')renderSettings();if(id==='market')renderMarket();if(id==='gacha')renderGacha();if(id==='contracts')renderDailyContracts();if(id==='garage'){reset();renderGarage()}if(id==='gunner'){reset();renderGunner()}if(id==='arsenal'){reset();renderArsenal()}$('menu').hidden=!id;$('tag').hidden=st!=='menu';stage.classList.toggle('demo',st==='menu');if(id)renderShop()}
+function renderSettings(){
+ $('aimSensitivity').value=save.settings.aimSensitivity;$('sensitivityValue').textContent=save.settings.aimSensitivity+'%';
+ $('screenShake').checked=save.settings.screenShake;$('autoPause').checked=save.settings.autoPause;
+}
+function saveSettings(){save.settings.aimSensitivity=Number($('aimSensitivity').value);save.settings.screenShake=$('screenShake').checked;save.settings.autoPause=$('autoPause').checked;$('sensitivityValue').textContent=save.settings.aimSensitivity+'%';persist()}
+function toMenu(to='home'){st='menu';firing=false;gunId=null;$('pauseToggle').hidden=true;reset();show(to)}
 let ac,noise,musicNext=0,musicStep=0,musicGain=null,sfxGain=null;
 function audio(){try{
  if(!ac){const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;ac=new AudioCtx();noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;musicGain=ac.createGain();musicGain.gain.value=.19;musicGain.connect(ac.destination);sfxGain=ac.createGain();sfxGain.gain.value=.9;sfxGain.connect(ac.destination)}
@@ -743,7 +765,7 @@ function hurt(e,d){if(e.dead)return;if(e.shield>0){e.shield-=d;if(e.shield<=0){e
 function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.6,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
 function over(){if(st==='menu'){reset();return}st='over';firing=false;boom(me.position.clone().setY(1),true);bank();
  setTimeout(()=>{if(st!=='over')return;stopScreen('Wrecked',`Score ${score}. Cars destroyed ${kills}. Cash earned $${earned}.`,'Chase again','Main menu')},900)}
-function stopScreen(t,r,go,q){$('title').textContent=t;$('result').textContent=r;$('again').textContent=go;$('quit').textContent=q;$('toShop').hidden=st==='pause';show('stop')}
+function stopScreen(t,r,go,q){$('title').textContent=t;$('result').textContent=r;$('again').textContent=go;$('quit').textContent=q;$('toShop').hidden=st==='pause';$('restart').hidden=st!=='pause';$('pauseSettings').hidden=st!=='pause';show('stop')}
 let air=0,vy=0,flying=false,trick=null,done=[],hopCd=0,wheelT=0,onRamp=null,demoTricked=false;
 const TRICKS={KeyA:['Barrel roll',350,'z'],KeyS:['Backflip',500,'x'],KeyE:['Front flip',500,'x',-1],KeyD:['360 spin',250,'y']};
 function takeoff(v){flying=true;vy=v*stat()[5];wheelT=0;done=[];trick=null;demoTricked=false;snd(1800,.25,.25)}
@@ -828,7 +850,7 @@ function flyRocket(f,dt){const p=f.m.position;f.age+=dt;
  const hit=ents.find(e=>hittable(e)&&e.mesh.position.clone().setY(e.mesh.position.y+1).distanceTo(p)<(e.boss?4:2.6));
  if(hit||p.y<.2||f.life<=0){f.life=0;if(f.emp){emp(p.clone());return}boom(p.clone(),f.radius>5.5);for(const e of ents)if(hittable(e)&&(e===hit||e.mesh.position.distanceTo(p)<f.radius))hurt(e,(e===hit?f.dmg:f.splash)*power())}}
 
-function point(ev){const r=stage.getBoundingClientRect(),lift=ev.pointerType==='touch'?70:0,x=ev.clientX-r.left,y=ev.clientY-r.top-lift;mouse.set(x/r.width*2-1,-(y/r.height)*2+1);$('cross').style.left=x+'px';$('cross').style.top=y+'px'}
+function point(ev){const r=stage.getBoundingClientRect(),lift=ev.pointerType==='touch'?70:0,x=ev.clientX-r.left,y=ev.clientY-r.top-lift,sensitivity=save.settings.aimSensitivity/100;mouse.set(Math.max(-1,Math.min(1,(x/r.width*2-1)*sensitivity)),-Math.max(-1,Math.min(1,(y/r.height)*2-1)*sensitivity));$('cross').style.left=x+'px';$('cross').style.top=y+'px'}
 let gunId=null;
 stage.addEventListener('pointermove',e=>{usePad(false);if(gunId===null||e.pointerId===gunId)point(e)});
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,#menu'))return;if(e.button===2){point(e);launch();return}gunId=e.pointerId;point(e);firing=true});
@@ -836,16 +858,23 @@ const up=e=>{if(e.button===2)return;if(e.pointerId===gunId){gunId=null;firing=fa
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 $('rocket').addEventListener('pointerdown',e=>{e.preventDefault();launch()});
-function pause(){if(st==='play'){st='pause';firing=false;stopScreen('Paused','The chase is on hold.','Resume','End run and bank cash')}else if(st==='pause')start()}
-function start(){audio();const resume=st==='pause';st='play';if(!resume){reset();say('Run them down',2)}show(null);document.activeElement.blur()}
+function pause(){if(st==='play'){st='pause';firing=false;$('pauseToggle').hidden=true;stopScreen('Paused','The chase is on hold. Your current run is not banked until you end it.','Resume','End run and bank cash')}else if(st==='pause')start()}
+function start(){audio();const resume=st==='pause';st='play';$('pauseToggle').hidden=false;if(!resume){reset();say('Run them down',2)}show(null);document.activeElement.blur()}
 document.querySelectorAll('#tricks button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(st==='play')action(b.dataset.k)}));
 $('tabGun').onclick=()=>{tab='mg';renderArsenal()};$('tabSpec').onclick=()=>{tab='sp';renderArsenal()};
 $('go').onclick=start;$('again').onclick=start;
+$('pauseToggle').addEventListener('click',pause);
+$('aimSensitivity').addEventListener('input',saveSettings);$('screenShake').addEventListener('change',saveSettings);$('autoPause').addEventListener('change',saveSettings);
+$('settingsBack').onclick=()=>show(st==='pause'?'stop':'home');
+$('pauseSettings').onclick=()=>show('settings');
+$('restart').onclick=()=>{if(st==='pause'&&confirm('Discard this run and start a fresh chase? Unbanked run cash will be lost.')){st='menu';start()}};
+$('pauseToggle').hidden=true;
 $('quit').onclick=()=>{bank();toMenu()};$('toShop').onclick=()=>toMenu('shop');
 document.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>show(b.dataset.to));
 $('soundToggle').addEventListener('click',()=>{audio();muted=!muted;updateSoundToggle();if(!muted){if(ac&&ac.state!=='running')ac.resume().then(soundTest).catch(()=>{});else soundTest()}});
 addEventListener('keydown',e=>{usePad(false);if(st==='play'&&!e.repeat&&/^Key[WASDQE]$/.test(e.code))action(e.code);if(e.code==='Space'&&st==='play'&&!e.repeat){e.preventDefault();launch()}if(e.code==='KeyP'||e.code==='Escape')pause();if(e.code==='KeyM'){muted=!muted;updateSoundToggle()}});
-addEventListener('blur',()=>{firing=false;if(st==='play')pause()});
+addEventListener('blur',()=>{firing=false;if(st==='play'&&save.settings.autoPause)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){firing=false;if(st==='play'&&save.settings.autoPause)pause()}});
 
 function spawnRamp(){const g=new T.Group(),x=[-4,0,4][Math.random()*3|0];
  const deck=box(g,3.4,.2,6.27,0xd8dee8,0,.9,0);deck.rotation.x=.29;
@@ -1036,7 +1065,7 @@ function update(dt){
   const shot=Math.floor(time/7)%3,[cx,cy,cz]=[[meX*.75,5.4,9.5],[meX+7.5,3.2,5],[meX-6,7.5,11]][shot];
   cam.position.set(cx,cy+air*.4,cz);cam.lookAt(meX*.6+bend(-18),1.4+hill(-18),-14);
   if(w>640)cam.setViewOffset(w,h,-Math.min(430,w*.45)/2,0,w,h);else cam.setViewOffset(w,h,0,h*.28,w,h)}
- else{cam.clearViewOffset();const normalPos=new T.Vector3(meX*.75+R(-1,1)*shake*.5,5.4+air*.55+R(-1,1)*shake*.5,9.5),normalLook=new T.Vector3(meX*.45+bend(-35),1.6+hill(-35),-18);if(trainPhase==='intro'){const p=Math.min(1,trainIntroElapsed/3.4),blend=p*p*(3-2*p),shotPos=new T.Vector3(meX+5.8,7.5,8.5),shotLook=new T.Vector3(6.8,2.7,-70);cam.position.copy(shotPos.lerp(normalPos,blend));cam.lookAt(shotLook.lerp(normalLook,blend))}else{cam.position.copy(normalPos);cam.lookAt(normalLook)}}
+ else{cam.clearViewOffset();const shakeAmount=save.settings.screenShake?shake*.5:0,normalPos=new T.Vector3(meX*.75+R(-1,1)*shakeAmount,5.4+air*.55+R(-1,1)*shakeAmount,9.5),normalLook=new T.Vector3(meX*.45+bend(-35),1.6+hill(-35),-18);if(trainPhase==='intro'){const p=Math.min(1,trainIntroElapsed/3.4),blend=p*p*(3-2*p),shotPos=new T.Vector3(meX+5.8,7.5,8.5),shotLook=new T.Vector3(6.8,2.7,-70);cam.position.copy(shotPos.lerp(normalPos,blend));cam.lookAt(shotLook.lerp(normalLook,blend))}else{cam.position.copy(normalPos);cam.lookAt(normalLook)}}
  cam.updateMatrixWorld();
  moon.position.x=-70-curve*40;
  scene.updateMatrixWorld();
