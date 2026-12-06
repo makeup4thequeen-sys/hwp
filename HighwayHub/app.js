@@ -63,9 +63,9 @@
     toast("Your APK download is starting. Android will ask you to approve installation.");
   });
   document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>{
-    const library=button.dataset.view==="library";
-    $("storeView").classList.toggle("hidden",library);$("libraryView").classList.toggle("hidden",!library);
-    $("hero").classList.toggle("hidden",library);
+    const view=button.dataset.view, library=view==="library", social=view==="social";
+    $("storeView").classList.toggle("hidden",library||social);$("libraryView").classList.toggle("hidden",!library);$("socialView").classList.toggle("hidden",!social);
+    $("hero").classList.toggle("hidden",library||social);
     document.querySelectorAll(".nav-item").forEach(item=>item.classList.toggle("active",item.dataset.view===button.dataset.view));
     if(library)toast("Your downloaded games will appear here.");
   }));

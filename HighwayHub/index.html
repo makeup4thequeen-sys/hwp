@@ -18,6 +18,7 @@
     <div class="nav-label">YOUR SPACE</div>
     <button class="nav-item active" data-view="store"><span>▦</span> Store</button>
     <button class="nav-item" data-view="library"><span>▣</span> My Library</button>
+    <button class="nav-item" data-view="social"><span>◎</span> Social</button>
     <div class="sidebar-bottom">
       <div class="status-dot"></div><span id="connectionLabel">Preview mode</span>
       <button class="help-link" id="accountOpen">Account &amp; help</button>
@@ -61,6 +62,44 @@
       <div class="section-heading"><div><div class="eyebrow">READY WHEN YOU ARE</div><h2>My Library</h2></div></div>
       <div class="empty-library"><div class="empty-icon">▣</div><h3>Your collection starts here.</h3><p>Games you download from Highway Hub will be listed here.</p><button class="secondary-button" data-view="store">Browse the store</button></div>
     </section>
+
+    <section class="content-section social-section hidden" id="socialView">
+      <div class="section-heading"><div><div class="eyebrow">YOUR HIGHWAY NETWORK</div><h2>Profile &amp; Social</h2></div><span class="section-count">CONNECT WITH DRIVERS</span></div>
+      <div id="socialSignedOut" class="empty-library"><div class="empty-icon">◎</div><h3>Sign in to join the network.</h3><p>Create a Highway Hub account or sign in to build your profile and add friends.</p><button class="primary-button" id="socialSignIn">Open account <span>→</span></button></div>
+      <div id="socialWorkspace" class="social-workspace hidden">
+        <div class="profile-editor panel-card">
+          <div class="profile-cover" id="profileCover"><img id="profileBannerPreview" alt="Profile banner" class="profile-banner hidden"><div class="cover-overlay"></div><span class="cover-label">YOUR DRIVER CARD</span></div>
+          <div class="profile-editor-body">
+            <div class="profile-avatar-wrap"><img id="profileAvatarPreview" alt="Profile avatar" class="profile-avatar hidden"><div id="profileAvatarFallback" class="profile-avatar-fallback">H</div></div>
+            <div class="profile-edit-fields">
+              <div class="profile-card-heading"><div><div class="eyebrow">PUBLIC PROFILE</div><h3>Customize your profile</h3></div><span class="profile-handle" id="profileHandle">@driver</span></div>
+              <label for="profileUsername">USERNAME</label><input id="profileUsername" maxlength="20" autocomplete="off" placeholder="Your username">
+              <label for="profileBio">BIO <span class="muted">· 200 CHARACTERS</span></label><textarea id="profileBio" maxlength="200" rows="3" placeholder="Tell other drivers a little about yourself…"></textarea>
+              <div class="profile-image-actions">
+                <label class="upload-chip" for="profileAvatarInput">Change avatar</label><input id="profileAvatarInput" type="file" accept="image/png,image/jpeg,image/webp" class="file-hidden">
+                <label class="upload-chip" for="profileBannerInput">Change cover image</label><input id="profileBannerInput" type="file" accept="image/png,image/jpeg,image/webp" class="file-hidden">
+              </div>
+              <p class="fine-print">PNG, JPG or WebP · 3 MB max per image. Your username, bio and images are visible to signed-in Highway Hub users.</p>
+              <button class="primary-button" id="saveProfileButton">Save profile <span>→</span></button>
+              <p class="social-status" id="profileStatus" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+        <div class="social-columns">
+          <section class="panel-card social-panel">
+            <div class="eyebrow">FIND YOUR CREW</div><h3>Add friends</h3><p>Search by username and send a friend request.</p>
+            <div class="friend-search-row"><input id="friendSearchInput" maxlength="20" autocomplete="off" placeholder="Search username"><button class="small-button" id="friendSearchButton">Search</button></div>
+            <div id="friendSearchResults" class="social-list"><p class="fine-print">Search for a Highway Hub username to get started.</p></div>
+          </section>
+          <section class="panel-card social-panel">
+            <div class="eyebrow">INCOMING</div><h3>Friend requests</h3><div id="incomingRequests" class="social-list"><p class="fine-print">No incoming requests.</p></div>
+          </section>
+        </div>
+        <section class="panel-card social-panel friends-panel">
+          <div class="eyebrow">YOUR NETWORK</div><h3>Friends <span class="friend-count" id="friendCount">0</span></h3><div id="friendsList" class="friends-grid"><p class="fine-print">Your friends will appear here.</p></div>
+        </section>
+      </div>
+    </section>
     <footer><span>HIGHWAY HUB <span class="muted">· YOUR GAMES, YOUR WORLD.</span></span><span id="footerVersion">EARLY PREVIEW</span></footer>
   </main>
 </div>
@@ -92,5 +131,6 @@
 <script src="./games.js"></script>
 <script src="./app.js"></script>
 <script src="./cloud-saves.js"></script>
+<script src="./social.js"></script>
 </body>
 </html>

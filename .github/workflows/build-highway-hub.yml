@@ -31,6 +31,7 @@ jobs:
           cp HighwayHub/games.js HighwayHub/android/app/src/main/assets/games.js
           cp HighwayHub/app.js HighwayHub/android/app/src/main/assets/app.js
           cp HighwayHub/cloud-saves.js HighwayHub/android/app/src/main/assets/cloud-saves.js
+          cp HighwayHub/social.js HighwayHub/android/app/src/main/assets/social.js
       - name: Build Android launcher
         working-directory: HighwayHub/android
         run: gradle :app:assembleDebug --no-daemon
@@ -69,8 +70,8 @@ jobs:
           import json
           p='HighwayHub/updates.json'
           with open(p, encoding='utf-8') as f: data=json.load(f)
-          data.setdefault('hub', {})['version']='0.3.3'
-          data['hub']['versionCode']=6
+          data.setdefault('hub', {})['version']='0.3.4'
+          data['hub']['versionCode']=7
           data['hub']['sha256']=__import__('os').environ.get('HUB_SHA','')
           with open(p,'w',encoding='utf-8') as f: json.dump(data,f,indent=2)
           PY
