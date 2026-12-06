@@ -88,6 +88,7 @@ jobs:
         run: |
           GAME_SHA=$(sha256sum unpacked/HighwayPursuit/app/build/outputs/apk/debug/app-debug.apk | awk '{print $1}')
           export GAME_SHA
+          curl --fail-with-body --silent --show-error "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/updates.json?refresh=$GITHUB_RUN_ID" -o HighwayHub/updates.json
           python3 - <<'PY'
           import json, os
           p='HighwayHub/updates.json'
