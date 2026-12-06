@@ -107,9 +107,10 @@
               <div id="chatThreadHead" class="chat-thread-head">Select a friend</div>
               <div id="chatMessages" class="chat-messages"><div class="chat-empty"><strong>Your conversations.</strong>Choose an accepted friend to start chatting.</div></div>
               <form id="chatCompose" class="chat-compose">
-                <textarea id="chatInput" maxlength="2000" placeholder="Write a message…" aria-label="Message" disabled></textarea>
+                <input id="chatInput" type="text" inputmode="text" enterkeyhint="send" maxlength="2000" autocomplete="off" autocapitalize="sentences" placeholder="Write a message…" aria-label="Message" disabled>
                 <button id="chatSend" class="primary-button" type="submit" disabled>Send</button>
               </form>
+              <p id="chatStatus" class="chat-status" aria-live="polite"></p>
             </div>
           </div>
         </section>
