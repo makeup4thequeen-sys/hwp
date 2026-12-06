@@ -27,6 +27,8 @@ jobs:
           node --check HighwayHub/app.js
           node --check HighwayHub/games.js
           python3 -m json.tool HighwayHub/updates.json >/dev/null
+          grep -q "versionCode 9" HighwayHub/android/app/build.gradle
+          grep -q "versionName '0.3.6'" HighwayHub/android/app/build.gradle
           if grep -q 'REQUEST_INSTALL_PACKAGES' HighwayHub/android/app/src/main/AndroidManifest.xml; then
             echo "Highway Hub must not request APK installation permission."
             exit 1
