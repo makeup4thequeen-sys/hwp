@@ -1,0 +1,98 @@
+name: Build Highway Hub APK
+on:
+  push:
+    branches:
+      - feature/enemies-leveling-limited-gacha
+    paths:
+      - 'HighwayHub/**'
+      - '.github/workflows/build-highway-hub.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Validate Highway Hub sources
+        run: |
+          node --check HighwayHub/app.js
+          node --check HighwayHub/games.js
+          node --check HighwayHub/social.js
+          python3 -m json.tool HighwayHub/updates.json >/dev/null
+          grep -q "versionCode 14" HighwayHub/android/app/build.gradle
+          grep -q "versionName '0.4.1'" HighwayHub/android/app/build.gradle
+          grep -q 'android.permission.REQUEST_INSTALL_PACKAGES' HighwayHub/android/app/src/main/AndroidManifest.xml
+      - name: Package Highway Hub web interface
+        run: |
+          mkdir -p HighwayHub/android/app/src/main/assets
+          cp HighwayHub/index.html HighwayHub/android/app/src/main/assets/index.html
+          cp HighwayHub/style.css HighwayHub/android/app/src/main/assets/style.css
+          cp HighwayHub/config.js HighwayHub/android/app/src/main/assets/config.js
+          cp HighwayHub/games.js HighwayHub/android/app/src/main/assets/games.js
+          cp HighwayHub/app.js HighwayHub/android/app/src/main/assets/app.js
+          cp HighwayHub/cloud-saves.js HighwayHub/android/app/src/main/assets/cloud-saves.js
+          cp HighwayHub/social.js HighwayHub/android/app/src/main/assets/social.js
+      - name: Build Android launcher
+        working-directory: HighwayHub/android
+        run: gradle :app:assembleDebug --no-daemon
+      - name: Rename APK
+        run: cp HighwayHub/android/app/build/outputs/apk/debug/app-debug.apk HighwayHub.apk
+      - name: Sign Highway Hub with the permanent key
+        env:
+          KS_B64: ${{ secrets.HP_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.HP_KEYSTORE_PASSWORD }}
+          KS_KEY_PASS: ${{ secrets.HP_KEY_PASSWORD }}
+          KS_ALIAS: ${{ secrets.HP_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          test -n "$KS_B64" && test -n "$KS_PASS" && test -n "$KS_KEY_PASS" && test -n "$KS_ALIAS" || { echo "Permanent signing secrets missing"; exit 1; }
+          KEYSTORE="$RUNNER_TEMP/hp.jks"
+          trap 'rm -f "$KEYSTORE"' EXIT
+          echo "$KS_B64" | base64 -d > "$KEYSTORE"
+          SIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          test -x "$SIGNER" || { echo "Android apksigner not found"; exit 1; }
+          "$SIGNER" sign --ks "$KEYSTORE" --ks-key-alias "$KS_ALIAS" --ks-pass env:KS_PASS --key-pass env:KS_KEY_PASS HighwayHub.apk
+          CERT_SHA256=$("$SIGNER" verify --print-certs HighwayHub.apk | awk '/certificate SHA-256 digest:/ {gsub(":", "", $NF); print tolower($NF); exit}')
+          EXPECTED_CERT_SHA256=374d4dc22bcdb5e45c839c9e38a433088efa5705653649c700bb27bf5ad4aa67
+          test "$CERT_SHA256" = "$EXPECTED_CERT_SHA256" || { echo "Highway Hub APK is not signed with the permanent Highway signing key"; exit 1; }
+          echo "Permanent signing certificate verified."
+      - name: Publish updater APK and manifest to Supabase
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          test -n "$SUPABASE_SERVICE_ROLE_KEY"
+          curl --fail --silent --show-error -X POST "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/game-downloads/HighwayHub.apk" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            -H "x-upsert: true" --data-binary @HighwayHub.apk
+          export HUB_SHA=$(sha256sum HighwayHub.apk | awk '{print $1}')
+          curl --fail --silent --show-error "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/updates.json?refresh=$GITHUB_RUN_ID" -o HighwayHub/updates.json
+          python3 - <<'PY'
+          import json
+          p='HighwayHub/updates.json'
+          with open(p, encoding='utf-8') as f: data=json.load(f)
+          data.setdefault('hub', {})['version']='0.4.1'
+          data['hub']['versionCode']=14
+          data['hub']['sha256']=__import__('os').environ.get('HUB_SHA','')
+          with open(p,'w',encoding='utf-8') as f: json.dump(data,f,indent=2)
+          PY
+          curl --fail --silent --show-error -X POST "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/game-downloads/updates.json" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/json" \
+            -H "x-upsert: true" --data-binary @HighwayHub/updates.json
+      - name: Upload Highway Hub APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HighwayHub-APK
+          path: HighwayHub.apk
+          if-no-files-found: error
+          retention-days: 30

@@ -5,7 +5,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q HighwayPursuit-android.zip -d unpacked
+      - name: Unpack Android project
+        run: unzip -q HighwayPursuit-android.zip -d unpacked
+      - name: Install native gacha notification support
+        run: |
+          cp MainActivity.java unpacked/HighwayPursuit/app/src/main/java/com/highwaypursuit/game/MainActivity.java
+          cp AndroidManifest.xml unpacked/HighwayPursuit/app/src/main/AndroidManifest.xml
+          cp GachaAlarmReceiver.java unpacked/HighwayPursuit/app/src/main/java/com/highwaypursuit/game/GachaAlarmReceiver.java
+          cp GachaBootReceiver.java unpacked/HighwayPursuit/app/src/main/java/com/highwaypursuit/game/GachaBootReceiver.java
+      - name: Copy latest game into Android assets
+        run: |
+          mkdir -p unpacked/HighwayPursuit/app/src/main/assets
+          cp index.html unpacked/HighwayPursuit/app/src/main/assets/index.html
+          cp cloud-progress.js unpacked/HighwayPursuit/app/src/main/assets/cloud-progress.js
+          cp lore-expansion.js unpacked/HighwayPursuit/app/src/main/assets/lore-expansion.js
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -18,9 +31,91 @@ jobs:
         run: |
           curl -fsSL -o three.min.js https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
           sed -i 's#https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js#three.min.js#' index.html
+      - name: Set Highway Pursuit release version
+        working-directory: unpacked/HighwayPursuit
+        run: |
+          sed -i "s/versionCode [0-9]*/versionCode 28/; s/versionName '[^']*'/versionName '0.5.3'/" app/build.gradle
+          grep -E 'versionCode|versionName' app/build.gradle
+      - name: Validate game JavaScript
+        run: |
+          node --check cloud-progress.js
+          node --check lore-expansion.js
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          source = Path('index.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script>([\s\S]*?)</script>', source)
+          assert len(scripts) == 1, f'Expected one inline game script, got {len(scripts)}'
+          Path('/tmp/highway-inline.js').write_text(scripts[0], encoding='utf-8')
+          PY
+          node --check /tmp/highway-inline.js
       - name: Build
         working-directory: unpacked/HighwayPursuit
         run: gradle :app:assembleDebug --no-daemon
+      - name: Sign with permanent key
+        env:
+          KS_B64: ${{ secrets.HP_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.HP_KEYSTORE_PASSWORD }}
+          KS_KEY_PASS: ${{ secrets.HP_KEY_PASSWORD }}
+          KS_ALIAS: ${{ secrets.HP_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          test -n "$KS_B64" && test -n "$KS_PASS" && test -n "$KS_KEY_PASS" && test -n "$KS_ALIAS" || { echo "Signing secrets missing"; exit 1; }
+          KEYSTORE="$RUNNER_TEMP/hp.jks"
+          trap 'rm -f "$KEYSTORE"' EXIT
+          echo "$KS_B64" | base64 -d > "$KEYSTORE"
+          SIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          test -x "$SIGNER" || { echo "Android apksigner not found"; exit 1; }
+          APK=unpacked/HighwayPursuit/app/build/outputs/apk/debug/app-debug.apk
+          "$SIGNER" sign --ks "$KEYSTORE" --ks-key-alias "$KS_ALIAS" --ks-pass env:KS_PASS --key-pass env:KS_KEY_PASS "$APK"
+          "$SIGNER" verify --print-certs "$APK"
+          CERT_SHA256=$("$SIGNER" verify --print-certs "$APK" | awk '/certificate SHA-256 digest:/ {gsub(":", "", $NF); print tolower($NF); exit}')
+          EXPECTED_CERT_SHA256=374d4dc22bcdb5e45c839c9e38a433088efa5705653649c700bb27bf5ad4aa67
+          test "$CERT_SHA256" = "$EXPECTED_CERT_SHA256" || { echo "APK is not signed with the permanent Highway signing key"; exit 1; }
+          echo "Permanent signing certificate verified."
+      - name: Publish APK to Highway Hub Supabase storage
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_URL: https://gkqludtxqahnpmzhwfkn.supabase.co
+        run: |
+          curl --fail-with-body --silent --show-error \
+            -X POST "$SUPABASE_URL/storage/v1/object/game-downloads/HighwayPursuit.apk" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            -H "x-upsert: true" \
+            --data-binary @unpacked/HighwayPursuit/app/build/outputs/apk/debug/app-debug.apk
+      - name: Add APK checksum to update manifest
+        run: |
+          GAME_SHA=$(sha256sum unpacked/HighwayPursuit/app/build/outputs/apk/debug/app-debug.apk | awk '{print $1}')
+          export GAME_SHA
+          curl --fail-with-body --silent --show-error "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/updates.json?refresh=$GITHUB_RUN_ID" -o HighwayHub/updates.json
+          python3 - <<'PY'
+          import json, os
+          p='HighwayHub/updates.json'
+          with open(p, encoding='utf-8') as f: data=json.load(f)
+          for game in data.get('games', []):
+              if game.get('id') == 'highway-pursuit':
+                  game['sha256']=os.environ['GAME_SHA']
+                  game['version']='0.5.3'
+                  game['versionCode']=28
+                  game['releaseNotes']=[
+                      "Added the He Tryna Ignore It meme to the random roadside billboard rotation.",
+                      "Mobile garage and limited-car gacha show clear gameplay boost breakdowns for exclusive cars.",
+                      "Preserves existing game systems, saved progress, and permanent APK signing certificate."
+                  ]
+          with open(p,'w',encoding='utf-8') as f: json.dump(data,f,indent=2)
+          PY
+      - name: Publish update manifest to Highway Hub
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_URL: https://gkqludtxqahnpmzhwfkn.supabase.co
+        run: |
+          curl --fail-with-body --silent --show-error \
+            -X POST "$SUPABASE_URL/storage/v1/object/game-downloads/updates.json" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/json" \
+            -H "x-upsert: true" \
+            --data-binary @HighwayHub/updates.json
       - uses: actions/upload-artifact@v4
         with:
           name: HighwayPursuit-apk
