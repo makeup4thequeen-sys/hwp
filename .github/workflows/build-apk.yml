@@ -36,7 +36,7 @@ jobs:
       - name: Set Highway Pursuit release version
         working-directory: unpacked/HighwayPursuit
         run: |
-          sed -i "s/versionCode [0-9]*/versionCode 31/; s/versionName '[^']*'/versionName '0.5.6'/" app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode 32/; s/versionName '[^']*'/versionName '0.5.7'/" app/build.gradle
           grep -E 'versionCode|versionName' app/build.gradle
       - name: Validate game JavaScript
         run: |
@@ -98,12 +98,12 @@ jobs:
           for game in data.get('games', []):
               if game.get('id') == 'highway-pursuit':
                   game['sha256']=os.environ['GAME_SHA']
-                  game['version']='0.5.6'
-                  game['versionCode']=31
+                  game['version']='0.5.7'
+                  game['versionCode']=32
                   game['releaseNotes']=[
-                      "Fixed roadside billboards to display real images instead of the Scientists Reveal the Hi text fallback.",
-                      "Added the supplied Flintstones-style strongman and Pearto images alongside Patrick the Ukrainian rabbit; all three images are bundled locally for reliable display on web and Android.",
-                      "The highway keeps one billboard at the designated location per loop; all other meme rotation entries remain intact.",
+                      "Fixed roadside billboards to load the supplied meme images from bundled local files, avoiding broken external image links.",
+                      "Bundled the supplied strongman, Pearto, and Patrick the Ukrainian rabbit images for reliable display on web and Android.",
+                      "The billboard display now appears on both sides of the highway at one designated area per loop.",
                       "Limited-car gameplay boost breakdowns remain visible in the garage and gacha roster.",
                       "Preserves existing game systems, saved progress, and permanent APK signing certificate."
                   ]
