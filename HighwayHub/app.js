@@ -121,7 +121,7 @@
     if(typeof native?.startApkDownload==="function"){
       try{
         const result=String(native.startApkDownload(row.url,row.title)||"");
-        if(!/^\\d+$/.test(result))throw new Error(result.replace(/^ERROR:?/,"")||"Android could not start the download.");
+        if(!/^\d+$/.test(result))throw new Error(result.replace(/^ERROR:?/,"")||"Android could not start the download.");
         row.downloadId=result;row.downloadState="pending";row.button=button;
         activeDownloads.set(result,row);
         button.disabled=true;button.textContent="Queued…";
@@ -146,6 +146,7 @@
       try{
         const status=JSON.parse(native.getDownloadStatus(id)||"{}");
         const label=$("updateItems").querySelector('[data-download-status="'+row.key+'"]');
+        row.button=$("updateItems").querySelector('[data-update-key="'+row.key+'"]')||row.button;
         if(status.status==="running"||status.status==="pending"||status.status==="paused"){
           const percent=status.total>0?Math.floor(status.downloaded*100/status.total):0;
           if(row.button){row.button.disabled=true;row.button.textContent=status.total>0?"Downloading "+percent+"%":"Downloading…";}
@@ -204,8 +205,9 @@
         startUpdateDownload(row,button);
       }));
       const ready=rows.filter(r=>r.available).length;
-      summary.textContent=ready?ready+" update"+(ready===1?" is":"s are")+" ready. APKs download through Highway Hub; Android will ask you to confirm each installation.":"Update check complete. The latest published versions are shown below.";
-      if(ready>0)panel?.classList.remove("hidden");
+      const newInstalls=rows.filter(r=>r.kind==="game"&&!r.installed&&r.url).length;
+      summary.textContent=ready||newInstalls?ready+" update"+(ready===1?" is":"s are")+" and "+newInstalls+" new install"+(newInstalls===1?" is":"s are")+" available. APKs download through Highway Hub; Android will ask you to confirm each installation.":"Update check complete. The latest published versions are shown below.";
+      if(ready>0||newInstalls>0)panel?.classList.remove("hidden");
       if(showPanel)toast("Update check complete.");
     }catch(error){
       if(summary)summary.textContent="Could not check updates: "+(error.message||"network error")+". Check your connection and try again.";

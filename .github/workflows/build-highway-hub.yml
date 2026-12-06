@@ -22,6 +22,15 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Validate Highway Hub sources
+        run: |
+          node --check HighwayHub/app.js
+          node --check HighwayHub/games.js
+          python3 -m json.tool HighwayHub/updates.json >/dev/null
+          if grep -q 'REQUEST_INSTALL_PACKAGES' HighwayHub/android/app/src/main/AndroidManifest.xml; then
+            echo "Highway Hub must not request APK installation permission."
+            exit 1
+          fi
       - name: Package Highway Hub web interface
         run: |
           mkdir -p HighwayHub/android/app/src/main/assets

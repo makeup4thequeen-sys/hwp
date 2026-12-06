@@ -5,7 +5,7 @@ Highway Hub is the companion launcher and social home for the Highway game colle
 ## What works in this preview
 
 - Responsive store and library screens.
-- Highway Pursuit catalog card populated from `games.json`.
+- Highway Pursuit catalog card populated from the bundled `games.js` catalog.
 - Account modal with sign-in, account creation, and password-reset flows.
 - Editable public profiles with unique usernames, bios, avatar photos and cover images.
 - Username search, incoming friend requests, accepted friends and friend removal.
@@ -32,7 +32,7 @@ Until this is configured, the storefront works in preview mode and clearly expla
 
 ### 2. Publish Highway games for in-Hub updates
 
-The `apkUrl` in `games.json` is intentionally blank. A downloadable APK must be built, signed, and uploaded to a stable HTTPS location (for example, a GitHub Release asset). Then put that exact APK URL in the catalog. Do not use an expiring Actions artifact link.
+For each game, publish its signed APK to the stable Highway Hub Supabase Storage bucket and register its `id`, `title`, `packageName`, `version`, `versionCode`, `apkUrl`, and optional `sha256` and `releaseNotes` in `updates.json`. Add its store card to `games.js`. Use a stable HTTPS object URL, not an expiring Actions artifact link. Keep the package name and permanent signing certificate stable so Android can install updates over the existing app.
 
 The existing Highway Pursuit Android package name is `com.highwaypursuit.game`.
 
@@ -54,6 +54,6 @@ Then open `http://localhost:8000`.
 
 The `hub_profiles` and `hub_friend_requests` tables are created in Supabase by the `highway_hub_profiles_and_friends` migration. The `hub-profile-images` Storage bucket holds user avatar and cover images. Users can view profiles while signed in, but only the profile owner can edit their profile or upload/replace/delete their own images. Friend requests are visible only to the two users involved.
 
-## Next engineering stage
+## Registering another Highway game
 
-This folder is currently the web storefront prototype, not a signed Android launcher APK. The next stage is to wrap this UI in its own Android application, add package-launch detection for installed games, and connect a secure cloud-save API. The launcher and game remain separate apps.
+The `games` array in `updates.json` is the update registry. To make another Highway game updatable from the Hub, add its package name, version/build, and stable Supabase APK URL there. Android package visibility is limited to apps with launcher activities, allowing the Hub to detect registered games without requesting broad `QUERY_ALL_PACKAGES` access. Keep each game package name and permanent signing certificate unchanged for in-place updates. The launcher and games remain separate Android apps; Highway Hub coordinates their downloads and update checks.
