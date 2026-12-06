@@ -34,7 +34,7 @@ jobs:
       - name: Set Highway Pursuit release version
         working-directory: unpacked/HighwayPursuit
         run: |
-          sed -i "s/versionCode [0-9]*/versionCode 28/; s/versionName '[^']*'/versionName '0.5.3'/" app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode 29/; s/versionName '[^']*'/versionName '0.5.4'/" app/build.gradle
           grep -E 'versionCode|versionName' app/build.gradle
       - name: Validate game JavaScript
         run: |
@@ -96,11 +96,12 @@ jobs:
           for game in data.get('games', []):
               if game.get('id') == 'highway-pursuit':
                   game['sha256']=os.environ['GAME_SHA']
-                  game['version']='0.5.3'
-                  game['versionCode']=28
+                  game['version']='0.5.4'
+                  game['versionCode']=29
                   game['releaseNotes']=[
-                      "Added the He Tryna Ignore It meme to the random roadside billboard rotation.",
-                      "Mobile garage and limited-car gacha show clear gameplay boost breakdowns for exclusive cars.",
+                      "Roadside memes now share one designated billboard location, so only one billboard appears per highway loop.",
+                      "Patrick the Ukrainian rabbit and other existing memes take turns on the single billboard.",
+                      "Limited-car gameplay boost breakdowns remain visible in the garage and gacha roster.",
                       "Preserves existing game systems, saved progress, and permanent APK signing certificate."
                   ]
           with open(p,'w',encoding='utf-8') as f: json.dump(data,f,indent=2)
