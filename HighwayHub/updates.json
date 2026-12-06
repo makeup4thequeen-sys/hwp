@@ -19,16 +19,19 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.5.0",
+      "version": "0.4.8",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
-        "Open World driving controls now separate acceleration, braking/reverse, steering and handbrake, with smoother vehicle response and camera follow.",
-        "Adds a saved Open World steering sensitivity setting and redesigned mobile touch controls.",
-        "Freight Train encounter is now a playable boarding-and-riding sequence: deployable side ramp, physical carriage rooftops, movement across the train, enemy waves on the carriages and a disembark sequence back to the highway.",
-        "Preserves the original on-rails Pursuit Mode outside the freight train encounter and keeps existing local/cloud progression."
+        "Existing saves receive a one-time gacha pity catch-up: the next featured pull is guaranteed because previous failed pulls were not recorded by older versions.",
+        "Limited Car Gacha has a visible pity counter: after nine misses, the tenth pull guarantees the featured car.",
+        "Gacha car listings show actual vehicle bonuses instead of flavor descriptions.",
+        "Optional Android notification alerts when the featured gacha car rotates every three hours. Requires notification permission.",
+        "Adds a live FPS counter.",
+        "Includes Mile Zero Open World while preserving the original on-rails Pursuit Mode.",
+        "Permanent APK signing certificate remains unchanged."
       ],
-      "versionCode": 23
+      "versionCode": 21
     }
   ]
 }
