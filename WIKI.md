@@ -220,3 +220,8 @@ The main menu now includes a dedicated Blackline Market screen. It lists the new
 - One vehicle is featured per three-hour UTC slot. The rotation is deterministic and shared by all players; reopening the game does not reset it.
 - Each $1,200 pull has a 5% chance to unlock the current featured vehicle. Duplicate drops return $900; unsuccessful pulls return $100.
 - The gacha screen shows the featured vehicle, its description, and a live countdown to the next rotation.
+
+
+## Limited Car Gacha — exclusive collection (0.4.3)
+
+The Limited Car Gacha now contains ten brand-new vehicles that are exclusive to the limited gacha and are not sold through the standard garage or Blackline Market. The featured exclusive rotates globally every three hours using UTC time. Each $1,200 pull has a 5% chance to unlock the currently featured car; duplicates return $900 and unsuccessful pulls return $100. The gacha screen displays all ten exclusive vehicles and marks the current featured vehicle. Each exclusive vehicle has its own model silhouette, visual details and performance profile.

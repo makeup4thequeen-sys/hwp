@@ -19,16 +19,14 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.4.2",
+      "version": "0.4.3",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
-        "Adds a dedicated Blackline Market screen to the main menu with direct purchase and equip actions.",
-        "Adds an in-game pause button for touch users, a pause-screen restart with a discard warning, and a Settings & Controls screen.",
-        "Adds saved aim sensitivity, optional camera shake and configurable auto-pause when the app is backgrounded.",
-        "Moves new vehicles, weapons and upgrades to the top of their existing Garage, Arsenal and Upgrades lists.",
-        "Keeps the Trailbreaker, Vortex GT, Roadwarden, Slug cannon, Arc projector, Siegebreaker and Sentinel swarm.",
-        "Keeps premium paint finishes, the Nine Signals lore, Pursuit Heat, Road Authority blockades and existing saves."
+        "Adds ten brand-new vehicles exclusive to the Limited Car Gacha, each with its own visual design and performance profile.",
+        "Features one exclusive vehicle every three hours on a shared UTC rotation; pulls have a 5% chance to unlock the featured vehicle.",
+        "Adds a visible ten-car exclusive collection roster and keeps limited vehicles unavailable from normal garage purchases.",
+        "Retains the existing Blackline Market, quality-of-life settings, lore, pursuit heat, roadblocks, achievements and save system."
       ]
     }
   ]
