@@ -106,13 +106,6 @@ jobs:
                       "Added the Armored Rig boss every 15 enemy waves, with 100,000 HP and a 100,000-point defeat reward.",
                       "Fixed billboard artwork by loading the bundled meme images directly.",
                       "Preserves existing saves, account sync, and the permanent APK signing certificate."
-                  =[
-                      "Added Mei Mei the Cat to the random roadside billboard rotation.",
-                      "Billboard images are embedded in the game so they do not rely on external image paths.",
-                      "Added the supplied strongman, Pearto, and Patrick the Ukrainian rabbit to the billboard rotation.",
-                      "One randomly selected billboard appears at the designated highway area, mirrored on both sides of the road.",
-                      "Limited-car gameplay boost breakdowns remain visible in the garage and gacha roster.",
-                      "Preserves existing game systems, saved progress, and permanent APK signing certificate."
                   ]
           with open(p,'w',encoding='utf-8') as f: json.dump(data,f,indent=2)
           PY
