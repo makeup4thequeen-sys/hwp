@@ -13,6 +13,7 @@ const defs=[
 {id:"arsenal_ace",icon:"🔫",title:"Arsenal Ace",desc:"Own five different main guns.",test:s=>(s.guns||[]).length>=5,progress:s=>Math.min((s.guns||[]).length,5)+" / 5 guns"},
 {id:"veteran_driver",icon:"⭐",title:"Veteran Driver",desc:"Reach driver level 5.",test:s=>(+s.level||1)>=5,progress:s=>Math.min(+s.level||1,5)+" / 5"},
 {id:"high_roller",icon:"💵",title:"High Roller",desc:"Have $10,000 cash at once.",test:s=>(+s.cash||0)>=10000,progress:s=>"$"+Math.min(+s.cash||0,10000).toLocaleString()+" / $10,000"},
+{id:"millionaire",icon:"💰",title:"Millionaire",desc:"Have $1,000,000 cash at once.",test:s=>(+s.cash||0)>=1000000,progress:s=>"$"+Math.min(+s.cash||0,1000000).toLocaleString()+" / $1,000,000"},
 {id:"rig_breaker",icon:"🚛",title:"Convoy Crusher",desc:"Defeat an Armored Rig boss.",test:s=>(+s.bossesDefeated||0)>=1,progress:s=>Math.min(+s.bossesDefeated||0,1)+" / 1"},
 {id:"neon_legend",icon:"🌌",title:"Neon Legend",desc:"Win the limited Neon Phantom car.",test:s=>(s.cars||[]).includes("phantom"),progress:s=>(s.cars||[]).includes("phantom")?"Collected":"Win the limited drop"}
 ];
