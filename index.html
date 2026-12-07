@@ -406,7 +406,21 @@ function addMemeBillboard(parent,side,pick){
   video.addEventListener('loadeddata',()=>{try{video.play();const tex=new T.VideoTexture(video);tex.colorSpace=T.SRGBColorSpace;face.material.map=tex;face.material.needsUpdate=true}catch(e){}},{once:true});
   video.addEventListener('error',()=>{}, {once:true});video.load();
  }else{
-  memeTextureLoader.load(pick.url,tex=>{tex.colorSpace=T.SRGBColorSpace;face.material.map=tex;face.material.color.set(0xffffff);face.material.needsUpdate=true},undefined,()=>{});
+  // Use a browser Image element and canvas instead of Three.TextureLoader.
+  // This reliably decodes bundled data:image URLs inside both WebView and desktop browsers.
+  const artwork=new Image();
+  artwork.onload=()=>{
+   try{
+    const artCanvas=document.createElement('canvas');
+    artCanvas.width=artwork.naturalWidth||640;artCanvas.height=artwork.naturalHeight||360;
+    const artCtx=artCanvas.getContext('2d');
+    artCtx.drawImage(artwork,0,0,artCanvas.width,artCanvas.height);
+    const tex=new T.CanvasTexture(artCanvas);tex.colorSpace=T.SRGBColorSpace;
+    face.material.map=tex;face.material.color.set(0xffffff);face.material.needsUpdate=true;
+   }catch(err){console.warn('Billboard artwork could not be drawn:',pick.name,err)}
+  };
+  artwork.onerror=()=>console.warn('Billboard image failed to load:',pick.name,pick.url.slice(0,80));
+  artwork.src=pick.url;
  }
  for(const px of[-3.25,3.25])box(board,.24,5.8,.28,0x596575,px,-5.35,0);
  box(board,9.5,.28,.5,0x303b49,0,-2.72,0);
