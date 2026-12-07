@@ -302,7 +302,7 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
     <details><summary>04 — Specialized enemy units</summary><p><b>Lancer drone:</b> marks your lane with a blue targeting beam, then fires a high-damage red laser. Change lanes or jump before the lock completes.</p><p><b>EMP bruiser:</b> releases a cyan electromagnetic pulse around itself. Stay outside its radius or jump to avoid the blast; a hit briefly interrupts firing and knocks your vehicle sideways.</p><p><b>Spike-layer truck:</b> drops a wide strip of road spikes behind it. The strip is a ground hazard, so change lanes or jump over it.</p><p><b>M142 HIMARS launcher truck:</b> a heavy 6×6 launcher truck that locks your current lane, paints it with a warning beam, then fires a paired guided salvo. Use the two-wheel trick (Q) during the launch window to slip the missiles; a successful dodge awards score and XP.</p></details>\n    <details><summary>04 — Vehicles and the garage</summary><p><b>Interceptor:</b> balanced starter. <b>Neon Phantom:</b> limited hypercar with +12% armor, faster tricks, +12% jump launch and +25% trick score. <b>Muscle:</b> +20% armor. <b>Dune buggy:</b> fast tricks and big air, but 15% less armor.</p><p><b>Pickup:</b> +45% armor with slower tricks. <b>Hypercar:</b> fast tricks and +30% trick points. <b>Military Humvee:</b> +100% armor and +50% damage on all weapons. <b>Trailbreaker:</b> armored rally truck with bigger jumps. <b>Vortex GT:</b> fast-flipping track supercar. <b>Roadwarden:</b> armored command SUV with heavy weapon damage.</p><p>New premium finishes include Neon Orange, Ice Chrome and Blackline Camo.</p></details>
     <details><summary>05 — Main guns</summary><p><b>Machine gun:</b> reliable and accurate. <b>Scattergun:</b> six pellets and clips nearby cars. <b>Autocannon:</b> heavy explosive shells. <b>Minigun:</b> rapid fire with low heat per shot. <b>Long rifle:</b> slow, high-damage piercing shots.</p><p><b>Tesla coil:</b> lightning jumps to additional enemies. <b>Beam laser:</b> sustained beam. <b>Burst rifle:</b> accurate three-round bursts. <b>Flame projector:</b> short-range fire for groups. <b>Plasma repeater:</b> rapid energy bolts with splash damage. <b>Slug cannon:</b> heavy rounds pierce aligned targets. <b>Arc projector:</b> chains lightning through up to four enemies.</p></details>
     <details><summary>06 — Special weapons</summary><p><b>Rocket:</b> standard explosive shot. <b>Seeker missile:</b> homes toward the nearest red car. <b>Cluster pod:</b> splits into six bomblets. <b>EMP pulse:</b> stuns nearby enemies and erases their shots. <b>Rail lance:</b> instant piercing beam.</p><p><b>Viper barrage:</b> three homing missiles. <b>Combat repair:</b> restores 45% of maximum armor. <b>Shockwave cannon:</b> blasts and stuns nearby enemies while clearing incoming shots. <b>Mini nuke:</b> huge road-clearing blast with a slow reload.</p><p><b>Buggy Ball:</b> giant red cannonball with a huge blast, a One Piece tribute inspired by Buggy the Clown's Buggy Ball. <b>Siegebreaker:</b> heavy demolition shell with a wide blast. <b>Sentinel Swarm:</b> five guided missiles spread across targets.</p></details>
-    <details><summary>07 — Upgrades and progression</summary><p><b>Heavy rounds:</b> +25% main-gun damage per level. <b>Cooling jacket:</b> 12% less gun heat per level. <b>Armor plating:</b> +20 maximum armor per level. <b>Quick loader:</b> special reloads 13% faster per level. <b>Big warheads:</b> +25% special damage per level. <b>Bounty contract:</b> +20% cash from runs per level.</p><p><b>Trigger tuning:</b> increases main-gun firing speed by 4.5% per level. <b>Reactive plating:</b> reduces incoming impact and shot damage by 4% per level. Each upgrade can be purchased up to ten levels. Defeating enemies grants XP; each level-up pays a $500 bonus.</p></details>
+    <details><summary>07 — Upgrades and progression</summary><p><b>Heavy rounds:</b> +25% main-gun damage per level. <b>Cooling jacket:</b> 12% less gun heat per level. <b>Armor plating:</b> +20 maximum armor per level. <b>Quick loader:</b> special reloads 13% faster per level. <b>Big warheads:</b> +25% special damage per level. <b>Bounty contract:</b> +20% cash from runs per level.</p><p><b>Trigger tuning:</b> increases main-gun firing speed by 4.5% per level. <b>Reactive plating:</b> reduces incoming impact and shot damage by 4% per level. Upgrade caps: Heavy rounds 30, Trigger tuning 15, Reactive plating 15, Cooling jacket 20, Armor plating 17, Big warheads 15 and Bounty contract 15 levels. Other upgrades retain their existing caps. Defeating enemies grants XP; each level-up pays a $500 bonus.</p></details>
     <details><summary>08 — Freight-train intercept</summary><p>After a chase has been underway for a while, a freight locomotive and its cargo consist appear ahead on the right-side rail line. The camera sweeps toward the engine for a short cinematic reveal, then returns to the normal chase view. Keep the pursuit moving while biker raiders attack in waves beside the passing train.</p></details>
     <details><summary>09 — Ramps, tricks and hazards</summary><p>Ramps launch the car into the air. Chain tricks for extra points, but land before the jump ends. Backflips and front flips can dodge enemy shots while airborne. Traffic cars are hazards. Barrels and mines are explosive dangers. Green repair crates restore armor. Shoot incoming orange projectiles to destroy them. Do not shoot civilian traffic.</p></details>
     <details><summary>10 — Limited car gacha</summary><p>The limited drop costs $1,200 per pull. The Neon Phantom has a 5% drop chance. A non-winning pull refunds $100. Once unlocked, the Neon Phantom can be selected in the Garage.</p></details>
@@ -590,7 +590,7 @@ let best=0;try{best=+localStorage.getItem('hp-best')||0}catch(e){}
 const mouse=new T.Vector2(0,.1),ray=new T.Raycaster(),aim=new T.Vector3();
 
 const UPS=[['dmg','Heavy rounds','+25% main gun damage per level',300],['cool','Cooling jacket','12% less gun heat per level',250],['armor','Armor plating','+20 maximum armor per level',300],['rcd','Quick loader','Special weapon reloads 13% faster per level',350],['blast','Big warheads','+25% special weapon damage per level',400],['pay','Bounty contract','+20% cash from runs per level',500],['trigger','Trigger tuning','4.5% faster main-gun firing per level',450],['guard','Reactive plating','4% less incoming impact and shot damage per level',450]];
-const MAX=10;const hadSavedData=(()=>{try{return !!localStorage.getItem('hp-save')}catch(e){return false}})();let save={cash:0,lv:{},level:1,xp:0,totalKills:0,bossesDefeated:0};
+const UPGRADE_MAX={dmg:30,trigger:15,guard:15,cool:20,armor:17,blast:15,pay:15};const upgradeMax=k=>UPGRADE_MAX[k]??10;const hadSavedData=(()=>{try{return !!localStorage.getItem('hp-save')}catch(e){return false}})();let save={cash:0,lv:{},level:1,xp:0,totalKills:0,bossesDefeated:0};
 try{const v=JSON.parse(localStorage.getItem('hp-save'));if(v&&typeof v==='object'&&!Array.isArray(v))save={...save,...v,lv:v.lv&&typeof v.lv==='object'?v.lv:{}}}catch(e){}
 const gachaPityMigrationPending=hadSavedData&&!save.gachaPityMigration;if(!save.gachaPityMigration){if(gachaPityMigrationPending)save.gachaMisses=9;save.gachaPityMigration=true;}save.gachaMisses=Math.max(0,Math.min(9,Number(save.gachaMisses)||0));save.gachaNotifications=!!save.gachaNotifications;
 save.settings={aimSensitivity:100,openWorldSteering:100,screenShake:true,autoPause:true,graphicsQuality:'balanced',...(save.settings&&typeof save.settings==='object'?save.settings:{})};
@@ -720,7 +720,7 @@ function renderGunner(){
 }
 const persist=()=>{if(save.cash>=1500000&&Array.isArray(save.weapons)&&!save.weapons.includes('hailmary'))save.weapons.push('hailmary');try{localStorage.setItem('hp-save',JSON.stringify(save));localStorage.setItem('hp-save-updated',String(Date.now()))}catch(e){};window.HPCloudProgress?.onLocalSaveChanged(save,{best,totalKills:save.totalKills||0,bossesDefeated:save.bossesDefeated||0})};
 if(gachaPityMigrationPending)persist();
-const L=k=>st==='menu'?0:Math.min(MAX,+save.lv[k]||0);
+const L=k=>st==='menu'?0:Math.min(upgradeMax(k),+save.lv[k]||0);
 let maxHp=100,earned=0,banked=true,masteryClock=0;
 function bank(){if(banked)return;banked=true;earned=Math.floor(score/10*(1+.2*L('pay')));save.cash+=earned;persist();if(score>best){best=score;try{localStorage.setItem('hp-best',best)}catch(e){}}}
 
@@ -885,12 +885,12 @@ function renderShop(){
  $('list').textContent='';
  const upgradeOrder=['trigger','guard',...UPS.map(x=>x[0]).filter(k=>!['trigger','guard'].includes(k))];
  for(const k of upgradeOrder){const[,name,desc,base]=UPS.find(x=>x[0]===k);
-  const l=Math.min(MAX,+save.lv[k]||0),cost=base*(l+1),row=document.createElement('div');
+  const l=Math.min(upgradeMax(k),+save.lv[k]||0),cost=base*(l+1),row=document.createElement('div');
   row.className='up';
-  row.innerHTML=`<div><b>${name}</b><small>${desc}</small><span class="pips">${'■'.repeat(l)}${'□'.repeat(MAX-l)}</span></div>`;
+  row.innerHTML=`<div><b>${name}</b><small>${desc}</small><span class="pips">${'■'.repeat(l)}${'□'.repeat(upgradeMax(k)-l)}</span></div>`;
   const button=document.createElement('button');
-  button.textContent=l>=MAX?'Maxed':'Buy $'+cost;
-  button.disabled=l>=MAX||save.cash<cost;
+  button.textContent=l>=upgradeMax(k)?'Maxed':'Buy $'+cost;
+  button.disabled=l>=upgradeMax(k)||save.cash<cost;
   button.onclick=()=>{save.cash-=cost;save.lv[k]=l+1;persist();renderShop()};
   row.append(button);$('list').append(row);
  }
@@ -938,8 +938,8 @@ function renderMarket(){
   });
  }
  for(const k of ['trigger','guard']){
-  const[,name,desc,base]=UPS.find(x=>x[0]===k),level=Math.min(MAX,+save.lv[k]||0),cost=base*(level+1);
-  row('marketUpgrades',name,desc+'  •  Level '+level+'/'+MAX,level>=MAX?'Maxed':'Buy $'+cost,level>=MAX||save.cash<cost,()=>{
+  const[,name,desc,base]=UPS.find(x=>x[0]===k),level=Math.min(upgradeMax(k),+save.lv[k]||0),cost=base*(level+1);
+  row('marketUpgrades',name,desc+'  •  Level '+level+'/'+upgradeMax(k),level>=upgradeMax(k)?'Maxed':'Buy $'+cost,level>=upgradeMax(k)||save.cash<cost,()=>{
    save.cash-=cost;save.lv[k]=level+1;persist();renderMarket();renderShop();
   });
  }
@@ -1156,7 +1156,7 @@ function hurt(e,d){if(e.dead)return;if(e.shield>0){e.shield-=d;if(e.shield<=0){e
  else if(e.type==='roadblock'){score+=220;say('BARRICADE DESTROYED  +220',1.8);spark(p,24,0xffc02e,.65,12);boom(p,false);gainXP(80);kill(e)}
  else{kills++;save.totalKills=(+save.totalKills||0)+1;if(st==='play')addDailyProgress('kills',1);if(e.boss){save.bossesDefeated=(+save.bossesDefeated||0)+1;if(st==='play')addDailyProgress('boss',1)}if(st==='play'&&(e.boss||['tank','sniper','phantom','laser','emp','spike','rig'].includes(e.kind)))addDailyProgress('elite',1);combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=e.boss?100000:FOES[e.kind][3]*combo;score+=pts;gainXP(e.boss?10000:FOES[e.kind][3]);say(FOES[e.kind][0]+' down'+'  +'+pts);boom(p,e.boss);if(e.boss)hp=Math.min(maxHp,hp+30);
   kill(e);if(e.kind==='biker'||e.kind==='drone')return;const w=car(0x1a1a1c,e.boss);w.position.copy(e.mesh.position);fx.push({m:w,v:new T.Vector3(R(-5,5),9,14),spin:R(-6,6),life:1.6,wreck:true})}}
-function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.6,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
+function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.25,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
 function over(){if(st==='menu'){reset();return}st='over';firing=false;boom(me.position.clone().setY(1),true);bank();
  setTimeout(()=>{if(st!=='over')return;stopScreen('Wrecked',`Score ${score}. Cars destroyed ${kills}. Cash earned $${earned}.`,'Chase again','Main menu')},900)}
 function stopScreen(t,r,go,q){$('title').textContent=t;$('result').textContent=r;$('again').textContent=go;$('quit').textContent=q;$('toShop').hidden=st==='pause';$('restart').hidden=st!=='pause';$('pauseSettings').hidden=st!=='pause';show('stop')}
@@ -1205,7 +1205,7 @@ function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.2
  else{tracer(a,end.clone().add(jit(.15)),color,k==='minigun'?.05:.07);if(target)hurt(target,hit)}
  if(target)spark(end,k==='laser'?1:3,0xffffff,.16,6);
  snd(k==='shotgun'?1400:k==='cannon'?700:k==='sniper'?2000:k==='laser'?6000:k==='tesla'?5000:3200,k==='shotgun'||k==='cannon'||k==='sniper'?.3:.09,k==='laser'?.08:k==='minigun'?.12:.2);
- heat+=heatUp*Math.max(.25,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
+ heat+=heatUp*Math.max(.1,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
 const curWeapon=()=>st==='menu'?'std':save.weapon;
 const foe=e=>!e.dead&&e.type==='enemy';
 const hittable=e=>!e.dead&&e.type!=='repair'&&e.type!=='ramp';
@@ -1585,7 +1585,7 @@ function update(dt){
  gunner.updateMatrixWorld();gun.lookAt(aim);gun.rotateY(Math.PI);
  $('cross').classList.toggle('hit',!!target&&target.type!=='traffic');
  fireCd-=dt;muzzle.visible=false;
- if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.55,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
+ if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
  if(playing){heat=Math.max(0,heat-dt*(hot?.5:firing||padFire?.08:.65));if(hot&&heat<.25)hot=false}
 
  for(const f of fx){f.life-=dt;
@@ -1668,12 +1668,12 @@ function renderShop(){
  $('list').textContent='';
  const upgradeOrder=['trigger','guard',...UPS.map(x=>x[0]).filter(k=>!['trigger','guard'].includes(k))];
  for(const k of upgradeOrder){const[,name,desc,base]=UPS.find(x=>x[0]===k);
-  const l=Math.min(MAX,+save.lv[k]||0),cost=base*(l+1),row=document.createElement('div');
+  const l=Math.min(upgradeMax(k),+save.lv[k]||0),cost=base*(l+1),row=document.createElement('div');
   row.className='up';
-  row.innerHTML=`<div><b>${name}</b><small>${desc}</small><span class="pips">${'■'.repeat(l)}${'□'.repeat(MAX-l)}</span></div>`;
+  row.innerHTML=`<div><b>${name}</b><small>${desc}</small><span class="pips">${'■'.repeat(l)}${'□'.repeat(upgradeMax(k)-l)}</span></div>`;
   const button=document.createElement('button');
-  button.textContent=l>=MAX?'Maxed':'Buy $'+cost;
-  button.disabled=l>=MAX||save.cash<cost;
+  button.textContent=l>=upgradeMax(k)?'Maxed':'Buy $'+cost;
+  button.disabled=l>=upgradeMax(k)||save.cash<cost;
   button.onclick=()=>{save.cash-=cost;save.lv[k]=l+1;persist();renderShop()};
   row.append(button);$('list').append(row);
  }
@@ -1720,8 +1720,8 @@ function renderMarket(){
   });
  }
  for(const k of ['trigger','guard']){
-  const[,name,desc,base]=UPS.find(x=>x[0]===k),level=Math.min(MAX,+save.lv[k]||0),cost=base*(level+1);
-  row('marketUpgrades',name,desc+'  •  Level '+level+'/'+MAX,level>=MAX?'Maxed':'Buy $'+cost,level>=MAX||save.cash<cost,()=>{
+  const[,name,desc,base]=UPS.find(x=>x[0]===k),level=Math.min(upgradeMax(k),+save.lv[k]||0),cost=base*(level+1);
+  row('marketUpgrades',name,desc+'  •  Level '+level+'/'+upgradeMax(k),level>=upgradeMax(k)?'Maxed':'Buy $'+cost,level>=upgradeMax(k)||save.cash<cost,()=>{
    save.cash-=cost;save.lv[k]=level+1;persist();renderMarket();renderShop();
   });
  }
@@ -1875,7 +1875,7 @@ function hurt(e,d){if(e.dead)return;if(e.shield>0){e.shield-=d;if(e.shield<=0){e
  else if(e.type==='roadblock'){score+=220;say('BARRICADE DESTROYED  +220',1.8);spark(p,24,0xffc02e,.65,12);boom(p,false);gainXP(80);kill(e)}
  else{kills++;save.totalKills=(+save.totalKills||0)+1;if(st==='play')addDailyProgress('kills',1);if(e.boss){save.bossesDefeated=(+save.bossesDefeated||0)+1;if(st==='play')addDailyProgress('boss',1)}if(st==='play'&&(e.boss||['tank','sniper','phantom','laser','emp','spike','rig'].includes(e.kind)))addDailyProgress('elite',1);combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=e.boss?100000:FOES[e.kind][3]*combo;score+=pts;gainXP(e.boss?10000:FOES[e.kind][3]);say(FOES[e.kind][0]+' down'+'  +'+pts);boom(p,e.boss);if(e.boss)hp=Math.min(maxHp,hp+30);
   kill(e);if(e.kind==='biker'||e.kind==='drone')return;const w=car(0x1a1a1c,e.boss);w.position.copy(e.mesh.position);fx.push({m:w,v:new T.Vector3(R(-5,5),9,14),spin:R(-6,6),life:1.6,wreck:true})}}
-function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.6,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
+function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.25,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
 function over(){if(st==='menu'){reset();return}st='over';firing=false;boom(me.position.clone().setY(1),true);bank();
  setTimeout(()=>{if(st!=='over')return;stopScreen('Wrecked',`Score ${score}. Cars destroyed ${kills}. Cash earned $${earned}.`,'Chase again','Main menu')},900)}
 function stopScreen(t,r,go,q){$('title').textContent=t;$('result').textContent=r;$('again').textContent=go;$('quit').textContent=q;$('toShop').hidden=st==='pause';$('restart').hidden=st!=='pause';$('pauseSettings').hidden=st!=='pause';show('stop')}
@@ -1924,7 +1924,7 @@ function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.2
  else{tracer(a,end.clone().add(jit(.15)),color,k==='minigun'?.05:.07);if(target)hurt(target,hit)}
  if(target)spark(end,k==='laser'?1:3,0xffffff,.16,6);
  snd(k==='shotgun'?1400:k==='cannon'?700:k==='sniper'?2000:k==='laser'?6000:k==='tesla'?5000:3200,k==='shotgun'||k==='cannon'||k==='sniper'?.3:.09,k==='laser'?.08:k==='minigun'?.12:.2);
- heat+=heatUp*Math.max(.25,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
+ heat+=heatUp*Math.max(.1,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
 const curWeapon=()=>st==='menu'?'std':save.weapon;
 const foe=e=>!e.dead&&e.type==='enemy';
 const hittable=e=>!e.dead&&e.type!=='repair'&&e.type!=='ramp';
@@ -2198,7 +2198,7 @@ function update(dt){
  gunner.updateMatrixWorld();gun.lookAt(aim);gun.rotateY(Math.PI);
  $('cross').classList.toggle('hit',!!target&&target.type!=='traffic');
  fireCd-=dt;muzzle.visible=false;
- if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.55,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
+ if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
  if(playing){heat=Math.max(0,heat-dt*(hot?.5:firing||padFire?.08:.65));if(hot&&heat<.25)hot=false}
 
  for(const f of fx){f.life-=dt;
@@ -2291,7 +2291,7 @@ function renderGunner(){
 }
 const persist=()=>{if(save.cash>=1500000&&Array.isArray(save.weapons)&&!save.weapons.includes('hailmary'))save.weapons.push('hailmary');try{localStorage.setItem('hp-save',JSON.stringify(save));localStorage.setItem('hp-save-updated',String(Date.now()))}catch(e){};window.HPCloudProgress?.onLocalSaveChanged(save,{best,totalKills:save.totalKills||0,bossesDefeated:save.bossesDefeated||0})};
 if(gachaPityMigrationPending)persist();
-const L=k=>st==='menu'?0:Math.min(MAX,+save.lv[k]||0);
+const L=k=>st==='menu'?0:Math.min(upgradeMax(k),+save.lv[k]||0);
 let maxHp=100,earned=0,banked=true,masteryClock=0;
 function bank(){if(banked)return;banked=true;earned=Math.floor(score/10*(1+.2*L('pay')));save.cash+=earned;persist();if(score>best){best=score;try{localStorage.setItem('hp-best',best)}catch(e){}}}
 
@@ -2452,12 +2452,12 @@ function renderShop(){
  $('list').textContent='';
  const upgradeOrder=['trigger','guard',...UPS.map(x=>x[0]).filter(k=>!['trigger','guard'].includes(k))];
  for(const k of upgradeOrder){const[,name,desc,base]=UPS.find(x=>x[0]===k);
-  const l=Math.min(MAX,+save.lv[k]||0),cost=base*(l+1),row=document.createElement('div');
+  const l=Math.min(upgradeMax(k),+save.lv[k]||0),cost=base*(l+1),row=document.createElement('div');
   row.className='up';
-  row.innerHTML=`<div><b>${name}</b><small>${desc}</small><span class="pips">${'■'.repeat(l)}${'□'.repeat(MAX-l)}</span></div>`;
+  row.innerHTML=`<div><b>${name}</b><small>${desc}</small><span class="pips">${'■'.repeat(l)}${'□'.repeat(upgradeMax(k)-l)}</span></div>`;
   const button=document.createElement('button');
-  button.textContent=l>=MAX?'Maxed':'Buy $'+cost;
-  button.disabled=l>=MAX||save.cash<cost;
+  button.textContent=l>=upgradeMax(k)?'Maxed':'Buy $'+cost;
+  button.disabled=l>=upgradeMax(k)||save.cash<cost;
   button.onclick=()=>{save.cash-=cost;save.lv[k]=l+1;persist();renderShop()};
   row.append(button);$('list').append(row);
  }
@@ -2504,8 +2504,8 @@ function renderMarket(){
   });
  }
  for(const k of ['trigger','guard']){
-  const[,name,desc,base]=UPS.find(x=>x[0]===k),level=Math.min(MAX,+save.lv[k]||0),cost=base*(level+1);
-  row('marketUpgrades',name,desc+'  •  Level '+level+'/'+MAX,level>=MAX?'Maxed':'Buy $'+cost,level>=MAX||save.cash<cost,()=>{
+  const[,name,desc,base]=UPS.find(x=>x[0]===k),level=Math.min(upgradeMax(k),+save.lv[k]||0),cost=base*(level+1);
+  row('marketUpgrades',name,desc+'  •  Level '+level+'/'+upgradeMax(k),level>=upgradeMax(k)?'Maxed':'Buy $'+cost,level>=upgradeMax(k)||save.cash<cost,()=>{
    save.cash-=cost;save.lv[k]=level+1;persist();renderMarket();renderShop();
   });
  }
@@ -2683,7 +2683,7 @@ function hurt(e,d){if(e.dead)return;if(e.shield>0){e.shield-=d;if(e.shield<=0){e
  else if(e.type==='roadblock'){score+=220;say('BARRICADE DESTROYED  +220',1.8);spark(p,24,0xffc02e,.65,12);boom(p,false);gainXP(80);kill(e)}
  else{kills++;save.totalKills=(+save.totalKills||0)+1;if(st==='play')addDailyProgress('kills',1);if(e.boss){save.bossesDefeated=(+save.bossesDefeated||0)+1;if(st==='play')addDailyProgress('boss',1)}if(st==='play'&&(e.boss||['tank','sniper','phantom','laser','emp','spike','rig'].includes(e.kind)))addDailyProgress('elite',1);combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=e.boss?100000:FOES[e.kind][3]*combo;score+=pts;gainXP(e.boss?10000:FOES[e.kind][3]);say(FOES[e.kind][0]+' down'+'  +'+pts);boom(p,e.boss);if(e.boss)hp=Math.min(maxHp,hp+30);
   kill(e);if(e.kind==='biker'||e.kind==='drone')return;const w=car(0x1a1a1c,e.boss);w.position.copy(e.mesh.position);fx.push({m:w,v:new T.Vector3(R(-5,5),9,14),spin:R(-6,6),life:1.6,wreck:true})}}
-function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.6,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
+function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.25,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
 function over(){if(st==='menu'){reset();return}st='over';firing=false;boom(me.position.clone().setY(1),true);bank();
  setTimeout(()=>{if(st!=='over')return;stopScreen('Wrecked',`Score ${score}. Cars destroyed ${kills}. Cash earned $${earned}.`,'Chase again','Main menu')},900)}
 function stopScreen(t,r,go,q){$('title').textContent=t;$('result').textContent=r;$('again').textContent=go;$('quit').textContent=q;$('toShop').hidden=st==='pause';$('restart').hidden=st!=='pause';$('pauseSettings').hidden=st!=='pause';show('stop')}
@@ -2732,7 +2732,7 @@ function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.2
  else{tracer(a,end.clone().add(jit(.15)),color,k==='minigun'?.05:.07);if(target)hurt(target,hit)}
  if(target)spark(end,k==='laser'?1:3,0xffffff,.16,6);
  snd(k==='shotgun'?1400:k==='cannon'?700:k==='sniper'?2000:k==='laser'?6000:k==='tesla'?5000:3200,k==='shotgun'||k==='cannon'||k==='sniper'?.3:.09,k==='laser'?.08:k==='minigun'?.12:.2);
- heat+=heatUp*Math.max(.25,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
+ heat+=heatUp*Math.max(.1,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
 const curWeapon=()=>st==='menu'?'std':save.weapon;
 const foe=e=>!e.dead&&e.type==='enemy';
 const hittable=e=>!e.dead&&e.type!=='repair'&&e.type!=='ramp';
@@ -3110,7 +3110,7 @@ function update(dt){
  gunner.updateMatrixWorld();gun.lookAt(aim);gun.rotateY(Math.PI);
  $('cross').classList.toggle('hit',!!target&&target.type!=='traffic');
  fireCd-=dt;muzzle.visible=false;
- if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.55,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
+ if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
  if(playing){heat=Math.max(0,heat-dt*(hot?.5:firing||padFire?.08:.65));if(hot&&heat<.25)hot=false}
 
  for(const f of fx){f.life-=dt;
@@ -3193,12 +3193,12 @@ function renderShop(){
  $('list').textContent='';
  const upgradeOrder=['trigger','guard',...UPS.map(x=>x[0]).filter(k=>!['trigger','guard'].includes(k))];
  for(const k of upgradeOrder){const[,name,desc,base]=UPS.find(x=>x[0]===k);
-  const l=Math.min(MAX,+save.lv[k]||0),cost=base*(l+1),row=document.createElement('div');
+  const l=Math.min(upgradeMax(k),+save.lv[k]||0),cost=base*(l+1),row=document.createElement('div');
   row.className='up';
-  row.innerHTML=`<div><b>${name}</b><small>${desc}</small><span class="pips">${'■'.repeat(l)}${'□'.repeat(MAX-l)}</span></div>`;
+  row.innerHTML=`<div><b>${name}</b><small>${desc}</small><span class="pips">${'■'.repeat(l)}${'□'.repeat(upgradeMax(k)-l)}</span></div>`;
   const button=document.createElement('button');
-  button.textContent=l>=MAX?'Maxed':'Buy $'+cost;
-  button.disabled=l>=MAX||save.cash<cost;
+  button.textContent=l>=upgradeMax(k)?'Maxed':'Buy $'+cost;
+  button.disabled=l>=upgradeMax(k)||save.cash<cost;
   button.onclick=()=>{save.cash-=cost;save.lv[k]=l+1;persist();renderShop()};
   row.append(button);$('list').append(row);
  }
@@ -3245,8 +3245,8 @@ function renderMarket(){
   });
  }
  for(const k of ['trigger','guard']){
-  const[,name,desc,base]=UPS.find(x=>x[0]===k),level=Math.min(MAX,+save.lv[k]||0),cost=base*(level+1);
-  row('marketUpgrades',name,desc+'  •  Level '+level+'/'+MAX,level>=MAX?'Maxed':'Buy $'+cost,level>=MAX||save.cash<cost,()=>{
+  const[,name,desc,base]=UPS.find(x=>x[0]===k),level=Math.min(upgradeMax(k),+save.lv[k]||0),cost=base*(level+1);
+  row('marketUpgrades',name,desc+'  •  Level '+level+'/'+upgradeMax(k),level>=upgradeMax(k)?'Maxed':'Buy $'+cost,level>=upgradeMax(k)||save.cash<cost,()=>{
    save.cash-=cost;save.lv[k]=level+1;persist();renderMarket();renderShop();
   });
  }
@@ -3400,7 +3400,7 @@ function hurt(e,d){if(e.dead)return;if(e.shield>0){e.shield-=d;if(e.shield<=0){e
  else if(e.type==='roadblock'){score+=220;say('BARRICADE DESTROYED  +220',1.8);spark(p,24,0xffc02e,.65,12);boom(p,false);gainXP(80);kill(e)}
  else{kills++;save.totalKills=(+save.totalKills||0)+1;if(st==='play')addDailyProgress('kills',1);if(e.boss){save.bossesDefeated=(+save.bossesDefeated||0)+1;if(st==='play')addDailyProgress('boss',1)}if(st==='play'&&(e.boss||['tank','sniper','phantom','laser','emp','spike','rig'].includes(e.kind)))addDailyProgress('elite',1);combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=e.boss?100000:FOES[e.kind][3]*combo;score+=pts;gainXP(e.boss?10000:FOES[e.kind][3]);say(FOES[e.kind][0]+' down'+'  +'+pts);boom(p,e.boss);if(e.boss)hp=Math.min(maxHp,hp+30);
   kill(e);if(e.kind==='biker'||e.kind==='drone')return;const w=car(0x1a1a1c,e.boss);w.position.copy(e.mesh.position);fx.push({m:w,v:new T.Vector3(R(-5,5),9,14),spin:R(-6,6),life:1.6,wreck:true})}}
-function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.6,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
+function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.25,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
 function over(){if(st==='menu'){reset();return}st='over';firing=false;boom(me.position.clone().setY(1),true);bank();
  setTimeout(()=>{if(st!=='over')return;stopScreen('Wrecked',`Score ${score}. Cars destroyed ${kills}. Cash earned $${earned}.`,'Chase again','Main menu')},900)}
 function stopScreen(t,r,go,q){$('title').textContent=t;$('result').textContent=r;$('again').textContent=go;$('quit').textContent=q;$('toShop').hidden=st==='pause';$('restart').hidden=st!=='pause';$('pauseSettings').hidden=st!=='pause';show('stop')}
@@ -3449,7 +3449,7 @@ function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.2
  else{tracer(a,end.clone().add(jit(.15)),color,k==='minigun'?.05:.07);if(target)hurt(target,hit)}
  if(target)spark(end,k==='laser'?1:3,0xffffff,.16,6);
  snd(k==='shotgun'?1400:k==='cannon'?700:k==='sniper'?2000:k==='laser'?6000:k==='tesla'?5000:3200,k==='shotgun'||k==='cannon'||k==='sniper'?.3:.09,k==='laser'?.08:k==='minigun'?.12:.2);
- heat+=heatUp*Math.max(.25,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
+ heat+=heatUp*Math.max(.1,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
 const curWeapon=()=>st==='menu'?'std':save.weapon;
 const foe=e=>!e.dead&&e.type==='enemy';
 const hittable=e=>!e.dead&&e.type!=='repair'&&e.type!=='ramp';
@@ -3723,7 +3723,7 @@ function update(dt){
  gunner.updateMatrixWorld();gun.lookAt(aim);gun.rotateY(Math.PI);
  $('cross').classList.toggle('hit',!!target&&target.type!=='traffic');
  fireCd-=dt;muzzle.visible=false;
- if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.55,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
+ if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
  if(playing){heat=Math.max(0,heat-dt*(hot?.5:firing||padFire?.08:.65));if(hot&&heat<.25)hot=false}
 
  for(const f of fx){f.life-=dt;
@@ -3792,8 +3792,8 @@ updateSoundToggle();toMenu();requestAnimationFrame(loop);
   });
  }
  for(const k of ['trigger','guard']){
-  const[,name,desc,base]=UPS.find(x=>x[0]===k),level=Math.min(MAX,+save.lv[k]||0),cost=base*(level+1);
-  row('marketUpgrades',name,desc+'  •  Level '+level+'/'+MAX,level>=MAX?'Maxed':'Buy $'+cost,level>=MAX||save.cash<cost,()=>{
+  const[,name,desc,base]=UPS.find(x=>x[0]===k),level=Math.min(upgradeMax(k),+save.lv[k]||0),cost=base*(level+1);
+  row('marketUpgrades',name,desc+'  •  Level '+level+'/'+upgradeMax(k),level>=upgradeMax(k)?'Maxed':'Buy $'+cost,level>=upgradeMax(k)||save.cash<cost,()=>{
    save.cash-=cost;save.lv[k]=level+1;persist();renderMarket();renderShop();
   });
  }
@@ -3971,7 +3971,7 @@ function hurt(e,d){if(e.dead)return;if(e.shield>0){e.shield-=d;if(e.shield<=0){e
  else if(e.type==='roadblock'){score+=220;say('BARRICADE DESTROYED  +220',1.8);spark(p,24,0xffc02e,.65,12);boom(p,false);gainXP(80);kill(e)}
  else{kills++;save.totalKills=(+save.totalKills||0)+1;if(st==='play')addDailyProgress('kills',1);if(e.boss){save.bossesDefeated=(+save.bossesDefeated||0)+1;if(st==='play')addDailyProgress('boss',1)}if(st==='play'&&(e.boss||['tank','sniper','phantom','laser','emp','spike','rig'].includes(e.kind)))addDailyProgress('elite',1);combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=e.boss?100000:FOES[e.kind][3]*combo;score+=pts;gainXP(e.boss?10000:FOES[e.kind][3]);say(FOES[e.kind][0]+' down'+'  +'+pts);boom(p,e.boss);if(e.boss)hp=Math.min(maxHp,hp+30);
   kill(e);if(e.kind==='biker'||e.kind==='drone')return;const w=car(0x1a1a1c,e.boss);w.position.copy(e.mesh.position);fx.push({m:w,v:new T.Vector3(R(-5,5),9,14),spin:R(-6,6),life:1.6,wreck:true})}}
-function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.6,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
+function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.25,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
 function over(){if(st==='menu'){reset();return}st='over';firing=false;boom(me.position.clone().setY(1),true);bank();
  setTimeout(()=>{if(st!=='over')return;stopScreen('Wrecked',`Score ${score}. Cars destroyed ${kills}. Cash earned $${earned}.`,'Chase again','Main menu')},900)}
 function stopScreen(t,r,go,q){$('title').textContent=t;$('result').textContent=r;$('again').textContent=go;$('quit').textContent=q;$('toShop').hidden=st==='pause';$('restart').hidden=st!=='pause';$('pauseSettings').hidden=st!=='pause';show('stop')}
@@ -4020,7 +4020,7 @@ function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.2
  else{tracer(a,end.clone().add(jit(.15)),color,k==='minigun'?.05:.07);if(target)hurt(target,hit)}
  if(target)spark(end,k==='laser'?1:3,0xffffff,.16,6);
  snd(k==='shotgun'?1400:k==='cannon'?700:k==='sniper'?2000:k==='laser'?6000:k==='tesla'?5000:3200,k==='shotgun'||k==='cannon'||k==='sniper'?.3:.09,k==='laser'?.08:k==='minigun'?.12:.2);
- heat+=heatUp*Math.max(.25,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
+ heat+=heatUp*Math.max(.1,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
 const curWeapon=()=>st==='menu'?'std':save.weapon;
 const foe=e=>!e.dead&&e.type==='enemy';
 const hittable=e=>!e.dead&&e.type!=='repair'&&e.type!=='ramp';
@@ -4398,7 +4398,7 @@ function update(dt){
  gunner.updateMatrixWorld();gun.lookAt(aim);gun.rotateY(Math.PI);
  $('cross').classList.toggle('hit',!!target&&target.type!=='traffic');
  fireCd-=dt;muzzle.visible=false;
- if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.55,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
+ if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
  if(playing){heat=Math.max(0,heat-dt*(hot?.5:firing||padFire?.08:.65));if(hot&&heat<.25)hot=false}
 
  for(const f of fx){f.life-=dt;
@@ -4481,12 +4481,12 @@ function renderShop(){
  $('list').textContent='';
  const upgradeOrder=['trigger','guard',...UPS.map(x=>x[0]).filter(k=>!['trigger','guard'].includes(k))];
  for(const k of upgradeOrder){const[,name,desc,base]=UPS.find(x=>x[0]===k);
-  const l=Math.min(MAX,+save.lv[k]||0),cost=base*(l+1),row=document.createElement('div');
+  const l=Math.min(upgradeMax(k),+save.lv[k]||0),cost=base*(l+1),row=document.createElement('div');
   row.className='up';
-  row.innerHTML=`<div><b>${name}</b><small>${desc}</small><span class="pips">${'■'.repeat(l)}${'□'.repeat(MAX-l)}</span></div>`;
+  row.innerHTML=`<div><b>${name}</b><small>${desc}</small><span class="pips">${'■'.repeat(l)}${'□'.repeat(upgradeMax(k)-l)}</span></div>`;
   const button=document.createElement('button');
-  button.textContent=l>=MAX?'Maxed':'Buy $'+cost;
-  button.disabled=l>=MAX||save.cash<cost;
+  button.textContent=l>=upgradeMax(k)?'Maxed':'Buy $'+cost;
+  button.disabled=l>=upgradeMax(k)||save.cash<cost;
   button.onclick=()=>{save.cash-=cost;save.lv[k]=l+1;persist();renderShop()};
   row.append(button);$('list').append(row);
  }
@@ -4533,8 +4533,8 @@ function renderMarket(){
   });
  }
  for(const k of ['trigger','guard']){
-  const[,name,desc,base]=UPS.find(x=>x[0]===k),level=Math.min(MAX,+save.lv[k]||0),cost=base*(level+1);
-  row('marketUpgrades',name,desc+'  •  Level '+level+'/'+MAX,level>=MAX?'Maxed':'Buy $'+cost,level>=MAX||save.cash<cost,()=>{
+  const[,name,desc,base]=UPS.find(x=>x[0]===k),level=Math.min(upgradeMax(k),+save.lv[k]||0),cost=base*(level+1);
+  row('marketUpgrades',name,desc+'  •  Level '+level+'/'+upgradeMax(k),level>=upgradeMax(k)?'Maxed':'Buy $'+cost,level>=upgradeMax(k)||save.cash<cost,()=>{
    save.cash-=cost;save.lv[k]=level+1;persist();renderMarket();renderShop();
   });
  }
@@ -4688,7 +4688,7 @@ function hurt(e,d){if(e.dead)return;if(e.shield>0){e.shield-=d;if(e.shield<=0){e
  else if(e.type==='roadblock'){score+=220;say('BARRICADE DESTROYED  +220',1.8);spark(p,24,0xffc02e,.65,12);boom(p,false);gainXP(80);kill(e)}
  else{kills++;save.totalKills=(+save.totalKills||0)+1;if(st==='play')addDailyProgress('kills',1);if(e.boss){save.bossesDefeated=(+save.bossesDefeated||0)+1;if(st==='play')addDailyProgress('boss',1)}if(st==='play'&&(e.boss||['tank','sniper','phantom','laser','emp','spike','rig'].includes(e.kind)))addDailyProgress('elite',1);combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=e.boss?100000:FOES[e.kind][3]*combo;score+=pts;gainXP(e.boss?10000:FOES[e.kind][3]);say(FOES[e.kind][0]+' down'+'  +'+pts);boom(p,e.boss);if(e.boss)hp=Math.min(maxHp,hp+30);
   kill(e);if(e.kind==='biker'||e.kind==='drone')return;const w=car(0x1a1a1c,e.boss);w.position.copy(e.mesh.position);fx.push({m:w,v:new T.Vector3(R(-5,5),9,14),spin:R(-6,6),life:1.6,wreck:true})}}
-function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.6,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
+function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.25,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
 function over(){if(st==='menu'){reset();return}st='over';firing=false;boom(me.position.clone().setY(1),true);bank();
  setTimeout(()=>{if(st!=='over')return;stopScreen('Wrecked',`Score ${score}. Cars destroyed ${kills}. Cash earned $${earned}.`,'Chase again','Main menu')},900)}
 function stopScreen(t,r,go,q){$('title').textContent=t;$('result').textContent=r;$('again').textContent=go;$('quit').textContent=q;$('toShop').hidden=st==='pause';$('restart').hidden=st!=='pause';$('pauseSettings').hidden=st!=='pause';show('stop')}
@@ -4737,7 +4737,7 @@ function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.2
  else{tracer(a,end.clone().add(jit(.15)),color,k==='minigun'?.05:.07);if(target)hurt(target,hit)}
  if(target)spark(end,k==='laser'?1:3,0xffffff,.16,6);
  snd(k==='shotgun'?1400:k==='cannon'?700:k==='sniper'?2000:k==='laser'?6000:k==='tesla'?5000:3200,k==='shotgun'||k==='cannon'||k==='sniper'?.3:.09,k==='laser'?.08:k==='minigun'?.12:.2);
- heat+=heatUp*Math.max(.25,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
+ heat+=heatUp*Math.max(.1,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
 const curWeapon=()=>st==='menu'?'std':save.weapon;
 const foe=e=>!e.dead&&e.type==='enemy';
 const hittable=e=>!e.dead&&e.type!=='repair'&&e.type!=='ramp';
@@ -5011,7 +5011,7 @@ function update(dt){
  gunner.updateMatrixWorld();gun.lookAt(aim);gun.rotateY(Math.PI);
  $('cross').classList.toggle('hit',!!target&&target.type!=='traffic');
  fireCd-=dt;muzzle.visible=false;
- if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.55,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
+ if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
  if(playing){heat=Math.max(0,heat-dt*(hot?.5:firing||padFire?.08:.65));if(hot&&heat<.25)hot=false}
 
  for(const f of fx){f.life-=dt;
@@ -5104,7 +5104,7 @@ function renderGunner(){
 }
 const persist=()=>{if(save.cash>=1500000&&Array.isArray(save.weapons)&&!save.weapons.includes('hailmary'))save.weapons.push('hailmary');try{localStorage.setItem('hp-save',JSON.stringify(save));localStorage.setItem('hp-save-updated',String(Date.now()))}catch(e){};window.HPCloudProgress?.onLocalSaveChanged(save,{best,totalKills:save.totalKills||0,bossesDefeated:save.bossesDefeated||0})};
 if(gachaPityMigrationPending)persist();
-const L=k=>st==='menu'?0:Math.min(MAX,+save.lv[k]||0);
+const L=k=>st==='menu'?0:Math.min(upgradeMax(k),+save.lv[k]||0);
 let maxHp=100,earned=0,banked=true,masteryClock=0;
 function bank(){if(banked)return;banked=true;earned=Math.floor(score/10*(1+.2*L('pay')));save.cash+=earned;persist();if(score>best){best=score;try{localStorage.setItem('hp-best',best)}catch(e){}}}
 
@@ -5265,12 +5265,12 @@ function renderShop(){
  $('list').textContent='';
  const upgradeOrder=['trigger','guard',...UPS.map(x=>x[0]).filter(k=>!['trigger','guard'].includes(k))];
  for(const k of upgradeOrder){const[,name,desc,base]=UPS.find(x=>x[0]===k);
-  const l=Math.min(MAX,+save.lv[k]||0),cost=base*(l+1),row=document.createElement('div');
+  const l=Math.min(upgradeMax(k),+save.lv[k]||0),cost=base*(l+1),row=document.createElement('div');
   row.className='up';
-  row.innerHTML=`<div><b>${name}</b><small>${desc}</small><span class="pips">${'■'.repeat(l)}${'□'.repeat(MAX-l)}</span></div>`;
+  row.innerHTML=`<div><b>${name}</b><small>${desc}</small><span class="pips">${'■'.repeat(l)}${'□'.repeat(upgradeMax(k)-l)}</span></div>`;
   const button=document.createElement('button');
-  button.textContent=l>=MAX?'Maxed':'Buy $'+cost;
-  button.disabled=l>=MAX||save.cash<cost;
+  button.textContent=l>=upgradeMax(k)?'Maxed':'Buy $'+cost;
+  button.disabled=l>=upgradeMax(k)||save.cash<cost;
   button.onclick=()=>{save.cash-=cost;save.lv[k]=l+1;persist();renderShop()};
   row.append(button);$('list').append(row);
  }
@@ -5317,8 +5317,8 @@ function renderMarket(){
   });
  }
  for(const k of ['trigger','guard']){
-  const[,name,desc,base]=UPS.find(x=>x[0]===k),level=Math.min(MAX,+save.lv[k]||0),cost=base*(level+1);
-  row('marketUpgrades',name,desc+'  •  Level '+level+'/'+MAX,level>=MAX?'Maxed':'Buy $'+cost,level>=MAX||save.cash<cost,()=>{
+  const[,name,desc,base]=UPS.find(x=>x[0]===k),level=Math.min(upgradeMax(k),+save.lv[k]||0),cost=base*(level+1);
+  row('marketUpgrades',name,desc+'  •  Level '+level+'/'+upgradeMax(k),level>=upgradeMax(k)?'Maxed':'Buy $'+cost,level>=upgradeMax(k)||save.cash<cost,()=>{
    save.cash-=cost;save.lv[k]=level+1;persist();renderMarket();renderShop();
   });
  }
@@ -5496,7 +5496,7 @@ function hurt(e,d){if(e.dead)return;if(e.shield>0){e.shield-=d;if(e.shield<=0){e
  else if(e.type==='roadblock'){score+=220;say('BARRICADE DESTROYED  +220',1.8);spark(p,24,0xffc02e,.65,12);boom(p,false);gainXP(80);kill(e)}
  else{kills++;save.totalKills=(+save.totalKills||0)+1;if(st==='play')addDailyProgress('kills',1);if(e.boss){save.bossesDefeated=(+save.bossesDefeated||0)+1;if(st==='play')addDailyProgress('boss',1)}if(st==='play'&&(e.boss||['tank','sniper','phantom','laser','emp','spike','rig'].includes(e.kind)))addDailyProgress('elite',1);combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=e.boss?100000:FOES[e.kind][3]*combo;score+=pts;gainXP(e.boss?10000:FOES[e.kind][3]);say(FOES[e.kind][0]+' down'+'  +'+pts);boom(p,e.boss);if(e.boss)hp=Math.min(maxHp,hp+30);
   kill(e);if(e.kind==='biker'||e.kind==='drone')return;const w=car(0x1a1a1c,e.boss);w.position.copy(e.mesh.position);fx.push({m:w,v:new T.Vector3(R(-5,5),9,14),spin:R(-6,6),life:1.6,wreck:true})}}
-function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.6,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
+function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.25,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
 function over(){if(st==='menu'){reset();return}st='over';firing=false;boom(me.position.clone().setY(1),true);bank();
  setTimeout(()=>{if(st!=='over')return;stopScreen('Wrecked',`Score ${score}. Cars destroyed ${kills}. Cash earned $${earned}.`,'Chase again','Main menu')},900)}
 function stopScreen(t,r,go,q){$('title').textContent=t;$('result').textContent=r;$('again').textContent=go;$('quit').textContent=q;$('toShop').hidden=st==='pause';$('restart').hidden=st!=='pause';$('pauseSettings').hidden=st!=='pause';show('stop')}
@@ -5545,7 +5545,7 @@ function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.2
  else{tracer(a,end.clone().add(jit(.15)),color,k==='minigun'?.05:.07);if(target)hurt(target,hit)}
  if(target)spark(end,k==='laser'?1:3,0xffffff,.16,6);
  snd(k==='shotgun'?1400:k==='cannon'?700:k==='sniper'?2000:k==='laser'?6000:k==='tesla'?5000:3200,k==='shotgun'||k==='cannon'||k==='sniper'?.3:.09,k==='laser'?.08:k==='minigun'?.12:.2);
- heat+=heatUp*Math.max(.25,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
+ heat+=heatUp*Math.max(.1,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
 const curWeapon=()=>st==='menu'?'std':save.weapon;
 const foe=e=>!e.dead&&e.type==='enemy';
 const hittable=e=>!e.dead&&e.type!=='repair'&&e.type!=='ramp';
@@ -5923,7 +5923,7 @@ function update(dt){
  gunner.updateMatrixWorld();gun.lookAt(aim);gun.rotateY(Math.PI);
  $('cross').classList.toggle('hit',!!target&&target.type!=='traffic');
  fireCd-=dt;muzzle.visible=false;
- if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.55,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
+ if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
  if(playing){heat=Math.max(0,heat-dt*(hot?.5:firing||padFire?.08:.65));if(hot&&heat<.25)hot=false}
 
  for(const f of fx){f.life-=dt;
@@ -6006,12 +6006,12 @@ function renderShop(){
  $('list').textContent='';
  const upgradeOrder=['trigger','guard',...UPS.map(x=>x[0]).filter(k=>!['trigger','guard'].includes(k))];
  for(const k of upgradeOrder){const[,name,desc,base]=UPS.find(x=>x[0]===k);
-  const l=Math.min(MAX,+save.lv[k]||0),cost=base*(l+1),row=document.createElement('div');
+  const l=Math.min(upgradeMax(k),+save.lv[k]||0),cost=base*(l+1),row=document.createElement('div');
   row.className='up';
-  row.innerHTML=`<div><b>${name}</b><small>${desc}</small><span class="pips">${'■'.repeat(l)}${'□'.repeat(MAX-l)}</span></div>`;
+  row.innerHTML=`<div><b>${name}</b><small>${desc}</small><span class="pips">${'■'.repeat(l)}${'□'.repeat(upgradeMax(k)-l)}</span></div>`;
   const button=document.createElement('button');
-  button.textContent=l>=MAX?'Maxed':'Buy $'+cost;
-  button.disabled=l>=MAX||save.cash<cost;
+  button.textContent=l>=upgradeMax(k)?'Maxed':'Buy $'+cost;
+  button.disabled=l>=upgradeMax(k)||save.cash<cost;
   button.onclick=()=>{save.cash-=cost;save.lv[k]=l+1;persist();renderShop()};
   row.append(button);$('list').append(row);
  }
@@ -6058,8 +6058,8 @@ function renderMarket(){
   });
  }
  for(const k of ['trigger','guard']){
-  const[,name,desc,base]=UPS.find(x=>x[0]===k),level=Math.min(MAX,+save.lv[k]||0),cost=base*(level+1);
-  row('marketUpgrades',name,desc+'  •  Level '+level+'/'+MAX,level>=MAX?'Maxed':'Buy $'+cost,level>=MAX||save.cash<cost,()=>{
+  const[,name,desc,base]=UPS.find(x=>x[0]===k),level=Math.min(upgradeMax(k),+save.lv[k]||0),cost=base*(level+1);
+  row('marketUpgrades',name,desc+'  •  Level '+level+'/'+upgradeMax(k),level>=upgradeMax(k)?'Maxed':'Buy $'+cost,level>=upgradeMax(k)||save.cash<cost,()=>{
    save.cash-=cost;save.lv[k]=level+1;persist();renderMarket();renderShop();
   });
  }
@@ -6213,7 +6213,7 @@ function hurt(e,d){if(e.dead)return;if(e.shield>0){e.shield-=d;if(e.shield<=0){e
  else if(e.type==='roadblock'){score+=220;say('BARRICADE DESTROYED  +220',1.8);spark(p,24,0xffc02e,.65,12);boom(p,false);gainXP(80);kill(e)}
  else{kills++;save.totalKills=(+save.totalKills||0)+1;if(st==='play')addDailyProgress('kills',1);if(e.boss){save.bossesDefeated=(+save.bossesDefeated||0)+1;if(st==='play')addDailyProgress('boss',1)}if(st==='play'&&(e.boss||['tank','sniper','phantom','laser','emp','spike','rig'].includes(e.kind)))addDailyProgress('elite',1);combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=e.boss?100000:FOES[e.kind][3]*combo;score+=pts;gainXP(e.boss?10000:FOES[e.kind][3]);say(FOES[e.kind][0]+' down'+'  +'+pts);boom(p,e.boss);if(e.boss)hp=Math.min(maxHp,hp+30);
   kill(e);if(e.kind==='biker'||e.kind==='drone')return;const w=car(0x1a1a1c,e.boss);w.position.copy(e.mesh.position);fx.push({m:w,v:new T.Vector3(R(-5,5),9,14),spin:R(-6,6),life:1.6,wreck:true})}}
-function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.6,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
+function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.25,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
 function over(){if(st==='menu'){reset();return}st='over';firing=false;boom(me.position.clone().setY(1),true);bank();
  setTimeout(()=>{if(st!=='over')return;stopScreen('Wrecked',`Score ${score}. Cars destroyed ${kills}. Cash earned $${earned}.`,'Chase again','Main menu')},900)}
 function stopScreen(t,r,go,q){$('title').textContent=t;$('result').textContent=r;$('again').textContent=go;$('quit').textContent=q;$('toShop').hidden=st==='pause';$('restart').hidden=st!=='pause';$('pauseSettings').hidden=st!=='pause';show('stop')}
@@ -6262,7 +6262,7 @@ function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.2
  else{tracer(a,end.clone().add(jit(.15)),color,k==='minigun'?.05:.07);if(target)hurt(target,hit)}
  if(target)spark(end,k==='laser'?1:3,0xffffff,.16,6);
  snd(k==='shotgun'?1400:k==='cannon'?700:k==='sniper'?2000:k==='laser'?6000:k==='tesla'?5000:3200,k==='shotgun'||k==='cannon'||k==='sniper'?.3:.09,k==='laser'?.08:k==='minigun'?.12:.2);
- heat+=heatUp*Math.max(.25,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
+ heat+=heatUp*Math.max(.1,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
 const curWeapon=()=>st==='menu'?'std':save.weapon;
 const foe=e=>!e.dead&&e.type==='enemy';
 const hittable=e=>!e.dead&&e.type!=='repair'&&e.type!=='ramp';
@@ -6536,7 +6536,7 @@ function update(dt){
  gunner.updateMatrixWorld();gun.lookAt(aim);gun.rotateY(Math.PI);
  $('cross').classList.toggle('hit',!!target&&target.type!=='traffic');
  fireCd-=dt;muzzle.visible=false;
- if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.55,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
+ if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
  if(playing){heat=Math.max(0,heat-dt*(hot?.5:firing||padFire?.08:.65));if(hot&&heat<.25)hot=false}
 
  for(const f of fx){f.life-=dt;
