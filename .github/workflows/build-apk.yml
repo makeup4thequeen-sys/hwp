@@ -98,12 +98,13 @@ jobs:
           for game in data.get('games', []):
               if game.get('id') == 'highway-pursuit':
                   game['sha256']=os.environ['GAME_SHA']
-                  game['version']='0.5.7'
-                  game['versionCode']=32
+                  game['version']='0.5.9'
+                  game['versionCode']=34
                   game['releaseNotes']=[
-                      "Fixed billboard image display by embedding the supplied JPEGs directly in the game, removing all path and hosting dependencies.",
-                      "Embedded the supplied strongman, Pearto, and Patrick the Ukrainian rabbit images directly in both game entry points.",
-                      "The billboard display appears on both sides of the highway at one designated area per loop.",
+                      "Added Mei Mei the Cat to the random roadside billboard rotation.",
+                      "Billboard images are embedded in the game so they do not rely on external image paths.",
+                      "Added the supplied strongman, Pearto, and Patrick the Ukrainian rabbit to the billboard rotation.",
+                      "One randomly selected billboard appears at the designated highway area, mirrored on both sides of the road.",
                       "Limited-car gameplay boost breakdowns remain visible in the garage and gacha roster.",
                       "Preserves existing game systems, saved progress, and permanent APK signing certificate."
                   ]
