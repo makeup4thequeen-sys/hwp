@@ -1108,7 +1108,7 @@ function startRandomEvent(){
   {id:'bounty',title:'DOUBLE BOUNTY',desc:'Enemy takedowns pay double cash for a short time!',duration:24},
   {id:'rush',title:'TRAFFIC RUSH',desc:'Heavy traffic incoming. Survive the rush for a cash bonus!',duration:20}
  ];
- const ev=choices[Math.random()*choices.length|0];randomEventActive=ev.id;randomEventLeft=ev.duration;;
+ const ev=choices[Math.random()*choices.length|0];randomEventActive=ev.id;randomEventLeft=ev.duration;
  say('RANDOM EVENT // '+ev.title,3);$('roadblockWarning').textContent=ev.title+' // '+ev.desc;$('roadblockWarning').style.opacity=1;roadblockWarning=3.2;
  if(ev.id==='cash'){
   for(let i=0;i<3;i++){const g=new T.Group();box(g,1.5,1.2,1.5,0xffc02e,0,.8,0,true);box(g,1.55,.16,1.55,0x222222,0,1.43,0);scene.add(g);add('barrel',g,[-5.4,0,5.4][i],-190-i*28,{w:1.8,hp:1,rel:1,eventCash:true})}
@@ -2338,7 +2338,7 @@ const persist=()=>{if(save.cash>=1500000&&Array.isArray(save.weapons)&&!save.wea
 if(gachaPityMigrationPending)persist();
 const L=k=>st==='menu'?0:Math.min(upgradeMax(k),+save.lv[k]||0);
 let maxHp=100,earned=0,banked=true,masteryClock=0;
-function bank(){if(banked)return;banked=true;earned=Math.floor(score/10*(1+.2*L('pay')));save.cash+=earned;persist();if(score>best){best=score;try{localStorage.setItem('hp-best',best)}catch(e){}}}
+function bank(){if(banked)return;banked=true;earned=Math.floor(score/10*(1+.2*L('pay')))+randomEventBonusCash;randomEventBonusCash=0;save.cash+=earned;persist();if(score>best){best=score;try{localStorage.setItem('hp-best',best)}catch(e){}}}
 
 function awardXP(amount,saveNow=true){const gained=Math.max(0,Math.round(amount));save.xp=(+save.xp||0)+gained;awardSeasonXP(gained*.75);let need=save.level*250;while(save.xp>=need){save.xp-=need;save.level++;save.cash+=500;awardSeasonXP(25);const bonus=playerLevelBonus();if((save.level-1)%5===0)say('DRIVER RANK UP! Level '+save.level+' • $500 • +2% armor and weapon damage',3);else say('LEVEL UP! Level '+save.level+' • $500 • Season progress',2.5);need=save.level*250}renderProgressSummary();if(saveNow)persist()}
 function gainXP(amount){const gained=Math.max(1,Math.round(amount*.35));awardXP(gained);addVehicleMasteryXP(Math.max(2,Math.round(gained*.5)))}
