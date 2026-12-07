@@ -583,7 +583,7 @@ function playerModel(type,color){const g=car(color);const wheels=g.wheels;
  return g}
 function setCar(type,color){if(model)me.remove(model);model=playerModel(type,PAINT[color][1]);model.position.set(0,-1,0);me.add(model);model.add(gunner);applyGunner()}
 
-let rampT=4,ents=[],fx=[],st='menu',hp,heat,hot,score,kills,time,rocketCd,spawnT,hazT,shake,msgT=0,combo,comboT,firing=false,fireCd=0,meX=0,meV=0,muted=false,enemyLoopCount=0,bossLoopNext=15;
+let rampT=4,ents=[],fx=[],beamMesh=null,st='menu',hp,heat,hot,score,kills,time,rocketCd,spawnT,hazT,shake,msgT=0,combo,comboT,firing=false,fireCd=0,meX=0,meV=0,muted=false,enemyLoopCount=0,bossLoopNext=15;
 let trainGroup=null,trainWheels=[],trainActive=false,trainPlayed=false,trainTimer=0,trainPhase='',trainIntroElapsed=0,stationGroup=null,boardingRamp=null,trainSpawnTimer=0,trainWaveCount=0,trainRide=false,trainBoardElapsed=0,trainDisembarkElapsed=0,trainRideElapsed=0;
 let wantedLevel=1,roadblockCooldown=24,roadblockWarning=0;
 let best=0;try{best=+localStorage.getItem('hp-best')||0}catch(e){}
@@ -1206,6 +1206,17 @@ function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.2
  if(target)spark(end,k==='laser'?1:3,0xffffff,.16,6);
  snd(k==='shotgun'?1400:k==='cannon'?700:k==='sniper'?2000:k==='laser'?6000:k==='tesla'?5000:3200,k==='shotgun'||k==='cannon'||k==='sniper'?.3:.09,k==='laser'?.08:k==='minigun'?.12:.2);
  heat+=heatUp*Math.max(.1,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
+function beamFire(target,dt,active){
+ if(!beamMesh){beamMesh=new T.Mesh(boxG,new T.MeshBasicMaterial({color:0x5be7ff,transparent:true,opacity:.9,depthWrite:false}));beamMesh.visible=false;scene.add(beamMesh)}
+ beamMesh.visible=!!active;if(!active)return;
+ const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.25*L('dmg'))*carDmg()*masteryDamage(),cooldown=GUNS[k][3]*Math.max(.35,1-.045*L('trigger'));
+ const a=mpos(),b=aim.clone(),len=a.distanceTo(b);
+ beamMesh.material.color.setHex(color);beamMesh.position.copy(a).add(b).multiplyScalar(.5);beamMesh.scale.set(.13,.13,len);beamMesh.lookAt(b);
+ if(target)hurt(target,dmg*mult*dt/Math.max(.08,cooldown));
+ heat+=heatUp*dt/Math.max(.08,cooldown)*Math.max(.1,1-.12*L('cool'));
+ if(heat>=1){heat=1;hot=true;beamMesh.visible=false;say('Gun overheated',1)}
+}
+
 const curWeapon=()=>st==='menu'?'std':save.weapon;
 const foe=e=>!e.dead&&e.type==='enemy';
 const hittable=e=>!e.dead&&e.type!=='repair'&&e.type!=='ramp';
@@ -1585,7 +1596,9 @@ function update(dt){
  gunner.updateMatrixWorld();gun.lookAt(aim);gun.rotateY(Math.PI);
  $('cross').classList.toggle('hit',!!target&&target.type!=='traffic');
  fireCd-=dt;muzzle.visible=false;
- if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
+ const maxTrigger=L('trigger')>=15,triggerTarget=demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target;
+ if(maxTrigger){scene.updateMatrixWorld();beamFire(triggerTarget,dt,playing&&(firing||padFire&&!demo)&&!hot);muzzle.visible=playing&&(firing||padFire&&!demo)&&!hot;}
+ else{beamFire(null,dt,false);if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(triggerTarget);muzzle.visible=true}}
  if(playing){heat=Math.max(0,heat-dt*(hot?.5:firing||padFire?.08:.65));if(hot&&heat<.25)hot=false}
 
  for(const f of fx){f.life-=dt;
@@ -1925,6 +1938,17 @@ function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.2
  if(target)spark(end,k==='laser'?1:3,0xffffff,.16,6);
  snd(k==='shotgun'?1400:k==='cannon'?700:k==='sniper'?2000:k==='laser'?6000:k==='tesla'?5000:3200,k==='shotgun'||k==='cannon'||k==='sniper'?.3:.09,k==='laser'?.08:k==='minigun'?.12:.2);
  heat+=heatUp*Math.max(.1,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
+function beamFire(target,dt,active){
+ if(!beamMesh){beamMesh=new T.Mesh(boxG,new T.MeshBasicMaterial({color:0x5be7ff,transparent:true,opacity:.9,depthWrite:false}));beamMesh.visible=false;scene.add(beamMesh)}
+ beamMesh.visible=!!active;if(!active)return;
+ const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.25*L('dmg'))*carDmg()*masteryDamage(),cooldown=GUNS[k][3]*Math.max(.35,1-.045*L('trigger'));
+ const a=mpos(),b=aim.clone(),len=a.distanceTo(b);
+ beamMesh.material.color.setHex(color);beamMesh.position.copy(a).add(b).multiplyScalar(.5);beamMesh.scale.set(.13,.13,len);beamMesh.lookAt(b);
+ if(target)hurt(target,dmg*mult*dt/Math.max(.08,cooldown));
+ heat+=heatUp*dt/Math.max(.08,cooldown)*Math.max(.1,1-.12*L('cool'));
+ if(heat>=1){heat=1;hot=true;beamMesh.visible=false;say('Gun overheated',1)}
+}
+
 const curWeapon=()=>st==='menu'?'std':save.weapon;
 const foe=e=>!e.dead&&e.type==='enemy';
 const hittable=e=>!e.dead&&e.type!=='repair'&&e.type!=='ramp';
@@ -2198,7 +2222,9 @@ function update(dt){
  gunner.updateMatrixWorld();gun.lookAt(aim);gun.rotateY(Math.PI);
  $('cross').classList.toggle('hit',!!target&&target.type!=='traffic');
  fireCd-=dt;muzzle.visible=false;
- if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
+ const maxTrigger=L('trigger')>=15,triggerTarget=demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target;
+ if(maxTrigger){scene.updateMatrixWorld();beamFire(triggerTarget,dt,playing&&(firing||padFire&&!demo)&&!hot);muzzle.visible=playing&&(firing||padFire&&!demo)&&!hot;}
+ else{beamFire(null,dt,false);if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(triggerTarget);muzzle.visible=true}}
  if(playing){heat=Math.max(0,heat-dt*(hot?.5:firing||padFire?.08:.65));if(hot&&heat<.25)hot=false}
 
  for(const f of fx){f.life-=dt;
@@ -2733,6 +2759,17 @@ function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.2
  if(target)spark(end,k==='laser'?1:3,0xffffff,.16,6);
  snd(k==='shotgun'?1400:k==='cannon'?700:k==='sniper'?2000:k==='laser'?6000:k==='tesla'?5000:3200,k==='shotgun'||k==='cannon'||k==='sniper'?.3:.09,k==='laser'?.08:k==='minigun'?.12:.2);
  heat+=heatUp*Math.max(.1,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
+function beamFire(target,dt,active){
+ if(!beamMesh){beamMesh=new T.Mesh(boxG,new T.MeshBasicMaterial({color:0x5be7ff,transparent:true,opacity:.9,depthWrite:false}));beamMesh.visible=false;scene.add(beamMesh)}
+ beamMesh.visible=!!active;if(!active)return;
+ const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.25*L('dmg'))*carDmg()*masteryDamage(),cooldown=GUNS[k][3]*Math.max(.35,1-.045*L('trigger'));
+ const a=mpos(),b=aim.clone(),len=a.distanceTo(b);
+ beamMesh.material.color.setHex(color);beamMesh.position.copy(a).add(b).multiplyScalar(.5);beamMesh.scale.set(.13,.13,len);beamMesh.lookAt(b);
+ if(target)hurt(target,dmg*mult*dt/Math.max(.08,cooldown));
+ heat+=heatUp*dt/Math.max(.08,cooldown)*Math.max(.1,1-.12*L('cool'));
+ if(heat>=1){heat=1;hot=true;beamMesh.visible=false;say('Gun overheated',1)}
+}
+
 const curWeapon=()=>st==='menu'?'std':save.weapon;
 const foe=e=>!e.dead&&e.type==='enemy';
 const hittable=e=>!e.dead&&e.type!=='repair'&&e.type!=='ramp';
@@ -3110,7 +3147,9 @@ function update(dt){
  gunner.updateMatrixWorld();gun.lookAt(aim);gun.rotateY(Math.PI);
  $('cross').classList.toggle('hit',!!target&&target.type!=='traffic');
  fireCd-=dt;muzzle.visible=false;
- if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
+ const maxTrigger=L('trigger')>=15,triggerTarget=demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target;
+ if(maxTrigger){scene.updateMatrixWorld();beamFire(triggerTarget,dt,playing&&(firing||padFire&&!demo)&&!hot);muzzle.visible=playing&&(firing||padFire&&!demo)&&!hot;}
+ else{beamFire(null,dt,false);if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(triggerTarget);muzzle.visible=true}}
  if(playing){heat=Math.max(0,heat-dt*(hot?.5:firing||padFire?.08:.65));if(hot&&heat<.25)hot=false}
 
  for(const f of fx){f.life-=dt;
@@ -3450,6 +3489,17 @@ function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.2
  if(target)spark(end,k==='laser'?1:3,0xffffff,.16,6);
  snd(k==='shotgun'?1400:k==='cannon'?700:k==='sniper'?2000:k==='laser'?6000:k==='tesla'?5000:3200,k==='shotgun'||k==='cannon'||k==='sniper'?.3:.09,k==='laser'?.08:k==='minigun'?.12:.2);
  heat+=heatUp*Math.max(.1,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
+function beamFire(target,dt,active){
+ if(!beamMesh){beamMesh=new T.Mesh(boxG,new T.MeshBasicMaterial({color:0x5be7ff,transparent:true,opacity:.9,depthWrite:false}));beamMesh.visible=false;scene.add(beamMesh)}
+ beamMesh.visible=!!active;if(!active)return;
+ const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.25*L('dmg'))*carDmg()*masteryDamage(),cooldown=GUNS[k][3]*Math.max(.35,1-.045*L('trigger'));
+ const a=mpos(),b=aim.clone(),len=a.distanceTo(b);
+ beamMesh.material.color.setHex(color);beamMesh.position.copy(a).add(b).multiplyScalar(.5);beamMesh.scale.set(.13,.13,len);beamMesh.lookAt(b);
+ if(target)hurt(target,dmg*mult*dt/Math.max(.08,cooldown));
+ heat+=heatUp*dt/Math.max(.08,cooldown)*Math.max(.1,1-.12*L('cool'));
+ if(heat>=1){heat=1;hot=true;beamMesh.visible=false;say('Gun overheated',1)}
+}
+
 const curWeapon=()=>st==='menu'?'std':save.weapon;
 const foe=e=>!e.dead&&e.type==='enemy';
 const hittable=e=>!e.dead&&e.type!=='repair'&&e.type!=='ramp';
@@ -3723,7 +3773,9 @@ function update(dt){
  gunner.updateMatrixWorld();gun.lookAt(aim);gun.rotateY(Math.PI);
  $('cross').classList.toggle('hit',!!target&&target.type!=='traffic');
  fireCd-=dt;muzzle.visible=false;
- if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
+ const maxTrigger=L('trigger')>=15,triggerTarget=demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target;
+ if(maxTrigger){scene.updateMatrixWorld();beamFire(triggerTarget,dt,playing&&(firing||padFire&&!demo)&&!hot);muzzle.visible=playing&&(firing||padFire&&!demo)&&!hot;}
+ else{beamFire(null,dt,false);if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(triggerTarget);muzzle.visible=true}}
  if(playing){heat=Math.max(0,heat-dt*(hot?.5:firing||padFire?.08:.65));if(hot&&heat<.25)hot=false}
 
  for(const f of fx){f.life-=dt;
@@ -4021,6 +4073,17 @@ function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.2
  if(target)spark(end,k==='laser'?1:3,0xffffff,.16,6);
  snd(k==='shotgun'?1400:k==='cannon'?700:k==='sniper'?2000:k==='laser'?6000:k==='tesla'?5000:3200,k==='shotgun'||k==='cannon'||k==='sniper'?.3:.09,k==='laser'?.08:k==='minigun'?.12:.2);
  heat+=heatUp*Math.max(.1,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
+function beamFire(target,dt,active){
+ if(!beamMesh){beamMesh=new T.Mesh(boxG,new T.MeshBasicMaterial({color:0x5be7ff,transparent:true,opacity:.9,depthWrite:false}));beamMesh.visible=false;scene.add(beamMesh)}
+ beamMesh.visible=!!active;if(!active)return;
+ const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.25*L('dmg'))*carDmg()*masteryDamage(),cooldown=GUNS[k][3]*Math.max(.35,1-.045*L('trigger'));
+ const a=mpos(),b=aim.clone(),len=a.distanceTo(b);
+ beamMesh.material.color.setHex(color);beamMesh.position.copy(a).add(b).multiplyScalar(.5);beamMesh.scale.set(.13,.13,len);beamMesh.lookAt(b);
+ if(target)hurt(target,dmg*mult*dt/Math.max(.08,cooldown));
+ heat+=heatUp*dt/Math.max(.08,cooldown)*Math.max(.1,1-.12*L('cool'));
+ if(heat>=1){heat=1;hot=true;beamMesh.visible=false;say('Gun overheated',1)}
+}
+
 const curWeapon=()=>st==='menu'?'std':save.weapon;
 const foe=e=>!e.dead&&e.type==='enemy';
 const hittable=e=>!e.dead&&e.type!=='repair'&&e.type!=='ramp';
@@ -4398,7 +4461,9 @@ function update(dt){
  gunner.updateMatrixWorld();gun.lookAt(aim);gun.rotateY(Math.PI);
  $('cross').classList.toggle('hit',!!target&&target.type!=='traffic');
  fireCd-=dt;muzzle.visible=false;
- if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
+ const maxTrigger=L('trigger')>=15,triggerTarget=demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target;
+ if(maxTrigger){scene.updateMatrixWorld();beamFire(triggerTarget,dt,playing&&(firing||padFire&&!demo)&&!hot);muzzle.visible=playing&&(firing||padFire&&!demo)&&!hot;}
+ else{beamFire(null,dt,false);if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(triggerTarget);muzzle.visible=true}}
  if(playing){heat=Math.max(0,heat-dt*(hot?.5:firing||padFire?.08:.65));if(hot&&heat<.25)hot=false}
 
  for(const f of fx){f.life-=dt;
@@ -4738,6 +4803,17 @@ function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.2
  if(target)spark(end,k==='laser'?1:3,0xffffff,.16,6);
  snd(k==='shotgun'?1400:k==='cannon'?700:k==='sniper'?2000:k==='laser'?6000:k==='tesla'?5000:3200,k==='shotgun'||k==='cannon'||k==='sniper'?.3:.09,k==='laser'?.08:k==='minigun'?.12:.2);
  heat+=heatUp*Math.max(.1,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
+function beamFire(target,dt,active){
+ if(!beamMesh){beamMesh=new T.Mesh(boxG,new T.MeshBasicMaterial({color:0x5be7ff,transparent:true,opacity:.9,depthWrite:false}));beamMesh.visible=false;scene.add(beamMesh)}
+ beamMesh.visible=!!active;if(!active)return;
+ const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.25*L('dmg'))*carDmg()*masteryDamage(),cooldown=GUNS[k][3]*Math.max(.35,1-.045*L('trigger'));
+ const a=mpos(),b=aim.clone(),len=a.distanceTo(b);
+ beamMesh.material.color.setHex(color);beamMesh.position.copy(a).add(b).multiplyScalar(.5);beamMesh.scale.set(.13,.13,len);beamMesh.lookAt(b);
+ if(target)hurt(target,dmg*mult*dt/Math.max(.08,cooldown));
+ heat+=heatUp*dt/Math.max(.08,cooldown)*Math.max(.1,1-.12*L('cool'));
+ if(heat>=1){heat=1;hot=true;beamMesh.visible=false;say('Gun overheated',1)}
+}
+
 const curWeapon=()=>st==='menu'?'std':save.weapon;
 const foe=e=>!e.dead&&e.type==='enemy';
 const hittable=e=>!e.dead&&e.type!=='repair'&&e.type!=='ramp';
@@ -5011,7 +5087,9 @@ function update(dt){
  gunner.updateMatrixWorld();gun.lookAt(aim);gun.rotateY(Math.PI);
  $('cross').classList.toggle('hit',!!target&&target.type!=='traffic');
  fireCd-=dt;muzzle.visible=false;
- if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
+ const maxTrigger=L('trigger')>=15,triggerTarget=demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target;
+ if(maxTrigger){scene.updateMatrixWorld();beamFire(triggerTarget,dt,playing&&(firing||padFire&&!demo)&&!hot);muzzle.visible=playing&&(firing||padFire&&!demo)&&!hot;}
+ else{beamFire(null,dt,false);if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(triggerTarget);muzzle.visible=true}}
  if(playing){heat=Math.max(0,heat-dt*(hot?.5:firing||padFire?.08:.65));if(hot&&heat<.25)hot=false}
 
  for(const f of fx){f.life-=dt;
@@ -5546,6 +5624,17 @@ function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.2
  if(target)spark(end,k==='laser'?1:3,0xffffff,.16,6);
  snd(k==='shotgun'?1400:k==='cannon'?700:k==='sniper'?2000:k==='laser'?6000:k==='tesla'?5000:3200,k==='shotgun'||k==='cannon'||k==='sniper'?.3:.09,k==='laser'?.08:k==='minigun'?.12:.2);
  heat+=heatUp*Math.max(.1,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
+function beamFire(target,dt,active){
+ if(!beamMesh){beamMesh=new T.Mesh(boxG,new T.MeshBasicMaterial({color:0x5be7ff,transparent:true,opacity:.9,depthWrite:false}));beamMesh.visible=false;scene.add(beamMesh)}
+ beamMesh.visible=!!active;if(!active)return;
+ const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.25*L('dmg'))*carDmg()*masteryDamage(),cooldown=GUNS[k][3]*Math.max(.35,1-.045*L('trigger'));
+ const a=mpos(),b=aim.clone(),len=a.distanceTo(b);
+ beamMesh.material.color.setHex(color);beamMesh.position.copy(a).add(b).multiplyScalar(.5);beamMesh.scale.set(.13,.13,len);beamMesh.lookAt(b);
+ if(target)hurt(target,dmg*mult*dt/Math.max(.08,cooldown));
+ heat+=heatUp*dt/Math.max(.08,cooldown)*Math.max(.1,1-.12*L('cool'));
+ if(heat>=1){heat=1;hot=true;beamMesh.visible=false;say('Gun overheated',1)}
+}
+
 const curWeapon=()=>st==='menu'?'std':save.weapon;
 const foe=e=>!e.dead&&e.type==='enemy';
 const hittable=e=>!e.dead&&e.type!=='repair'&&e.type!=='ramp';
@@ -5923,7 +6012,9 @@ function update(dt){
  gunner.updateMatrixWorld();gun.lookAt(aim);gun.rotateY(Math.PI);
  $('cross').classList.toggle('hit',!!target&&target.type!=='traffic');
  fireCd-=dt;muzzle.visible=false;
- if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
+ const maxTrigger=L('trigger')>=15,triggerTarget=demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target;
+ if(maxTrigger){scene.updateMatrixWorld();beamFire(triggerTarget,dt,playing&&(firing||padFire&&!demo)&&!hot);muzzle.visible=playing&&(firing||padFire&&!demo)&&!hot;}
+ else{beamFire(null,dt,false);if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(triggerTarget);muzzle.visible=true}}
  if(playing){heat=Math.max(0,heat-dt*(hot?.5:firing||padFire?.08:.65));if(hot&&heat<.25)hot=false}
 
  for(const f of fx){f.life-=dt;
@@ -6263,6 +6354,17 @@ function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.2
  if(target)spark(end,k==='laser'?1:3,0xffffff,.16,6);
  snd(k==='shotgun'?1400:k==='cannon'?700:k==='sniper'?2000:k==='laser'?6000:k==='tesla'?5000:3200,k==='shotgun'||k==='cannon'||k==='sniper'?.3:.09,k==='laser'?.08:k==='minigun'?.12:.2);
  heat+=heatUp*Math.max(.1,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
+function beamFire(target,dt,active){
+ if(!beamMesh){beamMesh=new T.Mesh(boxG,new T.MeshBasicMaterial({color:0x5be7ff,transparent:true,opacity:.9,depthWrite:false}));beamMesh.visible=false;scene.add(beamMesh)}
+ beamMesh.visible=!!active;if(!active)return;
+ const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.25*L('dmg'))*carDmg()*masteryDamage(),cooldown=GUNS[k][3]*Math.max(.35,1-.045*L('trigger'));
+ const a=mpos(),b=aim.clone(),len=a.distanceTo(b);
+ beamMesh.material.color.setHex(color);beamMesh.position.copy(a).add(b).multiplyScalar(.5);beamMesh.scale.set(.13,.13,len);beamMesh.lookAt(b);
+ if(target)hurt(target,dmg*mult*dt/Math.max(.08,cooldown));
+ heat+=heatUp*dt/Math.max(.08,cooldown)*Math.max(.1,1-.12*L('cool'));
+ if(heat>=1){heat=1;hot=true;beamMesh.visible=false;say('Gun overheated',1)}
+}
+
 const curWeapon=()=>st==='menu'?'std':save.weapon;
 const foe=e=>!e.dead&&e.type==='enemy';
 const hittable=e=>!e.dead&&e.type!=='repair'&&e.type!=='ramp';
@@ -6536,7 +6638,9 @@ function update(dt){
  gunner.updateMatrixWorld();gun.lookAt(aim);gun.rotateY(Math.PI);
  $('cross').classList.toggle('hit',!!target&&target.type!=='traffic');
  fireCd-=dt;muzzle.visible=false;
- if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target);muzzle.visible=true}
+ const maxTrigger=L('trigger')>=15,triggerTarget=demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target;
+ if(maxTrigger){scene.updateMatrixWorld();beamFire(triggerTarget,dt,playing&&(firing||padFire&&!demo)&&!hot);muzzle.visible=playing&&(firing||padFire&&!demo)&&!hot;}
+ else{beamFire(null,dt,false);if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(triggerTarget);muzzle.visible=true}}
  if(playing){heat=Math.max(0,heat-dt*(hot?.5:firing||padFire?.08:.65));if(hot&&heat<.25)hot=false}
 
  for(const f of fx){f.life-=dt;
