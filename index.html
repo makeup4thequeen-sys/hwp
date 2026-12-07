@@ -584,6 +584,7 @@ function playerModel(type,color){const g=car(color);const wheels=g.wheels;
 function setCar(type,color){if(model)me.remove(model);model=playerModel(type,PAINT[color][1]);model.position.set(0,-1,0);me.add(model);model.add(gunner);applyGunner()}
 
 let rampT=4,ents=[],fx=[],beamMesh=null,st='menu',hp,heat,hot,score,kills,time,rocketCd,spawnT,hazT,shake,msgT=0,combo,comboT,firing=false,fireCd=0,meX=0,meV=0,muted=false,enemyLoopCount=0,bossLoopNext=15;
+let randomEventTimer=48,randomEventActive='',randomEventLeft=0,randomEventReward=1;
 let trainGroup=null,trainWheels=[],trainActive=false,trainPlayed=false,trainTimer=0,trainPhase='',trainIntroElapsed=0,stationGroup=null,boardingRamp=null,trainSpawnTimer=0,trainWaveCount=0,trainRide=false,trainBoardElapsed=0,trainDisembarkElapsed=0,trainRideElapsed=0;
 let wantedLevel=1,roadblockCooldown=24,roadblockWarning=0;
 let best=0;try{best=+localStorage.getItem('hp-best')||0}catch(e){}
@@ -1100,6 +1101,23 @@ function enemyAct(e,dt,lvl){
  const volley=e.kind==='van'?[-2.2,0,2.2]:e.boss?[0,R(-2,2)]:[R(-.6,.6)];
  volley.forEach((ox,i)=>{enemyShot(e);const shot=ents[ents.length-1];shot.ox=ox;shot.dur+=i*.18;if(e.kind==='biker')shot.dur=1.5});
  e.shoot=Math.max(1.1,R(2.4,4.2)-lvl*.25)+(e.kind==='van'?1.2:0)}
+function startRandomEvent(){
+ const choices=[
+  {id:'cash',title:'CASH CONVOY',desc:'Three marked supply crates are entering the highway!',duration:24},
+  {id:'repair',title:'FIELD REPAIR',desc:'A repair cache is on the road. Collect it for extra armor!',duration:22},
+  {id:'bounty',title:'DOUBLE BOUNTY',desc:'Enemy takedowns pay double cash for a short time!',duration:24},
+  {id:'rush',title:'TRAFFIC RUSH',desc:'Heavy traffic incoming. Survive the rush for a cash bonus!',duration:20}
+ ];
+ const ev=choices[Math.random()*choices.length|0];randomEventActive=ev.id;randomEventLeft=ev.duration;randomEventReward=ev.id==='bounty'?2:1;
+ say('RANDOM EVENT // '+ev.title,3);$('roadblockWarning').textContent=ev.title+' // '+ev.desc;$('roadblockWarning').style.opacity=1;roadblockWarning=3.2;
+ if(ev.id==='cash'){
+  for(let i=0;i<3;i++){const g=new T.Group();box(g,1.5,1.2,1.5,0xffc02e,0,.8,0,true);box(g,1.55,.16,1.55,0x222222,0,1.43,0);scene.add(g);add('barrel',g,[-5.4,0,5.4][i],-190-i*28,{w:1.8,hp:1,rel:1,eventCash:true})}
+ }else if(ev.id==='repair'){
+  const g=new T.Group();box(g,1.5,1.4,1.5,0x52e0a4,0,.8,0,true);box(g,1.6,.2,1.6,0xffffff,0,.8,0,true);scene.add(g);add('repair',g,R(-5,5),-185,{w:2,hp:1,rel:1,eventRepair:true})
+ }else if(ev.id==='rush'){
+  for(let i=0;i<4;i++){const m=car([0x8793a5,0xc9c2ac,0x4d6b5e,0x6f35a8][i]);add('traffic',m,[-5.4,0,5.4,0][i],-190-i*34,{w:2.1,hp:10,rel:.65})}
+ }
+}
 function spawnHazard(){
  const k=Math.random(),x=[-5.4,0,5.4][Math.random()*3|0];
  if(k<.45){const m=car([0x8793a5,0xc9c2ac,0x4d6b5e][Math.random()*3|0]);add('traffic',m,x,-210,{w:2.1,hp:10,rel:.55})}
@@ -1152,9 +1170,9 @@ function hurt(e,d){if(e.dead)return;if(e.shield>0){e.shield-=d;if(e.shield<=0){e
  if(e.type==='shot'){spark(p,10,0xffa42b,.35,8);score+=25;snd(2500,.15,.2);kill(e)}
  else if(e.type==='repair'){hp=Math.min(maxHp,hp+22);say('Armor repaired');spark(p,18,0x52e0a4,.4,9);kill(e)}
  else if(e.type==='traffic'){score=Math.max(0,score-150);combo=1;say('Civilian hit  -150');boom(p);kill(e)}
- else if(e.type==='barrel'){score+=50;boom(p,true);kill(e);for(const o of ents)if(o!==e&&!o.dead&&o.type!=='ramp'&&Math.hypot(o.x-e.x,o.z-e.z)<11)hurt(o,25)}
+ else if(e.type==='barrel'){score+=e.eventCash?500:50;if(e.eventCash){say('SUPPLY CRATE SECURED  +$500',1.5);save.cash=(+save.cash||0)+500;earned+=500;persist()}boom(p,true);kill(e);for(const o of ents)if(o!==e&&!o.dead&&o.type!=='ramp'&&Math.hypot(o.x-e.x,o.z-e.z)<11)hurt(o,25)}
  else if(e.type==='roadblock'){score+=220;say('BARRICADE DESTROYED  +220',1.8);spark(p,24,0xffc02e,.65,12);boom(p,false);gainXP(80);kill(e)}
- else{kills++;save.totalKills=(+save.totalKills||0)+1;if(st==='play')addDailyProgress('kills',1);if(e.boss){save.bossesDefeated=(+save.bossesDefeated||0)+1;if(st==='play')addDailyProgress('boss',1)}if(st==='play'&&(e.boss||['tank','sniper','phantom','laser','emp','spike','rig'].includes(e.kind)))addDailyProgress('elite',1);combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=e.boss?100000:FOES[e.kind][3]*combo;score+=pts;gainXP(e.boss?10000:FOES[e.kind][3]);say(FOES[e.kind][0]+' down'+'  +'+pts);boom(p,e.boss);if(e.boss)hp=Math.min(maxHp,hp+30);
+ else{kills++;save.totalKills=(+save.totalKills||0)+1;if(st==='play')addDailyProgress('kills',1);if(e.boss){save.bossesDefeated=(+save.bossesDefeated||0)+1;if(st==='play')addDailyProgress('boss',1)}if(st==='play'&&(e.boss||['tank','sniper','phantom','laser','emp','spike','rig'].includes(e.kind)))addDailyProgress('elite',1);combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=e.boss?100000:FOES[e.kind][3]*combo;score+=pts;const eventCashBonus=randomEventActive==='bounty'?2:1;earned+=Math.round((e.boss?1000:FOES[e.kind][3])*eventCashBonus);gainXP(e.boss?10000:FOES[e.kind][3]);say(FOES[e.kind][0]+' down'+'  +'+pts);boom(p,e.boss);if(e.boss)hp=Math.min(maxHp,hp+30);
   kill(e);if(e.kind==='biker'||e.kind==='drone')return;const w=car(0x1a1a1c,e.boss);w.position.copy(e.mesh.position);fx.push({m:w,v:new T.Vector3(R(-5,5),9,14),spin:R(-6,6),life:1.6,wreck:true})}}
 function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.25,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
 function over(){if(st==='menu'){reset();return}st='over';firing=false;boom(me.position.clone().setY(1),true);bank();
@@ -1497,6 +1515,7 @@ function update(dt){
  musicTick();
  const demo=st==='menu',playing=st==='play'||demo,speed=playing?48:18;
  if(st==='play'){
+  randomEventTimer-=dt;if(randomEventTimer<=0){startRandomEvent();randomEventTimer=R(72,100)}if(randomEventActive){randomEventLeft-=dt;if(randomEventLeft<=0){if(randomEventActive==='bounty')randomEventReward=1;randomEventActive='';say('RANDOM EVENT COMPLETE',1.8)}}
   addDailyProgress('survive',dt);dailySaveClock+=dt;masteryClock+=dt;if(masteryClock>=5){const ticks=Math.floor(masteryClock/5);masteryClock-=ticks*5;addVehicleMasteryXP(ticks*5);awardSeasonXP(ticks*5);persist()}
   if(dailyDirty&&dailySaveClock>=6){persist();dailyDirty=false;dailySaveClock=0}
   const nextWanted=Math.min(5,1+Math.floor(kills/6)+Math.floor(time/75));
