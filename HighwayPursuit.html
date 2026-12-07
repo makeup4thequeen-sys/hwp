@@ -181,7 +181,7 @@ const SL=6,N=48,slices=[];
   cx.fillStyle='#ffffff';cx.font='bold 30px Arial';cx.textAlign='center';cx.fillText(memeCaptions[index]||'MEI MEI THE CAT',320,205);
   const tex=new T.CanvasTexture(fallback);
   const artwork=new Image();artwork.crossOrigin='anonymous';
-  artwork.onload=()=>{const loaded=new T.Texture(artwork);loaded.colorSpace=T.SRGBColorSpace||loaded.colorSpace;loaded.minFilter=T.LinearFilter;loaded.magFilter=T.LinearFilter;loaded.generateMipmaps=false;loaded.needsUpdate=true;memeTextures[index]=loaded};
+  artwork.onload=()=>{tex.image=artwork;tex.colorSpace=T.SRGBColorSpace||tex.colorSpace;tex.minFilter=T.LinearFilter;tex.magFilter=T.LinearFilter;tex.generateMipmaps=false;tex.needsUpdate=true};
   artwork.onerror=()=>console.warn('Billboard image could not load:',url);
   artwork.src=url;
   return tex;
