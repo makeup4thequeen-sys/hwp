@@ -152,13 +152,29 @@ const mats={},mat=(c,glow)=>mats[c+'|'+glow]||(mats[c+'|'+glow]=glow?new T.MeshB
 const boxG=new T.BoxGeometry(1,1,1);
 function box(p,w,h,d,c,x,y,z,glow){const m=new T.Mesh(boxG,mat(c,glow));m.scale.set(w,h,d);m.position.set(x,y,z);p.add(m);return m}
 function car(color,truck){
- const g=new T.Group(),W=truck?3:2.1,L=truck?7:4.2;
- box(g,W,.7,L,color,0,.75,0);
- if(truck){box(g,W,1.8,L*.62,0x343b48,0,2,.9);box(g,W*.95,1.2,1.8,color,0,1.7,-2.2)}
- else{box(g,W*.86,.62,L*.45,color,0,1.4,.25);box(g,W*.88,.42,L*.38,0x101722,0,1.44,.25)}
- g.wheels=[];
- for(const x of[-W/2,W/2])for(const z of[-L*.32,L*.32]){const w=new T.Mesh(new T.CylinderGeometry(.46,.46,.4,12),mat(0x0a0a0c));w.rotation.z=Math.PI/2;w.position.set(x,.46,z);g.add(w);box(w,.2,.42,.2,0x9aa3b0,0,0,0);g.wheels.push(w)}
- for(const x of[-W*.32,W*.32]){box(g,.45,.18,.1,0xff2a2a,x,.85,L/2+.02,true);box(g,.45,.18,.1,0xfff3c4,x,.85,-L/2-.02,true)}
+ const g=new T.Group(),W=truck?3.15:2.25,L=truck?7.1:4.55;
+ box(g,W,.62,L,color,0,.82,0);
+ if(truck){
+  box(g,W*.96,.28,L*.52,0x303b36,0,1.23,.55);
+  box(g,W*.91,1.72,2.25,color,0,1.88,-2.05);
+  box(g,W*.84,.18,2.1,0x111a20,0,2.78,-2.05);
+  box(g,.12,1.15,2.1,0x202a2b,-W*.48,1.86,-2.05);box(g,.12,1.15,2.1,0x202a2b,W*.48,1.86,-2.05);
+ }else{
+  box(g,W*.88,.34,L*.28,color,0,1.14,-1.42);box(g,W*.84,.3,L*.22,color,0,1.12,1.53);
+  box(g,W*.76,.72,L*.43,color,0,1.52,.02);box(g,W*.68,.08,L*.35,0x101820,0,1.91,.02);
+  box(g,W*.72,.12,.16,0x18232b,0,1.55,-.9);box(g,W*.72,.12,.16,0x18232b,0,1.55,.95);
+  box(g,W*.92,.18,.18,0x252b30,0,.72,-L/2-.07);box(g,.62,.38,.08,0x171d22,0,.94,-L/2-.1);
+  for(const x of[-.82,.82]){box(g,.42,.2,.09,0xffe9ad,x,.99,-L/2-.11,true);box(g,.32,.14,.09,0xc92727,x,.99,L/2+.08,true);box(g,.12,.12,.25,0x1a242b,x,1.5,-.83)}
+  box(g,W*.88,.16,.16,0x252b30,0,.7,L/2+.06);const glass=0x172c3a;
+  box(g,W*.66,.5,.07,glass,0,1.56,-.82);box(g,W*.66,.48,.07,glass,0,1.55,.83);
+  for(const x of[-W*.38,W*.38]){box(g,.07,.47,1.35,glass,x,1.55,.02);box(g,.1,.16,.24,color,x*1.13,1.45,-.62)}
+  box(g,W*.72,.1,.1,0x303940,0,1.94,0);
+ }
+ g.wheels=[];const wheelZ=truck?[-2.45,0,2.45]:[-1.48,1.48];
+ for(const x of[-W*.51,W*.51])for(const z of wheelZ){const w=new T.Group();w.position.set(x,.48,z);
+  const tire=new T.Mesh(new T.CylinderGeometry(truck?.56:.48,truck?.56:.48,.34,18),mat(0x101214));tire.rotation.z=Math.PI/2;w.add(tire);
+  const rim=new T.Mesh(new T.CylinderGeometry(truck?.29:.25,truck?.29:.25,.355,16),mat(0x879098));rim.rotation.z=Math.PI/2;w.add(rim);
+  const hub=new T.Mesh(new T.CylinderGeometry(.12,.12,.37,12),mat(0x343b42));hub.rotation.z=Math.PI/2;w.add(hub);g.add(w);g.wheels.push(w)}
  scene.add(g);return g}
 
 /* road: short slices bent each frame */
