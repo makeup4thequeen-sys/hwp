@@ -6287,13 +6287,22 @@ function spawnRoadblock(){
  snd(260,.7,.3);
  return true;
 }
-function enemyShot(e){const m=new T.Mesh(new T.SphereGeometry(.4,10,8),mat(0xff7a1a,true));
- const halo=new T.Mesh(new T.SphereGeometry(1,8,6),new T.MeshBasicMaterial({transparent:true,opacity:.18,color:0xffa42b,depthWrite:false}));m.add(halo);scene.add(m);
- add('shot',m,e.x,e.z+3,{y:2.2,sy:e.kind==='drone'?e.y:2.2,hp:1,sx:e.x,sz:e.z+3,t:0,dur:e.boss?1.5:1.9,ox:R(-.6,.6)})}
+function enemyShot(e){
+ // Keep hostile projectiles bounded so boss volleys cannot overwhelm the frame loop.
+ let active=0;for(const q of ents)if(!q.dead&&q.type==='shot')active++;
+ if(active>=24)return;
+ const m=new T.Mesh(new T.SphereGeometry(.4,8,6),mat(0xff7a1a,true));
+ const halo=new T.Mesh(new T.SphereGeometry(1,6,4),new T.MeshBasicMaterial({transparent:true,opacity:.14,color:0xffa42b,depthWrite:false}));m.add(halo);scene.add(m);
+ add('shot',m,e.x,e.z+3,{y:2.2,sy:e.kind==='drone'?e.y:2.2,hp:1,sx:e.x,sz:e.z+3,t:0,dur:e.boss?1.5:1.9,ox:R(-.6,.6)})
+}
 
-function spark(p,n,color,size,sp){for(let i=0;i<n;i++){const m=new T.Mesh(boxG,mat(color,true));m.position.copy(p);m.scale.setScalar(R(.4,1)*size);scene.add(m);fx.push({m,v:new T.Vector3(R(-1,1),R(-.1,1.2),R(-1,1)).multiplyScalar(sp),life:R(.3,.8),s:m.scale.x})}}
+function spark(p,n,color,size,sp){
+ // Hard cap transient meshes. Boss explosions and rocket trails must never create an unbounded particle backlog.
+ const room=Math.max(0,260-fx.length),count=Math.min(n,room);
+ for(let i=0;i<count;i++){const m=new T.Mesh(boxG,mat(color,true));m.position.copy(p);m.scale.setScalar(R(.4,1)*size);scene.add(m);fx.push({m,v:new T.Vector3(R(-1,1),R(-.1,1.2),R(-1,1)).multiplyScalar(sp),life:R(.3,.8),s:m.scale.x})}
+}
 function boom(p,big){spark(p,big?40:20,0xffa42b,big?1:.65,big?16:10);spark(p,12,0xfff0b0,.5,12);spark(p,10,0x333333,1,6);snd(900,big?1.2:.6,.5);shake=Math.max(shake,big?.6:.25)}
-function tracer(a,b,c,w,life=.05){const m=new T.Mesh(boxG,mat(c,true));m.position.copy(a).add(b).multiplyScalar(.5);m.scale.set(w,w,a.distanceTo(b));m.lookAt(b);scene.add(m);fx.push({m,life})}
+function tracer(a,b,c,w,life=.05){if(fx.length>=260)return;const m=new T.Mesh(boxG,mat(c,true));m.position.copy(a).add(b).multiplyScalar(.5);m.scale.set(w,w,a.distanceTo(b));m.lookAt(b);scene.add(m);fx.push({m,life})}
 function kill(e){if(e.dead)return;e.dead=true;if(e.bar)e.bar.remove();scene.remove(e.mesh)}
 function hurt(e,d){if(e.dead)return;if(e.shield>0){e.shield-=d;if(e.shield<=0){e.mesh.remove(e.plate);say('Shield broken',1);spark(e.mesh.position.clone().setY(1.5),20,0x19e0ff,.5,10)}return}e.hp-=d;if(e.hp>0)return;
  const p=e.mesh.position.clone();p.y+=1;
@@ -6402,7 +6411,7 @@ function emp(p){spark(p,45,0x19e0ff,.5,26);snd(4000,.8,.4);shake=Math.max(shake,
 function flyRocket(f,dt){const p=f.m.position;f.age+=dt;
  if(f.home){let t=f.target&&!f.target.dead?f.target:null;if(!t)t=f.target=ents.filter(foe).sort((a,b)=>a.mesh.position.distanceTo(p)-b.mesh.position.distanceTo(p))[0];
   if(t){const want=t.mesh.position.clone();want.y+=1;f.rocket.lerp(want.sub(p).normalize(),Math.min(1,dt*7)).normalize()}}
- p.addScaledVector(f.rocket,f.speed*dt);f.m.lookAt(p.clone().sub(f.rocket));spark(p,1,f.emp?0x19e0ff:0x999999,.35,1);
+ p.addScaledVector(f.rocket,f.speed*dt);f.m.lookAt(p.clone().sub(f.rocket));f.trailTimer=(f.trailTimer||0)-dt;if(f.trailTimer<=0){f.trailTimer=.09;spark(p,1,f.emp?0x19e0ff:0x999999,.35,1)}
  if(f.split&&f.age>f.split){f.life=0;const list=ents.filter(foe);spark(p,10,0xffd21f,.4,9);
   for(let i=0;i<6;i++){const d=f.rocket.clone().add(new T.Vector3(R(-.6,.6),R(0,.5),R(-.2,.2))).normalize();proj(p.clone(),d,{color:0xffd21f,size:.6,home:true,target:list[i%(list.length||1)],speed:48,dmg:12,splash:6,radius:5})}return}
  const hit=ents.find(e=>hittable(e)&&e.mesh.position.clone().setY(e.mesh.position.y+1).distanceTo(p)<(e.boss?4:2.6));
