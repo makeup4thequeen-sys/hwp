@@ -1615,7 +1615,7 @@ function update(dt){
  gunner.updateMatrixWorld();gun.lookAt(aim);gun.rotateY(Math.PI);
  $('cross').classList.toggle('hit',!!target&&target.type!=='traffic');
  fireCd-=dt;muzzle.visible=false;
- const maxTrigger=L('trigger')>=15,triggerTarget=demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target;
+ const maxTrigger=L('trigger')>=15&&save.gun==='minigun',triggerTarget=demo&&target&&target.mesh.position.distanceTo(aim)>3?null:target;
  if(maxTrigger){scene.updateMatrixWorld();beamFire(triggerTarget,dt,playing&&(firing||padFire&&!demo)&&!hot);muzzle.visible=playing&&(firing||padFire&&!demo)&&!hot;}
  else{beamFire(null,dt,false);if(playing&&(firing||padFire&&!demo)&&!hot&&fireCd<=0){fireCd=GUNS[save.gun][3]*Math.max(.35,1-.045*L('trigger'));scene.updateMatrixWorld();fire(triggerTarget);muzzle.visible=true}}
  if(playing){heat=Math.max(0,heat-dt*(hot?.5:firing||padFire?.08:.65));if(hot&&heat<.25)hot=false}
