@@ -6,14 +6,14 @@
     "branch": "feature/enemies-leveling-limited-gacha"
   },
   "hub": {
-    "version": "0.4.1",
-    "versionCode": 14,
+    "version": "0.4.2",
+    "versionCode": 15,
     "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayHub.apk",
     "releaseNotes": [
-      "Fixed the Android Check for updates button so it responds immediately and displays progress.",
-      "Manual update checks no longer compete with an automatic network check during app startup.",
-      "Update detection continues to compare both version name and Android version code.",
-      "APK updates remain hosted on Supabase and retain the permanent signing key."
+      "Added a dedicated Achievements page to Highway Hub.",
+      "View Highway Pursuit achievements together in one account-linked collection.",
+      "Filter the collection by game; Highway Survival achievements will appear as its achievement sync is connected.",
+      "Preserves existing account, social, cloud-save, update, and permanent-signing systems."
     ]
   },
   "games": [
