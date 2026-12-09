@@ -39,7 +39,7 @@ jobs:
       - name: Set Highway Pursuit release version
         working-directory: unpacked/HighwayPursuit
         run: |
-          sed -i "s/versionCode [0-9]*/versionCode 43/; s/versionName '[^']*'/versionName '0.6.8'/" app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode 44/; s/versionName '[^']*'/versionName '0.6.9'/" app/build.gradle
           grep -E 'versionCode|versionName' app/build.gradle
       - name: Validate game JavaScript
         run: |
@@ -101,7 +101,7 @@ jobs:
           for game in data.get('games', []):
               if game.get('id') == 'highway-pursuit':
                   game['sha256']=os.environ['GAME_SHA']
-                  game['version']='0.6.8'
+                  game['version']='0.6.9'
                   game['versionCode']=43
                   game['releaseNotes']=[
                       "Major quality-of-life and stability update: removed 511 KB of unreachable code from the game page.",
@@ -121,6 +121,7 @@ jobs:
                       "Random events now award bonus cash for supply crates, surviving traffic rushes, and bounty takedowns.",
                       "Caps hostile projectiles and transient effects to prevent boss-fight frame stalls.",
                       "Fixes the missing FPS counter that caused a null Settings text content error when starting a chase.",
+                      "Prevents chase crashes when enemy or traffic vehicles do not have wheel animation data.",
                       "Improves player vehicle models with additional body, lighting, mirror, bumper and wheel-arch details.",
                       "Preserves existing saves, account sync, and the permanent APK signing certificate."
                   ]
