@@ -75,3 +75,15 @@
 
 /* Highway Survival store tile */
 .survival-art{background:linear-gradient(180deg,#9bb8a9 0%,#526f66 48%,#172b29 100%)}.survival-art:before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#101c1c 0,transparent 72%),repeating-linear-gradient(90deg,transparent 0 23px,#d9e3d522 24px 26px)}.survival-art .art-sun{background:#e6d3a1;opacity:.75;box-shadow:0 0 55px #e7d4a188}.survival-art .art-road{left:42%;width:25%;background:linear-gradient(90deg,#65756a,#34433d,#68786c);border-left:2px dashed #e4ddbd;border-right:2px dashed #e4ddbd}.survival-art .art-car{color:#c7e2a7;text-shadow:0 0 22px #b3d98c}
+
+/* Unified game achievements */
+.achievements-section{max-width:1120px}.achievement-intro{color:#91a0b5;font-size:12px;line-height:1.6;margin:-8px 0 18px}
+.achievement-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.achievement-summary>div{display:grid;gap:5px;padding:16px;border:1px solid #293b51;border-radius:12px;background:#111a29}
+.achievement-summary strong{font:600 25px var(--display);color:var(--cyan)}.achievement-summary span{font-size:9px;letter-spacing:1.2px;color:#91a0b5}
+.achievement-filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.achievement-filter{padding:9px 13px;border:1px solid #34445d;border-radius:9px;background:#0c1523;color:#9eacc0;font:600 11px var(--font);cursor:pointer}
+.achievement-filter.active{border-color:var(--cyan);background:#16303a;color:#d8fffa}.achievement-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.hub-achievement{display:flex;align-items:center;gap:12px;min-width:0;padding:14px;border:1px solid #293b51;border-radius:12px;background:#111a29}.hub-achievement.unlocked{border-color:#2e6d68;background:linear-gradient(120deg,#12302f,#111a29 72%)}
+.hub-achievement-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:10px;background:#1d2b3d;font-size:22px;filter:grayscale(1);opacity:.55}.hub-achievement.unlocked .hub-achievement-icon{filter:none;opacity:1;background:#1c4544}
+.hub-achievement-copy{display:grid;gap:5px;min-width:0;flex:1}.hub-achievement-copy strong{font:600 13px var(--display);color:#f3f6fb}.hub-achievement-copy span{font-size:10px;line-height:1.45;color:#91a0b5}
+.hub-achievement-game{font-size:8px!important;letter-spacing:1px;text-transform:uppercase;color:var(--cyan)!important}.hub-achievement-state{font-size:9px;font-weight:800;letter-spacing:.7px;color:#8290a4;white-space:nowrap}.hub-achievement.unlocked .hub-achievement-state{color:#69e8d6}
+@media(max-width:650px){.achievement-summary>div{padding:12px}.achievement-summary strong{font-size:21px}.achievement-grid{grid-template-columns:1fr}}
