@@ -19,6 +19,7 @@
     <button class="nav-item active" data-view="store"><span>▦</span> Store</button>
     <button class="nav-item" data-view="library"><span>▣</span> My Library</button>
     <button class="nav-item" data-view="social"><span>◎</span> Social</button>
+    <button class="nav-item" data-view="achievements"><span>★</span> Achievements</button>
     <div class="sidebar-bottom">
       <div class="status-dot"></div><span id="connectionLabel">Preview mode</span>
       <button class="help-link" id="accountOpen">Account &amp; help</button>
@@ -116,7 +117,18 @@
         </section>
       </div>
     </section>
-    <footer><span>HIGHWAY HUB <span class="muted">· YOUR GAMES, YOUR WORLD.</span></span><span id="footerVersion">EARLY PREVIEW</span></footer>
+        <section class="content-section achievements-section hidden" id="achievementsView">
+      <div class="section-heading"><div><div class="eyebrow">YOUR HIGHWAY LEGACY</div><h2>Achievements</h2></div><span class="section-count" id="achievementCount">SIGN IN TO VIEW</span></div>
+      <p class="achievement-intro">Every milestone from your Highway games, collected in one place.</p>
+      <div class="achievement-summary" id="achievementSummary"><div><strong id="achievementUnlocked">—</strong><span>UNLOCKED</span></div><div><strong id="achievementTotal">—</strong><span>TRACKED</span></div><div><strong id="achievementGames">0</strong><span>GAMES</span></div></div>
+      <div class="achievement-filters" role="group" aria-label="Filter achievements">
+        <button class="achievement-filter active" data-achievement-filter="all">All games</button>
+        <button class="achievement-filter" data-achievement-filter="highway-pursuit">Highway Pursuit</button>
+        <button class="achievement-filter" data-achievement-filter="highway-survival">Highway Survival</button>
+      </div>
+      <div class="achievement-grid" id="achievementGrid"><div class="empty-library"><h3>Sign in to view your achievements.</h3><p>Your unlocked milestones will appear here.</p></div></div>
+    </section>
+<footer><span>HIGHWAY HUB <span class="muted">· YOUR GAMES, YOUR WORLD.</span></span><span id="footerVersion">EARLY PREVIEW</span></footer>
   </main>
 </div>
 
