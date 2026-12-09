@@ -89,11 +89,11 @@ jobs:
               item={'id':'highway-survival','title':'Highway Survival: Dead City','version':'0.1.0','versionCode':1,'packageName':'com.highwaystudios.highwaysurvival','apkUrl':'https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwaySurvival.apk'}
               games.append(item)
           item['sha256']=os.environ['GAME_SHA']
-          item['version']='0.1.2'
-          item['versionCode']=3
+          item['version']='0.1.3'
+          item['versionCode']=4
           item['packageName']='com.highwaystudios.highwaysurvival'
           item['apkUrl']='https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwaySurvival.apk'
-          item['releaseNotes']=['Added a usable inventory: consume food, water, and medicine directly from the bag.','Added sprinting with a stamina meter that regenerates while resting.','Added automatic run saves and a Continue option to restore your position, supplies, health, day, and weapon.','Added manual Save Now controls and save-on-return/death.','Kept the existing mobile controls, scavenging, weapons, and city systems.']
+          item['releaseNotes']=['Added your customized Highway Pursuit gunner as a 3D NPC contact in the main city.','Added the Highway Connection crossover quest: collect 5 scrap to repair an emergency radio and earn a field resupply.','Quest progress is saved with your Survival career.','Gunner suit, skin and helmet appearance are read from the shared Highway Pursuit appearance save when both games share the same browser origin.','Kept the existing mobile controls, scavenging, weapons, survival needs and city systems.']
           with open(p,'w',encoding='utf-8') as f: json.dump(data,f,indent=2)
           PY
           curl --fail --silent --show-error -X POST "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/game-downloads/updates.json" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" -H "Content-Type: application/json" -H "x-upsert: true" --data-binary @HighwayHub/updates.json
