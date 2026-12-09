@@ -604,7 +604,7 @@ function playerModel(type,color){const g=car(color);const wheels=g.wheels;
  return g}
 function setCar(type,color){if(model)me.remove(model);model=playerModel(type,PAINT[color][1]);model.position.set(0,-1,0);me.add(model);model.add(gunner);applyGunner()}
 
-let rampT=4,ents=[],fx=[],beamMesh=null,st='menu',hp,heat,hot,score,kills,time,rocketCd,spawnT,hazT,shake,msgT=0,combo,comboT,firing=false,fireCd=0,meX=0,meV=0,muted=false,enemyLoopCount=0,bossLoopNext=15;
+let rampT=4,ents=[],fx=[],beamMesh=null,st='menu',hp,heat,hot,score,kills,time,rocketCd,spawnT,hazT,shake,msgT=0,combo,comboT,firing=false,fireCd=0,meX=0,meV=0,muted=false,enemyLoopCount=0,bossLoopNext=50+Math.floor(Math.random()*26);
 let randomEventTimer=48,randomEventActive='',randomEventLeft=0,randomEventBonusCash=0;
 let trainGroup=null,trainWheels=[],trainActive=false,trainPlayed=false,trainTimer=0,trainPhase='',trainIntroElapsed=0,stationGroup=null,boardingRamp=null,trainSpawnTimer=0,trainWaveCount=0,trainRide=false,trainBoardElapsed=0,trainDisembarkElapsed=0,trainRideElapsed=0;
 let wantedLevel=1,roadblockCooldown=24,roadblockWarning=0;
@@ -1217,7 +1217,7 @@ function stunts(dt){hopCd-=dt;
   if(st==='menu'&&!trick&&!demoTricked&&vy>6){demoTricked=true;action(['KeyA','KeyS','KeyD','KeyE'][Math.random()*4|0])}
   if(air<=0&&vy<0)land()}
  if(wheelT>0){wheelT-=dt;if(wheelT<=0){score+=Math.round(150*stat()[6]);say('Two wheels  +'+Math.round(150*stat()[6]),1)}}}
-function reset(){if(trainGroup){scene.remove(trainGroup);trainGroup=null;trainWheels=[]}trainActive=false;trainPlayed=false;trainTimer=0;trainPhase='';trainRide=false;trainBoardElapsed=0;trainDisembarkElapsed=0;trainRideElapsed=0;trainIntroElapsed=0;trainSpawnTimer=0;trainWaveCount=0;$('trainLetterbox').classList.remove('active');if(stationGroup){scene.remove(stationGroup);stationGroup=null}if(boardingRamp){scene.remove(boardingRamp);boardingRamp=null}if(trainGroup){scene.remove(trainGroup);trainGroup=null;trainWheels=[]}$('trainStatus').textContent='';$('bars').textContent='';wallyGlow=0;$('speedsterFlash').style.opacity=0;seen={sedan:1};air=vy=hopCd=wheelT=0;masteryClock=0;flying=false;trick=null;done=[];onRamp=null;rampT=4;for(const e of ents)scene.remove(e.mesh);for(const f of fx)scene.remove(f.m);ents=[];fx=[];maxHp=Math.round((100+20*L('armor'))*stat()[3]*playerLevelBonus().armor*vehicleMasteryPerks().armor);hp=maxHp;msgT=0;banked=st==='menu';heat=0;hot=false;score=kills=time=shake=rocketCd=comboT=0;combo=1;spawnT=.5;hazT=2;meX=meV=0;enemyLoopCount=0;bossLoopNext=15;randomEventTimer=48;randomEventActive='';randomEventLeft=0;randomEventBonusCash=0;wantedLevel=1;roadblockCooldown=24;roadblockWarning=0;$('roadblockWarning').style.opacity=0;$('roadblockWarning').textContent=''}
+function reset(){if(trainGroup){scene.remove(trainGroup);trainGroup=null;trainWheels=[]}trainActive=false;trainPlayed=false;trainTimer=0;trainPhase='';trainRide=false;trainBoardElapsed=0;trainDisembarkElapsed=0;trainRideElapsed=0;trainIntroElapsed=0;trainSpawnTimer=0;trainWaveCount=0;$('trainLetterbox').classList.remove('active');if(stationGroup){scene.remove(stationGroup);stationGroup=null}if(boardingRamp){scene.remove(boardingRamp);boardingRamp=null}if(trainGroup){scene.remove(trainGroup);trainGroup=null;trainWheels=[]}$('trainStatus').textContent='';$('bars').textContent='';wallyGlow=0;$('speedsterFlash').style.opacity=0;seen={sedan:1};air=vy=hopCd=wheelT=0;masteryClock=0;flying=false;trick=null;done=[];onRamp=null;rampT=4;for(const e of ents)scene.remove(e.mesh);for(const f of fx)scene.remove(f.m);ents=[];fx=[];maxHp=Math.round((100+20*L('armor'))*stat()[3]*playerLevelBonus().armor*vehicleMasteryPerks().armor);hp=maxHp;msgT=0;banked=st==='menu';heat=0;hot=false;score=kills=time=shake=rocketCd=comboT=0;combo=1;spawnT=.5;hazT=2;meX=meV=0;enemyLoopCount=0;bossLoopNext=50+Math.floor(Math.random()*26);randomEventTimer=48;randomEventActive='';randomEventLeft=0;randomEventBonusCash=0;wantedLevel=1;roadblockCooldown=24;roadblockWarning=0;$('roadblockWarning').style.opacity=0;$('roadblockWarning').textContent=''}
 
 function pick(){ray.setFromCamera(mouse,cam);
  const hits=ray.intersectObjects(ents.filter(e=>!e.dead&&e.type!=='ramp').map(e=>e.mesh),true);
@@ -1573,7 +1573,7 @@ function update(dt){
   if(!trainPhase){rampT-=dt;if(rampT<=0){spawnRamp();rampT=R(5,9);hazT=Math.max(hazT,1)}
    const n=ents.filter(e=>e.type==='enemy').length;
    spawnT-=dt;
-   if(enemyLoopCount>=bossLoopNext){if(!ents.some(e=>e.boss)){spawnEnemy(true);bossLoopNext+=15;say('BOSS INBOUND // ARMORED RIG',3)}}
+   if(enemyLoopCount>=bossLoopNext){if(!ents.some(e=>e.boss)){spawnEnemy(true);bossLoopNext=enemyLoopCount+50+Math.floor(Math.random()*26);say('BOSS INBOUND // ARMORED RIG',3)}}
    else if(spawnT<=0&&n<Math.min(1+Math.floor((kills+2)/4),4)){spawnEnemy(false);enemyLoopCount++;spawnT=2}
    hazT-=dt;if(hazT<=0){spawnHazard();hazT=R(1.1,2.4)/(1+lvl*.08)}}
   rocketCd=Math.max(0,rocketCd-dt);comboT-=dt;if(comboT<=0)combo=1;
