@@ -39,7 +39,7 @@ jobs:
       - name: Set Highway Pursuit release version
         working-directory: unpacked/HighwayPursuit
         run: |
-          sed -i "s/versionCode [0-9]*/versionCode 48/; s/versionName '[^']*'/versionName '0.7.3'/" app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode 49/; s/versionName '[^']*'/versionName '0.7.4'/" app/build.gradle
           grep -E 'versionCode|versionName' app/build.gradle
       - name: Validate game JavaScript
         run: |
@@ -101,29 +101,16 @@ jobs:
           for game in data.get('games', []):
               if game.get('id') == 'highway-pursuit':
                   game['sha256']=os.environ['GAME_SHA']
-                  game['version']='0.7.3'
-                  game['versionCode']=48
+                  game['version']='0.7.4'
+                  game['versionCode']=49
                   game['releaseNotes']=[
-                      "Major quality-of-life and stability update: removed 511 KB of unreachable code from the game page.",
-                      "Added automatic local save backups and recovery when the primary save is damaged.",
-                      "Game-loop errors now pause the chase and offer a recovery screen instead of repeatedly failing.",
-                      "Cloud-sync errors no longer prevent local save writes.",
-                      "Added the Hail Mary ultimate special, unlocked at $1,500,000 cash.",
-                      "Added the Millionaire achievement for reaching $1,000,000 cash.",
-                      "Added the Armored Rig boss every 15 enemy waves, with 100,000 HP and a 100,000-point defeat reward.",
-                      "Fixed billboard artwork by loading the bundled meme images directly.",
-                      "Improved car models with proper hoods, cabins, windows, bumpers, headlights and detailed wheels.",
-                      "Rebuilt the M142 as a recognizable olive-drab 6x6 HIMARS with an armored cab and enclosed rocket pod.",
-                      "Expanded Heavy Rounds to 30 levels, Cooling Jacket to 20, Armor Plating to 17, and Trigger Tuning, Reactive Plating, Big Warheads and Bounty Contract to 15 each.",
-                      "Added Trigger Tuning and Reactive Plating to the standalone game upgrade screen and connected their firing-speed and damage-reduction effects.",
-                      "Added the eight newly submitted meme images to the roadside billboard rotation as a combined collage.",
-                      "Added timed random highway events: Cash Convoy, Field Repair, Double Bounty, and Traffic Rush.",
-                      "Random events now award bonus cash for supply crates, surviving traffic rushes, and bounty takedowns.",
-                      "Caps hostile projectiles and transient effects to prevent boss-fight frame stalls.",
-                      "Fixes the missing FPS counter that caused a null Settings text content error when starting a chase.",
-                      "Prevents chase crashes when enemy or traffic vehicles do not have wheel animation data.",
-                      "Improves player vehicle models with additional body, lighting, mirror, bumper and wheel-arch details.",
-                      "Preserves existing saves, account sync, and the permanent APK signing certificate."
+                      "Blackline Market now has a dedicated full-screen storefront with clear equipment categories and its own visual design.",
+                      "Blackline Salvage Workshop now has a separate industrial workshop interface with permanent upgrade stations.",
+                      "Blackline Salvage remains a permanent progression system: enemy wrecks award scrap for armor, weapon damage and payout upgrades.",
+                      "The Blackline Field Archive remains available from the main menu; only its holographic display was removed from the main-menu background.",
+                      "Armored Rig bosses now arrive every 50–75 enemy spawn loops.",
+                      "Roadside meme billboards remain temporarily disabled while their concept and artwork references are preserved.",
+                      "Retains existing vehicles, weapons, achievements, saves, cloud sync and chase stability fixes."
                   ]
           with open(p,'w',encoding='utf-8') as f: json.dump(data,f,indent=2)
           PY
