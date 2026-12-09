@@ -20,15 +20,16 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
+        "Boss encounters now arrive every 50–75 enemy spawn loops, giving more time to defeat the Armored Rig before the next one.",
         "Temporarily disabled roadside meme billboards; the concept and artwork references are preserved for a future update.",
         "Retains existing chase gameplay, vehicles, weapons, achievements, and saved progress.",
         "Includes the latest chase stability fixes."
       ],
-      "versionCode": 45
+      "versionCode": 46
     },
     {
       "id": "highway-survival",
