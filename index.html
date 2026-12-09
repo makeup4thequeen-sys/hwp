@@ -753,7 +753,7 @@ if(gachaPityMigrationPending)persist();
 const L=k=>st==='menu'?0:Math.min(upgradeMax(k),+save.lv[k]||0);
 const salvagePerks=()=>({armor:1+(save.salvageUpgrades.armor||0)*.03,damage:1+(save.salvageUpgrades.damage||0)*.02,payout:1+(save.salvageUpgrades.payout||0)*.04});
 let maxHp=100,earned=0,banked=true,masteryClock=0;
-function bank(){if(banked)return;banked=true;earned=Math.floor(score/10*(1+.2*L('pay')))+randomEventBonusCash;randomEventBonusCash=0;save.cash+=earned;persist();if(score>best){best=score;try{localStorage.setItem('hp-best',best)}catch(e){}}}
+function bank(){if(banked)return;banked=true;earned=Math.floor(score/10*(1+.2*L('pay'))*salvagePerks().payout)+randomEventBonusCash;randomEventBonusCash=0;save.cash+=earned;persist();if(score>best){best=score;try{localStorage.setItem('hp-best',best)}catch(e){}}}
 
 function awardXP(amount,saveNow=true){const gained=Math.max(0,Math.round(amount));save.xp=(+save.xp||0)+gained;awardSeasonXP(gained*.75);let need=save.level*250;while(save.xp>=need){save.xp-=need;save.level++;save.cash+=500;awardSeasonXP(25);const bonus=playerLevelBonus();if((save.level-1)%5===0)say('DRIVER RANK UP! Level '+save.level+' • $500 • +2% armor and weapon damage',3);else say('LEVEL UP! Level '+save.level+' • $500 • Season progress',2.5);need=save.level*250}renderProgressSummary();if(saveNow)persist()}
 function gainXP(amount){const gained=Math.max(1,Math.round(amount*.35));awardXP(gained);addVehicleMasteryXP(Math.max(2,Math.round(gained*.5)))}
@@ -909,6 +909,25 @@ $('pull').onclick=()=>{
  persist();renderGacha();renderGarage();renderShop();
 };
 setInterval(()=>{if(!$('gacha').hidden)renderGachaClock()},1000);
+const SALVAGE_UPGRADES=[
+ ['armor','Reinforced Chassis','+3% maximum armor per rank',10],
+ ['damage','Military Ballistics','+2% weapon damage per rank',12],
+ ['payout','Scavenger Protocol','+4% cash earned per run per rank',10]
+];
+function renderSalvageWorkshop(){
+ $('salvageBalance').textContent='AVAILABLE SCRAP  //  '+save.salvage;
+ const root=$('salvageUpgrades');root.textContent='';
+ for(const [key,name,desc,base] of SALVAGE_UPGRADES){
+  const level=save.salvageUpgrades[key]||0,cost=base*(level+1),row=document.createElement('div');row.className='up';
+  const info=document.createElement('div');info.className='info';
+  const title=document.createElement('b');title.textContent=name+'  ·  RANK '+level+'/5';
+  const detail=document.createElement('small');detail.textContent=desc+'  '+(level>=5?'MAXIMUM RANK':(5-level)+' ranks remaining');
+  const meter=document.createElement('div');meter.className='daily-contract-meter';const fill=document.createElement('i');fill.style.width=(level/5*100)+'%';meter.append(fill);info.append(title,detail,meter);
+  const button=document.createElement('button');button.textContent=level>=5?'MAXED':'INSTALL · '+cost+' SCRAP';button.disabled=level>=5||save.salvage<cost;
+  button.onclick=()=>{if(save.salvage<cost||level>=5)return;save.salvage-=cost;save.salvageUpgrades[key]=level+1;persist();renderSalvageWorkshop()};
+  row.append(info,button);root.append(row);
+ }
+}
 function renderShop(){
  const money='Cash $'+save.cash;
  $('cash').textContent=money+(best?'  ·  Best '+best:'');
@@ -976,7 +995,7 @@ function renderMarket(){
  }
 }
 function show(id){for(const n of['home','market','shop','salvage','contracts','gacha','season','mastery','help','wiki','stop','garage','gunner','arsenal','settings'])$(n).hidden=n!==id;view={car:save.car,color:save.color};setCar(save.car,save.color);setGun(save.gun);
- if(id==='wiki')renderArchive();if(id==='season')renderSeasonPass();if(id==='settings')renderSettings();if(id==='gacha'){renderGacha();scheduleGachaNotification()}if(id==='market')renderMarket();if(id==='gacha')renderGacha();if(id==='contracts')renderDailyContracts();if(id==='season')renderSeasonPass();if(id==='mastery')renderVehicleMastery();if(id==='home')renderProgressSummary();if(id==='garage'){reset();renderGarage()}if(id==='gunner'){reset();renderGunner()}if(id==='arsenal'){reset();renderArsenal()}$('menu').hidden=!id;$('menu').classList.toggle('archive-mode',id==='wiki');$('tag').hidden=st!=='menu';stage.classList.toggle('demo',st==='menu');if(id)renderShop()}
+ if(id==='salvage')renderSalvageWorkshop();if(id==='wiki')renderArchive();if(id==='season')renderSeasonPass();if(id==='settings')renderSettings();if(id==='gacha'){renderGacha();scheduleGachaNotification()}if(id==='market')renderMarket();if(id==='gacha')renderGacha();if(id==='contracts')renderDailyContracts();if(id==='season')renderSeasonPass();if(id==='mastery')renderVehicleMastery();if(id==='home')renderProgressSummary();if(id==='garage'){reset();renderGarage()}if(id==='gunner'){reset();renderGunner()}if(id==='arsenal'){reset();renderArsenal()}$('menu').hidden=!id;$('menu').classList.toggle('archive-mode',id==='wiki');$('tag').hidden=st!=='menu';stage.classList.toggle('demo',st==='menu');if(id)renderShop()}
 
 let archiveTab='guns',archivePreview=null,archivePreviewKey='',archivePreviewMeta={};
 function archiveWeaponRows(kind){const src=kind==='guns'?GUNS:WEAPONS;const tiers=kind==='guns'?[['S','Top-tier picks',['arc','tesla','sniper','laser']],['A','Excellent in most pursuits',['slugger','cannon','minigun','plasma']],['B','Strong with the right playstyle',['shotgun','burst','flame']],['C','Situational or less consistent',['mg']]]:[['S','High-impact special tools',['sentinel','breach','voidbreaker','rail']],['A','Excellent control and damage',['stormlance','barrage','shock','emp']],['B','Useful specialist choices',['homing','cluster','repair','nuke']],['C','Reliable starter option',['std','buggyball']]];return tiers.map(([rank,desc,keys])=>({rank,desc,items:keys.filter(k=>src[k]).map(k=>({key:k,name:src[k][0],desc:kind==='guns'?src[k][1]:src[k][2]}))})).filter(t=>t.items.length)}
@@ -1202,7 +1221,8 @@ function hurt(e,d){if(e.dead)return;if(e.shield>0){e.shield-=d;if(e.shield<=0){e
  else if(e.type==='traffic'){score=Math.max(0,score-150);combo=1;say('Civilian hit  -150');boom(p);kill(e)}
  else if(e.type==='barrel'){score+=e.eventCash?500:50;if(e.eventCash){say('SUPPLY CRATE SECURED  +$500',1.5);randomEventBonusCash+=500}boom(p,true);kill(e);for(const o of ents)if(o!==e&&!o.dead&&o.type!=='ramp'&&Math.hypot(o.x-e.x,o.z-e.z)<11)hurt(o,25)}
  else if(e.type==='roadblock'){score+=220;say('BARRICADE DESTROYED  +220',1.8);spark(p,24,0xffc02e,.65,12);boom(p,false);gainXP(80);kill(e)}
- else{kills++;save.totalKills=(+save.totalKills||0)+1;if(st==='play')addDailyProgress('kills',1);if(e.boss){save.bossesDefeated=(+save.bossesDefeated||0)+1;if(st==='play')addDailyProgress('boss',1)}if(st==='play'&&(e.boss||['tank','sniper','phantom','laser','emp','spike','rig'].includes(e.kind)))addDailyProgress('elite',1);combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=e.boss?100000:FOES[e.kind][3]*combo;score+=pts;if(randomEventActive==='bounty')randomEventBonusCash+=Math.round(FOES[e.kind][3]/10);gainXP(e.boss?10000:FOES[e.kind][3]);say(FOES[e.kind][0]+' down'+'  +'+pts);boom(p,e.boss);if(e.boss)hp=Math.min(maxHp,hp+30);
+ else{kills++;save.totalKills=(+save.totalKills||0)+1;if(st==='play')addDailyProgress('kills',1);if(e.boss){save.bossesDefeated=(+save.bossesDefeated||0)+1;if(st==='play')addDailyProgress('boss',1)}
+   const salvageDrop=e.boss?25:['tank','sniper','phantom','laser','emp','spike','missile','shield','van','mine','kami'].includes(e.kind)?3:1;save.salvage=(+save.salvage||0)+salvageDrop;if(st==='play'&&(e.boss||['tank','sniper','phantom','laser','emp','spike','rig'].includes(e.kind)))addDailyProgress('elite',1);combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=e.boss?100000:FOES[e.kind][3]*combo;score+=pts;if(randomEventActive==='bounty')randomEventBonusCash+=Math.round(FOES[e.kind][3]/10);gainXP(e.boss?10000:FOES[e.kind][3]);say(FOES[e.kind][0]+' down  +'+pts+'  //  +'+salvageDrop+' SCRAP');boom(p,e.boss);if(e.boss)hp=Math.min(maxHp,hp+30);
   kill(e);if(e.kind==='biker'||e.kind==='drone')return;const w=car(0x1a1a1c,e.boss);w.position.copy(e.mesh.position);fx.push({m:w,v:new T.Vector3(R(-5,5),9,14),spin:R(-6,6),life:1.6,wreck:true})}}
 function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.25,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
 function over(){if(st==='menu'){reset();return}st='over';firing=false;boom(me.position.clone().setY(1),true);bank();
@@ -1226,7 +1246,7 @@ function stunts(dt){hopCd-=dt;
   if(st==='menu'&&!trick&&!demoTricked&&vy>6){demoTricked=true;action(['KeyA','KeyS','KeyD','KeyE'][Math.random()*4|0])}
   if(air<=0&&vy<0)land()}
  if(wheelT>0){wheelT-=dt;if(wheelT<=0){score+=Math.round(150*stat()[6]);say('Two wheels  +'+Math.round(150*stat()[6]),1)}}}
-function reset(){if(trainGroup){scene.remove(trainGroup);trainGroup=null;trainWheels=[]}trainActive=false;trainPlayed=false;trainTimer=0;trainPhase='';trainRide=false;trainBoardElapsed=0;trainDisembarkElapsed=0;trainRideElapsed=0;trainIntroElapsed=0;trainSpawnTimer=0;trainWaveCount=0;$('trainLetterbox').classList.remove('active');if(stationGroup){scene.remove(stationGroup);stationGroup=null}if(boardingRamp){scene.remove(boardingRamp);boardingRamp=null}if(trainGroup){scene.remove(trainGroup);trainGroup=null;trainWheels=[]}$('trainStatus').textContent='';$('bars').textContent='';wallyGlow=0;$('speedsterFlash').style.opacity=0;seen={sedan:1};air=vy=hopCd=wheelT=0;masteryClock=0;flying=false;trick=null;done=[];onRamp=null;rampT=4;for(const e of ents)scene.remove(e.mesh);for(const f of fx)scene.remove(f.m);ents=[];fx=[];maxHp=Math.round((100+20*L('armor'))*stat()[3]*playerLevelBonus().armor*vehicleMasteryPerks().armor);hp=maxHp;msgT=0;banked=st==='menu';heat=0;hot=false;score=kills=time=shake=rocketCd=comboT=0;combo=1;spawnT=.5;hazT=2;meX=meV=0;enemyLoopCount=0;bossLoopNext=50+Math.floor(Math.random()*26);randomEventTimer=48;randomEventActive='';randomEventLeft=0;randomEventBonusCash=0;wantedLevel=1;roadblockCooldown=24;roadblockWarning=0;$('roadblockWarning').style.opacity=0;$('roadblockWarning').textContent=''}
+function reset(){if(trainGroup){scene.remove(trainGroup);trainGroup=null;trainWheels=[]}trainActive=false;trainPlayed=false;trainTimer=0;trainPhase='';trainRide=false;trainBoardElapsed=0;trainDisembarkElapsed=0;trainRideElapsed=0;trainIntroElapsed=0;trainSpawnTimer=0;trainWaveCount=0;$('trainLetterbox').classList.remove('active');if(stationGroup){scene.remove(stationGroup);stationGroup=null}if(boardingRamp){scene.remove(boardingRamp);boardingRamp=null}if(trainGroup){scene.remove(trainGroup);trainGroup=null;trainWheels=[]}$('trainStatus').textContent='';$('bars').textContent='';wallyGlow=0;$('speedsterFlash').style.opacity=0;seen={sedan:1};air=vy=hopCd=wheelT=0;masteryClock=0;flying=false;trick=null;done=[];onRamp=null;rampT=4;for(const e of ents)scene.remove(e.mesh);for(const f of fx)scene.remove(f.m);ents=[];fx=[];maxHp=Math.round((100+20*L('armor'))*stat()[3]*playerLevelBonus().armor*vehicleMasteryPerks().armor*salvagePerks().armor);hp=maxHp;msgT=0;banked=st==='menu';heat=0;hot=false;score=kills=time=shake=rocketCd=comboT=0;combo=1;spawnT=.5;hazT=2;meX=meV=0;enemyLoopCount=0;bossLoopNext=50+Math.floor(Math.random()*26);randomEventTimer=48;randomEventActive='';randomEventLeft=0;randomEventBonusCash=0;wantedLevel=1;roadblockCooldown=24;roadblockWarning=0;$('roadblockWarning').style.opacity=0;$('roadblockWarning').textContent=''}
 
 function pick(){ray.setFromCamera(mouse,cam);
  const hits=ray.intersectObjects(ents.filter(e=>!e.dead&&e.type!=='ramp').map(e=>e.mesh),true);
@@ -1235,7 +1255,7 @@ function pick(){ray.setFromCamera(mouse,cam);
  for(const e of ents)if(!e.dead&&e.type==='shot'&&ray.ray.distanceToPoint(e.mesh.position)<1.3){aim.copy(e.mesh.position);return e}
  ray.ray.at(90,aim);return null}
 const mpos=()=>muzzle.getWorldPosition(new T.Vector3());
-function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.25*L('dmg'))*carDmg()*masteryDamage(),hit=dmg*mult,a=mpos();
+function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.25*L('dmg'))*carDmg()*masteryDamage()*salvagePerks().damage,hit=dmg*mult,a=mpos();
  const end=aim.clone(),jit=n=>new T.Vector3(R(-n,n),R(-n,n),R(-n,n));
  const near=(p,r,not)=>ents.filter(e=>e!==not&&!e.dead&&(e.type==='enemy'||e.type==='shot'||e.type==='barrel')&&e.mesh.position.distanceTo(p)<r);
  if(k==='shotgun'){for(let i=0;i<6;i++){tracer(a,end.clone().add(jit(1.6)),color,.07);if(target&&Math.random()<.85)hurt(target,hit)}for(const o of near(end,5,target))hurt(o,hit)}
