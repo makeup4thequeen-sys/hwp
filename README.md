@@ -11,3 +11,12 @@
 ## Build in Android Studio
 Open this folder, let it sync, then Build > Build APK(s).
 This build needs an internet connection while playing.
+
+
+## Deferred ideas — not in active development
+
+### Highway Pursuit roadside meme billboards
+- Status: shelved for now; do not include in active builds or spend time fixing billboard rendering.
+- Preserve the existing billboard implementation and artwork references in `index.html` and the `memes/` assets for possible future reuse.
+- Original concept: one designated roadside billboard area per loop, showing one randomly selected meme, with matching artwork facing traffic from both sides.
+- Requested references included the Ukrainian rabbit, Patrick/cabbage, Didi camel, Mambo Uma Musume, WhatsApp Sans, “he is trying to ignore it,” Jason two apples, and Meimei cat.
