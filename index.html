@@ -198,6 +198,7 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
    <button class="btn" data-to="garage">Garage</button>
    <button class="btn" data-to="gunner">Customize gunner</button>
    <button class="btn" data-to="shop">Upgrades</button>
+   <button class="btn main" data-to="salvage">Blackline Salvage Workshop</button>
    <button class="btn" data-to="contracts">Daily contracts</button>
    <button class="btn" data-to="season">Season Pass</button>
    <button class="btn" data-to="gacha">Limited car gacha</button>
@@ -232,6 +233,13 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
   </div>
   <div class="screen" id="mastery" hidden style="max-height:100%;overflow-y:auto">
    <h2>Vehicle Mastery</h2><p>Use each owned vehicle in combat to earn its own mastery XP. Mastery improves armor, main and special weapon damage, and stunt score. It does not change steering, handling or acceleration.</p><div id="masterySummary" class="up"></div><div id="masteryCars" style="display:flex;flex-direction:column;gap:7px"></div><button class="btn" data-to="garage">Back to garage</button>
+  </div>
+  <div class="screen" id="salvage" hidden style="max-height:100%;overflow-y:auto">
+   <h2>Blackline Salvage Workshop</h2>
+   <p>Recover scrap from destroyed hostile vehicles. Spend it on permanent combat modifications. Salvage and workshop levels are saved with your career.</p>
+   <div id="salvageBalance" class="up" style="font-size:20px;font-weight:800;color:var(--ok)"></div>
+   <div id="salvageUpgrades" style="display:flex;flex-direction:column;gap:7px"></div>
+   <button class="btn" data-to="home">Back to menu</button>
   </div>
   <div class="screen" id="shop" hidden>
    <h2>Upgrades</h2><div id="cash2"></div><div id="list" style="display:flex;flex-direction:column;gap:7px"></div>
@@ -612,14 +620,14 @@ let best=0;try{best=+localStorage.getItem('hp-best')||0}catch(e){}
 const mouse=new T.Vector2(0,.1),ray=new T.Raycaster(),aim=new T.Vector3();
 
 const UPS=[['dmg','Heavy rounds','+25% main gun damage per level',300],['cool','Cooling jacket','12% less gun heat per level',250],['armor','Armor plating','+20 maximum armor per level',300],['rcd','Quick loader','Special weapon reloads 13% faster per level',350],['blast','Big warheads','+25% special weapon damage per level',400],['pay','Bounty contract','+20% cash from runs per level',500],['trigger','Trigger tuning','4.5% faster main-gun firing per level',450],['guard','Reactive plating','4% less incoming impact and shot damage per level',450]];
-const UPGRADE_MAX={dmg:30,trigger:15,guard:15,cool:20,armor:17,blast:15,pay:15};const upgradeMax=k=>UPGRADE_MAX[k]??10;const hadSavedData=(()=>{try{return !!localStorage.getItem('hp-save')}catch(e){return false}})();let save={cash:0,lv:{},level:1,xp:0,totalKills:0,bossesDefeated:0};let saveRecovered=false;
+const UPGRADE_MAX={dmg:30,trigger:15,guard:15,cool:20,armor:17,blast:15,pay:15};const upgradeMax=k=>UPGRADE_MAX[k]??10;const hadSavedData=(()=>{try{return !!localStorage.getItem('hp-save')}catch(e){return false}})();let save={cash:0,salvage:0,salvageUpgrades:{armor:0,damage:0,payout:0},lv:{},level:1,xp:0,totalKills:0,bossesDefeated:0};let saveRecovered=false;
 try{const raw=localStorage.getItem('hp-save');const v=raw?JSON.parse(raw):null;if(v&&typeof v==='object'&&!Array.isArray(v))save={...save,...v,lv:v.lv&&typeof v.lv==='object'?v.lv:{}};else if(raw)throw new Error('The main save is not a valid object.')}catch(e){try{const backup=JSON.parse(localStorage.getItem('hp-save-backup')||'null');if(backup&&typeof backup==='object'&&!Array.isArray(backup)){save={...save,...backup,lv:backup.lv&&typeof backup.lv==='object'?backup.lv:{}};saveRecovered=true;localStorage.setItem('hp-save',JSON.stringify(save));console.warn('Highway Pursuit recovered the previous save backup.')}}catch(backupError){console.error('Highway Pursuit could not recover its save:',backupError)}}
 const gachaPityMigrationPending=hadSavedData&&!save.gachaPityMigration;if(!save.gachaPityMigration){if(gachaPityMigrationPending)save.gachaMisses=9;save.gachaPityMigration=true;}save.gachaMisses=Math.max(0,Math.min(9,Number(save.gachaMisses)||0));save.gachaNotifications=!!save.gachaNotifications;
 save.settings={aimSensitivity:100,openWorldSteering:100,screenShake:true,autoPause:true,graphicsQuality:'balanced',...(save.settings&&typeof save.settings==='object'?save.settings:{})};
 if(!['low','balanced','high'].includes(save.settings.graphicsQuality))save.settings.graphicsQuality='balanced';
 save.settings.aimSensitivity=Math.max(60,Math.min(180,Number(save.settings.aimSensitivity)||100));save.settings.openWorldSteering=Math.max(60,Math.min(160,Number(save.settings.openWorldSteering)||100));
 save.settings.screenShake=save.settings.screenShake!==false;save.settings.autoPause=save.settings.autoPause!==false;
-save.level=Math.max(1,+save.level||1);save.xp=Math.max(0,+save.xp||0);save.totalKills=Math.max(0,+save.totalKills||0);save.bossesDefeated=Math.max(0,+save.bossesDefeated||0);if(!CARS[save.car])save.car='cruiser';if(!PAINT[save.color])save.color=0;save.cars=save.cars||['cruiser'];save.colors=save.colors||[0];
+save.level=Math.max(1,+save.level||1);save.xp=Math.max(0,+save.xp||0);save.totalKills=Math.max(0,+save.totalKills||0);save.bossesDefeated=Math.max(0,+save.bossesDefeated||0);save.salvage=Math.max(0,Math.floor(Number(save.salvage)||0));save.salvageUpgrades=save.salvageUpgrades&&typeof save.salvageUpgrades==='object'?save.salvageUpgrades:{armor:0,damage:0,payout:0};for(const k of ['armor','damage','payout'])save.salvageUpgrades[k]=Math.max(0,Math.min(5,Math.floor(Number(save.salvageUpgrades[k])||0)));if(!CARS[save.car])save.car='cruiser';if(!PAINT[save.color])save.color=0;save.cars=save.cars||['cruiser'];save.colors=save.colors||[0];
 save.gunner=save.gunner&&typeof save.gunner==='object'?save.gunner:{};
 save.gunner.suit=Math.min(GUNNER_SUITS.length-1,Math.max(0,Number.isInteger(+save.gunner.suit)?+save.gunner.suit:0));
 save.gunner.skin=Math.min(GUNNER_SKINS.length-1,Math.max(0,Number.isInteger(+save.gunner.skin)?+save.gunner.skin:0));
@@ -743,6 +751,7 @@ function renderGunner(){
 const persist=()=>{if(save.cash>=1500000&&Array.isArray(save.weapons)&&!save.weapons.includes('hailmary'))save.weapons.push('hailmary');let serialized='';try{serialized=JSON.stringify(save)}catch(e){console.error('Highway Pursuit could not serialize the save:',e);try{say('SAVE ERROR // DATA COULD NOT BE ENCODED',3)}catch(_){};return false}try{const previous=localStorage.getItem('hp-save');if(previous&&previous!==serialized){try{const parsed=JSON.parse(previous);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))localStorage.setItem('hp-save-backup',previous)}catch(_){}}localStorage.setItem('hp-save',serialized);localStorage.setItem('hp-save-updated',String(Date.now()))}catch(e){console.error('Highway Pursuit could not write the local save:',e);try{say('SAVE FAILED // CHECK DEVICE STORAGE',3)}catch(_){}}try{window.HPCloudProgress?.onLocalSaveChanged(save,{best,totalKills:save.totalKills||0,bossesDefeated:save.bossesDefeated||0})}catch(e){console.warn('Cloud save sync failed; the local save is still available:',e)}return true};
 if(gachaPityMigrationPending)persist();
 const L=k=>st==='menu'?0:Math.min(upgradeMax(k),+save.lv[k]||0);
+const salvagePerks=()=>({armor:1+(save.salvageUpgrades.armor||0)*.03,damage:1+(save.salvageUpgrades.damage||0)*.02,payout:1+(save.salvageUpgrades.payout||0)*.04});
 let maxHp=100,earned=0,banked=true,masteryClock=0;
 function bank(){if(banked)return;banked=true;earned=Math.floor(score/10*(1+.2*L('pay')))+randomEventBonusCash;randomEventBonusCash=0;save.cash+=earned;persist();if(score>best){best=score;try{localStorage.setItem('hp-best',best)}catch(e){}}}
 
@@ -966,7 +975,7 @@ function renderMarket(){
   });
  }
 }
-function show(id){for(const n of['home','market','shop','contracts','gacha','season','mastery','help','wiki','stop','garage','gunner','arsenal','settings'])$(n).hidden=n!==id;view={car:save.car,color:save.color};setCar(save.car,save.color);setGun(save.gun);
+function show(id){for(const n of['home','market','shop','salvage','contracts','gacha','season','mastery','help','wiki','stop','garage','gunner','arsenal','settings'])$(n).hidden=n!==id;view={car:save.car,color:save.color};setCar(save.car,save.color);setGun(save.gun);
  if(id==='wiki')renderArchive();if(id==='season')renderSeasonPass();if(id==='settings')renderSettings();if(id==='gacha'){renderGacha();scheduleGachaNotification()}if(id==='market')renderMarket();if(id==='gacha')renderGacha();if(id==='contracts')renderDailyContracts();if(id==='season')renderSeasonPass();if(id==='mastery')renderVehicleMastery();if(id==='home')renderProgressSummary();if(id==='garage'){reset();renderGarage()}if(id==='gunner'){reset();renderGunner()}if(id==='arsenal'){reset();renderArsenal()}$('menu').hidden=!id;$('menu').classList.toggle('archive-mode',id==='wiki');$('tag').hidden=st!=='menu';stage.classList.toggle('demo',st==='menu');if(id)renderShop()}
 
 let archiveTab='guns',archivePreview=null,archivePreviewKey='',archivePreviewMeta={};
