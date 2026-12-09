@@ -43,9 +43,10 @@
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwaySurvival.apk",
       "releaseNotes": [
         "Added your customized Highway Pursuit gunner as a 3D NPC contact in the main city.",
+        "Added optional Highway Hub account linking so the separately installed games can share your saved gunner appearance through the Pursuit cloud save.",
         "Added the Highway Connection crossover quest: collect 5 scrap to repair an emergency radio and earn a field resupply.",
         "Quest progress is saved with your Survival career.",
-        "Gunner suit, skin and helmet appearance are read from the shared Highway Pursuit appearance save when both games share the same browser origin.",
+        "Same-browser local appearance sharing is also supported.",
         "Kept the existing mobile controls, scavenging, weapons, survival needs and city systems."
       ]
     }
