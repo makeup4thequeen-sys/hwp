@@ -20,10 +20,11 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.7.4",
+      "version": "0.7.5",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
+        "Fixed the freight-train cutscene letterbox bars so they disappear when the sequence ends instead of covering the rest of the chase.",
         "Blackline Market now has a dedicated full-screen storefront with clear equipment categories and its own visual design.",
         "Blackline Salvage Workshop now has a separate industrial workshop interface with permanent upgrade stations.",
         "Blackline Salvage remains a permanent progression system: enemy wrecks award scrap for armor, weapon damage and payout upgrades.",
@@ -32,7 +33,7 @@
         "Roadside meme billboards remain temporarily disabled while their concept and artwork references are preserved.",
         "Retains existing vehicles, weapons, achievements, saves, cloud sync and chase stability fixes."
       ],
-      "versionCode": 49
+      "versionCode": 50
     },
     {
       "id": "highway-survival",
