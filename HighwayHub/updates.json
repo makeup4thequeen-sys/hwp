@@ -20,17 +20,15 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.5.2",
+      "version": "0.7.0",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
-        "Every main gun now has a distinct, detailed 3D model and silhouette.",
-        "Blackline Field Archive and World Wiki now open in a dedicated full-screen opaque menu.",
-        "3D model previews are isolated from the live pursuit background and framed in their own viewer.",
-        "Moved the sound toggle into Settings & Controls.",
-        "Preserves existing game systems, saved progress, and permanent APK signing certificate."
+        "Temporarily disabled roadside meme billboards; the concept and artwork references are preserved for a future update.",
+        "Retains existing chase gameplay, vehicles, weapons, achievements, and saved progress.",
+        "Includes the latest chase stability fixes."
       ],
-      "versionCode": 27
+      "versionCode": 45
     },
     {
       "id": "highway-survival",
