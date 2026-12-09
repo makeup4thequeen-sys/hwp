@@ -22,6 +22,6 @@ This build needs an internet connection while playing.
 - Requested references included the Ukrainian rabbit, Patrick/cabbage, Didi camel, Mambo Uma Musume, WhatsApp Sans, “he is trying to ignore it,” Jason two apples, and Meimei cat.
 
 
-### Highway Pursuit 0.7.2
+### Highway Pursuit 0.7.2 — Salvage Workshop release
 - Added the Blackline Salvage Workshop: enemy wrecks award scrap, and scrap purchases permanent armor, weapon damage, and run-payout upgrades.
 - Salvage progression is stored in the existing game save.
