@@ -1609,14 +1609,14 @@ function update(dt){
   }
   stunts(dt);
  }
- for(const e of ents){e.mesh.position.set(e.x+bend(e.z),e.y+hill(e.z),e.z);if(e.type==='enemy'||e.type==='traffic'){e.mesh.rotation.y=-(e.v||0)*.03-Math.atan(2*curve*e.z*.0001);e.mesh.wheels.forEach(w=>w.rotation.x-=dt*30)}if(e.type==='repair')e.mesh.rotation.y+=dt*3;if(e.type==='roadblock'&&e.lights){const pulse=Math.sin(time*13+(e.x>0?1:0));e.lights[0].visible=pulse>0;e.lights[1].visible=pulse<=0}}
+ for(const e of ents){e.mesh.position.set(e.x+bend(e.z),e.y+hill(e.z),e.z);if(e.type==='enemy'||e.type==='traffic'){e.mesh.rotation.y=-(e.v||0)*.03-Math.atan(2*curve*e.z*.0001);if(Array.isArray(e.mesh.wheels))e.mesh.wheels.forEach(w=>{if(w)w.rotation.x-=dt*30})}if(e.type==='repair')e.mesh.rotation.y+=dt*3;if(e.type==='roadblock'&&e.lights){const pulse=Math.sin(time*13+(e.x>0?1:0));e.lights[0].visible=pulse>0;e.lights[1].visible=pulse<=0}}
  ents=ents.filter(e=>!e.dead);
  if(trainPhase==='boarding'&&trainGroup){const p=Math.min(1,trainBoardElapsed/3.6);me.position.set(5*p,1+4.8*p+air,trainGroup.position.z-108)}else if(trainRide&&trainPhase==='ride'&&trainGroup){const p=Math.min(1,trainRideElapsed/24);me.position.set(trainGroup.position.x+meX,5.9+air,trainGroup.position.z-108-116*p)}else if(trainPhase==='disembark'&&trainGroup){const p=Math.min(1,trainDisembarkElapsed/3.2);me.position.set(trainGroup.position.x+meX,5.9-4.9*p+air,trainGroup.position.z-224)}else me.position.set(meX,1+air+(flying?0:Math.sin(time*31)*.025),0);
  const tw=wheelT>0?Math.min(1,wheelT*4,(1.4-wheelT)*4)*.65:0;
  me.rotation.set(onRamp?.29:flying?clamp(vy*.012,-.15,.15):0,-meV*.025,meV*.006+tw);
  if(trick)me.rotation[trick.axis]+=Math.PI*2*trick.dir*Math.min(1,trick.p);
  me.position.y+=tw*.7;
- model.wheels.forEach(w=>w.rotation.x-=dt*35);me.visible=st!=='over';
+ if(model&&Array.isArray(model.wheels))model.wheels.forEach(w=>{if(w)w.rotation.x-=dt*35});me.visible=st!=='over';
  shake=Math.max(0,shake-dt*1.4);
  const w=stage.clientWidth,h=stage.clientHeight;
  if(garage){cam.position.set(meX+Math.sin(time*.45)*8,4.2,Math.cos(time*.45)*8);cam.lookAt(meX,1.4,0);if(w>640)cam.setViewOffset(w,h,-Math.min(430,w*.45)/2,0,w,h);else cam.setViewOffset(w,h,0,h*.32,w,h)}
