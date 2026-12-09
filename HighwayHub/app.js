@@ -47,6 +47,38 @@
     $("connectionLabel").textContent=configured?"Account service ready":"Preview mode";
     document.querySelector(".status-dot").style.background=configured?"#55e0d0":"#f0b85a";
   }
+  const achievementCatalog = {
+    "highway-pursuit": [
+      ["first_blood","🎯","First Blood","Destroy your first hostile vehicle."],["double_digits","🔟","Double Digits","Destroy 10 hostile vehicles."],
+      ["road_warrior","🏁","Road Warrior","Destroy 50 hostile vehicles."],["long_haul","⏱️","Long Haul","Survive two minutes in a single chase."],
+      ["muscle_memory","🚘","Muscle Memory","Unlock the Muscle car."],["scattershot","💥","Scattershot","Unlock the Scattergun."],
+      ["arsenal_ace","🔫","Arsenal Ace","Own five different main guns."],["veteran_driver","⭐","Veteran Driver","Reach driver level 5."],
+      ["high_roller","💵","High Roller","Have $10,000 cash at once."],["millionaire","💰","Millionaire","Have $1,000,000 cash at once."],
+      ["rig_breaker","🚛","Convoy Crusher","Defeat an Armored Rig boss."],["neon_legend","🌌","Neon Legend","Win the limited Neon Phantom car."]
+    ],"highway-survival":[]
+  };
+  const achievementGameNames={"highway-pursuit":"Highway Pursuit","highway-survival":"Highway Survival"};
+  let achievementRows=[],achievementFilter="all";
+  function renderAchievements(){
+    const grid=$("achievementGrid"),known=Object.entries(achievementCatalog).flatMap(([gameId,defs])=>defs.map(d=>({gameId,id:d[0],icon:d[1],title:d[2],description:d[3]})));
+    const unlocked=new Set(achievementRows.map(r=>r.game_id+"::"+r.achievement_id));
+    const visible=known.filter(a=>achievementFilter==="all"||a.gameId===achievementFilter);
+    const unknown=achievementRows.filter(r=>!known.some(a=>a.gameId===r.game_id&&a.id===r.achievement_id)).filter(r=>achievementFilter==="all"||r.game_id===achievementFilter).map(r=>({gameId:r.game_id,id:r.achievement_id,icon:"🏆",title:String(r.achievement_id).replace(/[_-]/g," ").replace(/\b\w/g,c=>c.toUpperCase()),description:"Achievement unlocked in "+(achievementGameNames[r.game_id]||r.game_id)+"."}));
+    const all=[...visible,...unknown].sort((a,b)=>Number(unlocked.has(b.gameId+"::"+b.id))-Number(unlocked.has(a.gameId+"::"+a.id))||a.title.localeCompare(b.title));
+    const tracked=Object.values(achievementCatalog).reduce((n,d)=>n+d.length,0);
+    $("achievementUnlocked").textContent=String(achievementRows.length);$("achievementTotal").textContent=String(tracked);
+    $("achievementGames").textContent=String(new Set(achievementRows.map(r=>r.game_id)).size);$("achievementCount").textContent=achievementRows.length+" UNLOCKED";
+    if(!session){grid.innerHTML='<div class="empty-library"><h3>Sign in to view your achievements.</h3><p>Your Highway Hub account keeps achievements from supported games together.</p><button class="primary-button" id="achievementSignIn">Open account →</button></div>';const b=$("achievementSignIn");if(b)b.onclick=showAccount;return;}
+    if(!all.length){grid.innerHTML='<div class="empty-library"><h3>No achievements in this view yet.</h3><p>Play a supported Highway game and unlock your first milestone.</p></div>';return;}
+    grid.innerHTML=all.map(a=>{const got=unlocked.has(a.gameId+"::"+a.id),row=achievementRows.find(r=>r.game_id===a.gameId&&r.achievement_id===a.id);return '<article class="hub-achievement'+(got?' unlocked':'')+'"><span class="hub-achievement-icon">'+escapeHtml(a.icon)+'</span><span class="hub-achievement-copy"><strong>'+escapeHtml(a.title)+'</strong><span>'+escapeHtml(a.description)+'</span><span class="hub-achievement-game">'+escapeHtml(achievementGameNames[a.gameId]||a.gameId)+'</span>'+(got&&row?'<span>Unlocked '+escapeHtml(new Date(row.unlocked_at).toLocaleDateString())+'</span>':'')+'</span><span class="hub-achievement-state">'+(got?'UNLOCKED':'LOCKED')+'</span></article>'}).join("");
+  }
+  async function loadAchievements(){
+    if(!supabase||!session){achievementRows=[];renderAchievements();return;}
+    $("achievementGrid").innerHTML='<div class="empty-library"><h3>Loading achievements…</h3><p>Syncing your Highway game records.</p></div>';
+    try{const {data,error}=await supabase.from("game_achievements").select("game_id,achievement_id,unlocked_at").order("unlocked_at",{ascending:false});if(error)throw error;achievementRows=data||[];renderAchievements();}
+    catch(error){$("achievementGrid").innerHTML='<div class="empty-library"><h3>Achievements could not load.</h3><p>'+escapeHtml(error.message||"Check your connection and try again.")+'</p><button class="secondary-button" id="achievementRetry">Try again</button></div>';const b=$("achievementRetry");if(b)b.onclick=loadAchievements;}
+  }
+  document.querySelectorAll("[data-achievement-filter]").forEach(button=>button.addEventListener("click",()=>{achievementFilter=button.dataset.achievementFilter;document.querySelectorAll("[data-achievement-filter]").forEach(b=>b.classList.toggle("active",b===button));renderAchievements();}));
   async function loadCatalog(){
     try {
       let data=window.HIGHWAY_HUB_GAMES;
@@ -99,9 +131,10 @@
     }
   });
   document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>{
-    const view=button.dataset.view, library=view==="library", social=view==="social";
-    $("storeView").classList.toggle("hidden",library||social);$("libraryView").classList.toggle("hidden",!library);$("socialView").classList.toggle("hidden",!social);
-    $("hero").classList.toggle("hidden",library||social);
+    const view=button.dataset.view, library=view==="library", social=view==="social", achievements=view==="achievements";
+    $("storeView").classList.toggle("hidden",library||social||achievements);$("libraryView").classList.toggle("hidden",!library);$("socialView").classList.toggle("hidden",!social);$("achievementsView").classList.toggle("hidden",!achievements);
+    $("hero").classList.toggle("hidden",library||social||achievements);
+    if(achievements)loadAchievements();
     document.querySelectorAll(".nav-item").forEach(item=>item.classList.toggle("active",item.dataset.view===button.dataset.view));
     if(library)toast("Your downloaded games will appear here.");
   }));
@@ -277,6 +310,6 @@
       if(items)items.innerHTML='<p class="fine-print">The Supabase update service could not be reached. Check your connection and try again.</p>';
     }finally{if(button){button.disabled=false;button.textContent="Check for updates";button.removeAttribute("aria-busy");}}
   }
-  if(supabase){supabase.auth.getSession().then(({data})=>{session=data.session;updateAccount();});supabase.auth.onAuthStateChange((_event,next)=>{session=next;updateAccount();});}
+  if(supabase){supabase.auth.getSession().then(({data})=>{session=data.session;updateAccount();if(session)loadAchievements();});supabase.auth.onAuthStateChange((_event,next)=>{session=next;updateAccount();if(session)loadAchievements();else{achievementRows=[];renderAchievements();}});}
   updateAccount();loadCatalog();setMode("signin");
 })();
