@@ -39,7 +39,7 @@ jobs:
       - name: Set Highway Pursuit release version
         working-directory: unpacked/HighwayPursuit
         run: |
-          sed -i "s/versionCode [0-9]*/versionCode 44/; s/versionName '[^']*'/versionName '0.6.9'/" app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode 45/; s/versionName '[^']*'/versionName '0.7.0'/" app/build.gradle
           grep -E 'versionCode|versionName' app/build.gradle
       - name: Validate game JavaScript
         run: |
@@ -101,8 +101,8 @@ jobs:
           for game in data.get('games', []):
               if game.get('id') == 'highway-pursuit':
                   game['sha256']=os.environ['GAME_SHA']
-                  game['version']='0.6.9'
-                  game['versionCode']=43
+                  game['version']='0.7.0'
+                  game['versionCode']=45
                   game['releaseNotes']=[
                       "Major quality-of-life and stability update: removed 511 KB of unreachable code from the game page.",
                       "Added automatic local save backups and recovery when the primary save is damaged.",
