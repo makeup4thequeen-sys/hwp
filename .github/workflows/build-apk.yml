@@ -36,7 +36,7 @@ jobs:
       - name: Set Highway Pursuit release version
         working-directory: unpacked/HighwayPursuit
         run: |
-          sed -i "s/versionCode [0-9]*/versionCode 41/; s/versionName '[^']*'/versionName '0.6.6'/" app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode 42/; s/versionName '[^']*'/versionName '0.6.7'/" app/build.gradle
           grep -E 'versionCode|versionName' app/build.gradle
       - name: Validate game JavaScript
         run: |
@@ -98,9 +98,13 @@ jobs:
           for game in data.get('games', []):
               if game.get('id') == 'highway-pursuit':
                   game['sha256']=os.environ['GAME_SHA']
-                  game['version']='0.6.6'
-                  game['versionCode']=41
+                  game['version']='0.6.7'
+                  game['versionCode']=42
                   game['releaseNotes']=[
+                      "Major quality-of-life and stability update: removed 511 KB of unreachable code from the game page.",
+                      "Added automatic local save backups and recovery when the primary save is damaged.",
+                      "Game-loop errors now pause the chase and offer a recovery screen instead of repeatedly failing.",
+                      "Cloud-sync errors no longer prevent local save writes.",
                       "Added the Hail Mary ultimate special, unlocked at $1,500,000 cash.",
                       "Added the Millionaire achievement for reaching $1,000,000 cash.",
                       "Added the Armored Rig boss every 15 enemy waves, with 100,000 HP and a 100,000-point defeat reward.",
