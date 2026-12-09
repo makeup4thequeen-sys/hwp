@@ -20,17 +20,18 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.7.2",
+      "version": "0.7.3",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
         "Boss encounters now arrive every 50–75 enemy spawn loops, giving more time to defeat the Armored Rig before the next one.",
         "Added the Blackline Salvage Workshop: earn scrap from enemy kills and bosses, then install permanent armor, weapon-damage, and payout upgrades.",
+        "Removed the Field Archive holographic display from the main menu while keeping the full archive and its 3D previews accessible from a dedicated menu entry.",
         "Temporarily disabled roadside meme billboards; the concept and artwork references are preserved for a future update.",
         "Retains existing chase gameplay, vehicles, weapons, achievements, and saved progress.",
         "Includes the latest chase stability fixes."
       ],
-      "versionCode": 47
+      "versionCode": 48
     },
     {
       "id": "highway-survival",
