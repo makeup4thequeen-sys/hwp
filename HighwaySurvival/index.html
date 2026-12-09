@@ -90,7 +90,7 @@ limbs.leftLeg=limb(-.22,.82,.82,.22,mat(0x303a34));limbs.rightLeg=limb(.22,.82,.
  const pursuitSuitPalette=[['Midnight',0x222a38,0x65758b],['Crimson',0x7b2637,0xe4a24b],['Cobalt',0x235c9d,0x8bdcf2],['Olive',0x59633f,0xd7bd72],['Ivory',0xdfe6ef,0x43546a],['Violet',0x653f91,0xe2b9ff],['Hazard',0xd26d1e,0xffd447],['Signal Corps',0x253b49,0x43d9c5]];
  const pursuitSkinPalette=[0xd9a981,0xf0c6a0,0x8b563d,0x593728],pursuitHelmetNames=['none','combat','visor','pilot'];
  let pursuitLook={suit:0,skin:0,helmet:1};
- try{const d=JSON.parse(localStorage.getItem('hp-save')||'null');if(d&&d.gunner){pursuitLook.suit=Math.max(0,Math.min(7,Number(d.gunner.suit)||0));pursuitLook.skin=Math.max(0,Math.min(3,Number(d.gunner.skin)||0));pursuitLook.helmet=Math.max(0,Math.min(3,Number(d.gunner.helmet)||0))}}catch(e){console.warn('Pursuit character appearance could not be read:',e)}
+ try{const d=JSON.parse(localStorage.getItem('hp-save')||'null'),g=JSON.parse(localStorage.getItem('highway-pursuit-gunner')||'null')||(d&&d.gunner);if(g){pursuitLook.suit=Math.max(0,Math.min(7,Number(g.suit)||0));pursuitLook.skin=Math.max(0,Math.min(3,Number(g.skin)||0));pursuitLook.helmet=Math.max(0,Math.min(3,Number(g.helmet)||0))}}catch(e){console.warn('Pursuit character appearance could not be read:',e)}
  const pursuitContact=new T.Group();pursuitContact.position.set(8,0,-10);scene.add(pursuitContact);
  const pursuitContactBody=new T.Group();pursuitContact.add(pursuitContactBody);
  const contactSuit=pursuitSuitPalette[pursuitLook.suit],contactSkin=pursuitSkinPalette[pursuitLook.skin],contactTrim=mat(contactSuit[2]),contactSuitMat=mat(contactSuit[1]),contactSkinMat=mat(contactSkin),contactDark=mat(0x151a22);
