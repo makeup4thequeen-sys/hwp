@@ -204,6 +204,7 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
    <button class="btn" data-to="gacha">Limited car gacha</button>
    <button class="btn" data-to="settings">Settings & controls</button>
    <button class="btn" data-to="help">How to play</button>
+   <button class="btn" data-to="wiki">Blackline Field Archive</button>
    <button class="btn" id="hpAccountOpen">Highway Hub account</button>
    <button class="btn" id="hpAchievementsOpen">Achievements</button>
    <p id="padnote">Controller or Steam Deck: press any button to connect.</p>
@@ -1014,7 +1015,7 @@ function setArchiveSceneMode(active){
 }
 function updateArchivePreview(dt){
  const wikiActive=st==='menu'&&!$('wiki').hidden;
- const active=st==='menu'&&(!$('home').hidden||wikiActive);
+ const active=st==='menu'&&wikiActive;
  $('archivePreviewHud').style.display=active?'block':'none';
  if(!active){setArchiveSceneMode(false);if(archivePreview){scene.remove(archivePreview);archivePreview=null;archivePreviewKey=''}return}
  if(!archivePreview)setArchivePreview('enemy','missile','M142-STYLE MISSILE CARRIER','Heavy launcher unit // guided paired salvo');
