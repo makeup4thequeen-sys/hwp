@@ -1,0 +1,14 @@
+plugins {
+    id 'com.android.application'
+}
+android {
+    namespace 'com.highwayhub.launcher'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.highwayhub.launcher'
+        minSdk 23
+        targetSdk 35
+        versionCode 16
+        versionName '0.4.3'
+    }
+}
