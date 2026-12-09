@@ -1668,7 +1668,7 @@ window.HPGameBridge={
   save.cash=Math.max(0,Number(save.cash)||0);save.level=Math.max(1,Number(save.level)||1);save.xp=Math.max(0,Number(save.xp)||0);
   save.totalKills=Math.max(0,Number(save.totalKills)||0);save.bossesDefeated=Math.max(0,Number(save.bossesDefeated)||0);
   const cloudBest=payload&&payload.best!==undefined?Number(payload.best):0;best=Math.max(best,Number.isFinite(cloudBest)?cloudBest:0);
-  try{localStorage.setItem('hp-save',JSON.stringify(save));localStorage.setItem('hp-save-updated',String(Date.now()));localStorage.setItem('hp-best',String(best))}catch(e){}
+  try{const previous=localStorage.getItem('hp-save');if(previous){try{const parsed=JSON.parse(previous);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))localStorage.setItem('hp-save-backup',previous)}catch(_){}}localStorage.setItem('hp-save',JSON.stringify(save));localStorage.setItem('hp-save-updated',String(Date.now()));localStorage.setItem('hp-best',String(best))}catch(e){console.warn('Cloud save was applied in memory but could not be written locally:',e)}
   view={car:save.car,color:save.color};setCar(save.car,save.color);setGun(save.gun);applyGunner();renderGarage();renderArsenal();renderGacha();renderGunner();$('cash').textContent='Cash ' + save.cash;
  }
 };
