@@ -39,7 +39,7 @@ jobs:
       - name: Set Highway Pursuit release version
         working-directory: unpacked/HighwayPursuit
         run: |
-          sed -i "s/versionCode [0-9]*/versionCode 45/; s/versionName '[^']*'/versionName '0.7.0'/" app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode 46/; s/versionName '[^']*'/versionName '0.7.1'/" app/build.gradle
           grep -E 'versionCode|versionName' app/build.gradle
       - name: Validate game JavaScript
         run: |
