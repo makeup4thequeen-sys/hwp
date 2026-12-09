@@ -6,14 +6,14 @@
     "branch": "feature/enemies-leveling-limited-gacha"
   },
   "hub": {
-    "version": "0.4.2",
-    "versionCode": 15,
+    "version": "0.4.3",
+    "versionCode": 16,
     "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayHub.apk",
     "releaseNotes": [
-      "Added a dedicated Achievements page to Highway Hub.",
-      "View Highway Pursuit achievements together in one account-linked collection.",
-      "Filter the collection by game; Highway Survival achievements will appear as its achievement sync is connected.",
-      "Preserves existing account, social, cloud-save, update, and permanent-signing systems."
+      "Complete Highway Launcher visual overhaul with a sharper racing-tech identity.",
+      "Reworked navigation, game cards, featured banner, buttons, account panels and achievement styling.",
+      "Improved the phone layout with a persistent bottom navigation bar.",
+      "Preserves existing downloads, update checks, accounts, cloud saves, friends, messages and achievements."
     ]
   },
   "games": [
