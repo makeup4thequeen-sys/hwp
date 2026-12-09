@@ -182,6 +182,7 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
  <div class="hud" id="trainStatus"></div>
  <div id="roadblockWarning" aria-live="assertive"></div>
  <div id="trainLetterbox" aria-hidden="true"></div>
+ <div id="fpsCounter" aria-live="off" style="position:absolute;top:14px;left:14px;z-index:11;padding:5px 8px;background:rgba(0,0,0,.55);color:#d8e6f5;font:700 12px monospace;pointer-events:none">FPS --</div>
  <button id="pauseToggle" type="button" hidden aria-label="Pause chase">Ⅱ PAUSE</button>
  <button id="rocket">ROCKET</button>
  <div id="owHud" hidden><div id="owQuest"><b>BLACKLINE COUNTY // MILE ZERO</b><span id="owObjective">Find Mara Venn at the Mile Zero garage.</span></div><div id="owSpeed">0 KM/H</div></div>
@@ -1675,7 +1676,7 @@ function loop(now){
  const quality=save.settings.graphicsQuality||'balanced',targetFps=quality==='low'?30:quality==='high'?60:45;
  if(now-lastRender<1000/targetFps){requestAnimationFrame(loop);return}
  const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;lastRender=now;
- try{pollPad(dt);if(st!=='pause')update(dt);renderer.render(scene,cam);fpsFrames++;if(now-lastFpsAt>=500){$('fpsCounter').textContent='FPS '+Math.round(fpsFrames*1000/(now-lastFpsAt));fpsFrames=0;lastFpsAt=now}}
+ try{pollPad(dt);if(st!=='pause')update(dt);renderer.render(scene,cam);fpsFrames++;if(now-lastFpsAt>=500){if($('fpsCounter'))$('fpsCounter').textContent='FPS '+Math.round(fpsFrames*1000/(now-lastFpsAt));fpsFrames=0;lastFpsAt=now}}
  catch(err){if(!loopFault){loopFault=String(err&&err.stack||err);console.error('Highway Pursuit update failure:',err);firing=false;if(st==='play'){st='pause';$('pauseToggle').hidden=true;try{stopScreen('CHASE PAUSED // ERROR DETECTED','The game caught an error and paused the chase to prevent further damage. Your previously saved progress is protected.','Resume chase','End run and bank cash')}catch(screenError){console.error('Could not open the recovery screen:',screenError)}}$('msg').textContent='GAME ERROR: '+String(err&&err.message||err).slice(0,110);$('msg').style.opacity=1;msgT=999999;}}
  finally{requestAnimationFrame(loop)}
 }
