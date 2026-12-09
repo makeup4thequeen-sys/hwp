@@ -20,3 +20,8 @@ This build needs an internet connection while playing.
 - Preserve the existing billboard implementation and artwork references in `index.html` and the `memes/` assets for possible future reuse.
 - Original concept: one designated roadside billboard area per loop, showing one randomly selected meme, with matching artwork facing traffic from both sides.
 - Requested references included the Ukrainian rabbit, Patrick/cabbage, Didi camel, Mambo Uma Musume, WhatsApp Sans, “he is trying to ignore it,” Jason two apples, and Meimei cat.
+
+
+### Highway Pursuit 0.7.2
+- Added the Blackline Salvage Workshop: enemy wrecks award scrap, and scrap purchases permanent armor, weapon damage, and run-payout upgrades.
+- Salvage progression is stored in the existing game save.
