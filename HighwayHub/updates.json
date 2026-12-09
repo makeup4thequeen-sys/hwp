@@ -20,31 +20,33 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.7.3",
+      "version": "0.7.4",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
-        "Boss encounters now arrive every 50–75 enemy spawn loops, giving more time to defeat the Armored Rig before the next one.",
-        "Added the Blackline Salvage Workshop: earn scrap from enemy kills and bosses, then install permanent armor, weapon-damage, and payout upgrades.",
-        "Removed the Field Archive holographic display from the main menu while keeping the full archive and its 3D previews accessible from a dedicated menu entry.",
-        "Temporarily disabled roadside meme billboards; the concept and artwork references are preserved for a future update.",
-        "Retains existing chase gameplay, vehicles, weapons, achievements, and saved progress.",
-        "Includes the latest chase stability fixes."
+        "Blackline Market now has a dedicated full-screen storefront with clear equipment categories and its own visual design.",
+        "Blackline Salvage Workshop now has a separate industrial workshop interface with permanent upgrade stations.",
+        "Blackline Salvage remains a permanent progression system: enemy wrecks award scrap for armor, weapon damage and payout upgrades.",
+        "The Blackline Field Archive remains available from the main menu; only its holographic display was removed from the main-menu background.",
+        "Armored Rig bosses now arrive every 50–75 enemy spawn loops.",
+        "Roadside meme billboards remain temporarily disabled while their concept and artwork references are preserved.",
+        "Retains existing vehicles, weapons, achievements, saves, cloud sync and chase stability fixes."
       ],
-      "versionCode": 48
+      "versionCode": 49
     },
     {
       "id": "highway-survival",
       "title": "Highway Survival: Dead City",
-      "version": "0.1.1",
-      "versionCode": 2,
+      "version": "0.1.3",
+      "versionCode": 4,
       "packageName": "com.highwaystudios.highwaysurvival",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwaySurvival.apk",
       "releaseNotes": [
-        "Highway Survival now has its own distinct launcher icon.",
-        "Added walking and running limb animations and corrected first-person camera orientation.",
-        "Added searchable building crates and closets with randomized supplies.",
-        "Fixed mobile movement joystick and separated touch-look controls."
+        "Added your customized Highway Pursuit gunner as a 3D NPC contact in the main city.",
+        "Added the Highway Connection crossover quest: collect 5 scrap to repair an emergency radio and earn a field resupply.",
+        "Quest progress is saved with your Survival career.",
+        "Gunner suit, skin and helmet appearance are read from the shared Highway Pursuit appearance save when both games share the same browser origin.",
+        "Kept the existing mobile controls, scavenging, weapons, survival needs and city systems."
       ]
     }
   ]
