@@ -577,6 +577,32 @@ function playerModel(type,color){const g=car(color);const wheels=g.wheels;
  if(type==='saint'){strip();box(g,2.75,.72,4.65,color,0,.95,0);box(g,2.2,.82,1.85,color,0,1.65,-.3);box(g,2.0,.42,1.55,0x141a20,0,1.75,-.3);box(g,3.15,.52,.6,0x555e68,0,.88,-2.45);for(const x of[-1.05,1.05]){box(g,.2,.6,.3,0xc0c8cf,x,1.15,-2.5,true);box(g,.18,.5,2.0,0x434b55,x,1.25,.2)}box(g,2.4,.22,.35,0x222831,0,1.1,2.35);for(const w of wheels)w.scale.set(1.35,1.35,1.35)}
  if(type==='helix'){strip();box(g,2.4,.42,4.8,color,0,.68,0);box(g,1.7,.5,2.0,0x121a25,0,1.12,-.1);box(g,1.4,.12,1.45,0x080f17,0,1.38,-.1);box(g,2.9,.14,.35,0x202a36,0,1.35,2.0);for(const x of[-1.0,1.0]){box(g,.18,.55,1.8,0x34404e,x,1.0,.25);box(g,.12,.12,1.2,0x33d6ff,x,.5,-2.35,true);const exhaust=box(g,.25,.25,.55,0xff8a38,x,.65,2.45,true);exhaust.rotation.x=.3}box(g,2.2,.16,.18,0xe5f2ff,0,.45,-2.4,true)}
  if(type==='wayfarer'){strip();box(g,2.65,.58,4.95,color,0,.82,0);box(g,2.15,.9,2.25,0x15212b,0,1.62,-.2);box(g,1.75,.42,1.85,0x07131c,0,1.9,-.2);box(g,2.9,.24,.7,0x263744,0,1.05,-2.25);box(g,2.9,.2,.55,0x263744,0,1.15,2.35);for(const x of[-1.28,1.28]){const fin=box(g,.24,.75,1.8,0x344956,x,1.2,.1);fin.rotation.z=x<0?-.16:.16;box(g,.14,.16,3.9,0x35e2cf,x,.55,.05,true);box(g,.3,.18,.5,0x35e2cf,x,1.05,-2.35,true)}box(g,2.1,.16,.2,0xeafcff,0,.48,-2.52,true);box(g,2.35,.2,.22,0x35e2cf,0,.48,2.5,true);box(g,2.4,.14,.24,0x151e28,0,2.25,2.05)}
+ // Shared automotive finishing pass: wheel-arch lips, side sills, door cuts,
+ // mirrors and front/rear lighting make every player chassis read as a car.
+ const wheelScale=(w)=>Math.max(w.scale.x||1,w.scale.y||1,w.scale.z||1);
+ for(const w of wheels){
+  const arch=new T.Mesh(new T.TorusGeometry(.53*wheelScale(w),.065,7,20),mat(0x20262d));
+  arch.rotation.y=Math.PI/2;arch.position.copy(w.position);arch.position.y+=.015;g.add(arch);
+ }
+ for(const side of[-1,1]){
+  const sx=side*1.14;
+  box(g,.12,.18,3.05,0x252d35,sx,.58,0);
+  box(g,.09,.07,.34,0xc4cbd0,sx,1.22,-.12);
+  box(g,.08,.07,.34,0xc4cbd0,sx,1.22,.72);
+  const mirror=box(g,.18,.12,.28,color,side*1.2,1.48,-.82);
+  mirror.rotation.z=side*.12;
+  box(g,.16,.12,.22,0x17232c,side*1.2,1.47,-.82);
+  // Thin door shut-lines and a subtle lower body crease.
+  box(g,.025,.5,.025,0x202830,side*1.13,1.02,.38);
+  box(g,.025,.025,1.65,0x53606b,side*1.145,.88,.05);
+ }
+ // A proper front fascia and rear diffuser remain visible on every body style.
+ box(g,1.25,.16,.12,0x171d23,0,.78,-2.28);
+ for(const x of[-.82,.82]){
+  box(g,.38,.16,.09,0xffedc2,x,.98,-2.31,true);
+  box(g,.34,.13,.09,0xe33a36,x,.98,2.31,true);
+ }
+ box(g,1.7,.12,.32,0x202831,0,.55,2.28);
  gunner.position.y=type==='humvee'||type==='warden'||type==='bastion'||type==='thunderhead'?2.65:2.05;
  if(type==='buggy'||type==='pickup'||type==='hyper'||type==='humvee'||type==='trail'||type==='vortex'||type==='warden'||type==='apex'||type==='raptor'||type==='bastion'||type==='ghost'||type==='jackal'||type==='thunderhead'||type==='nightfall'||type==='rift'||type==='saint'||type==='helix'||type==='wayfarer')for(const x of[-.65,.65]){box(g,.45,.18,.1,0xff2a2a,x,.85,2.28,true);box(g,.45,.18,.1,0xfff3c4,x,.75,-2.28,true)}
  return g}
