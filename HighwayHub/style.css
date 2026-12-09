@@ -87,3 +87,130 @@
 .hub-achievement-copy{display:grid;gap:5px;min-width:0;flex:1}.hub-achievement-copy strong{font:600 13px var(--display);color:#f3f6fb}.hub-achievement-copy span{font-size:10px;line-height:1.45;color:#91a0b5}
 .hub-achievement-game{font-size:8px!important;letter-spacing:1px;text-transform:uppercase;color:var(--cyan)!important}.hub-achievement-state{font-size:9px;font-weight:800;letter-spacing:.7px;color:#8290a4;white-space:nowrap}.hub-achievement.unlocked .hub-achievement-state{color:#69e8d6}
 @media(max-width:650px){.achievement-summary>div{padding:12px}.achievement-summary strong{font-size:21px}.achievement-grid{grid-template-columns:1fr}}
+
+
+/* HIGHWAY LAUNCHER — NIGHT RUNNER visual overhaul */
+:root{
+  --bg:#080a0e;--panel:#11151c;--panel2:#191f29;--line:#303743;
+  --text:#f4f2ed;--muted:#969da8;--cyan:#ffb347;--blue:#ff654f;
+  --font:'DM Sans',sans-serif;--display:'Space Grotesk',sans-serif;
+  color-scheme:dark
+}
+body{background:radial-gradient(ellipse at 82% 0%,#292016 0,transparent 34%),#080a0e}
+button{transition:transform .18s ease,filter .18s ease,border-color .18s ease}
+button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+.sidebar{width:248px;padding:28px 18px;background:linear-gradient(180deg,#11151c 0%,#0b0e13 100%);border-right:1px solid #34302a;box-shadow:14px 0 45px #0005}
+.brand{font-size:14px;letter-spacing:2px}
+.brand-mark,.modal-mark{background:linear-gradient(145deg,#ffd078,#ff684e);color:#17100a;border-radius:10px;box-shadow:0 5px 26px #ff9b3b40}
+.brand-muted{color:#ffb347}
+.nav-label,.eyebrow{color:#b18b5d;letter-spacing:2.1px}
+.nav-label{margin-top:64px}
+.nav-item{border:1px solid transparent;border-radius:8px;color:#a6a8ad;padding:13px 14px}
+.nav-item.active,.nav-item:hover{background:linear-gradient(100deg,#392719,#1b1b1c);color:#fff;border-color:#68472a}
+.nav-item.active{box-shadow:inset 3px 0 #ffb347}
+.sidebar-bottom{color:#a2a5aa}
+.status-dot,.live-dot{background:#ffb347;box-shadow:0 0 11px #ff9e36}
+.help-link{color:#c3a47b}
+.main{max-width:1700px;padding:0 50px 0 48px}
+.topbar{height:82px;border-bottom:1px solid #292d33}
+.profile-button{border:1px solid #75502d;background:#211a13;color:#ffc46d}
+.user-label{color:#b5b2ac}
+.small-button,.primary-button{background:linear-gradient(105deg,#ffc56b,#ff704e);color:#1b1009;box-shadow:0 8px 28px #ff8b3b25}
+.secondary-button{background:#201b16;color:#f1d6b1;border:1px solid #60452c}
+.hero{min-height:390px;margin:30px 0 48px;padding:58px 60px;border:1px solid #57402a;border-radius:13px;background:
+ radial-gradient(ellipse at 78% 45%,#7b3d20 0,#38251a 24%,#17191d 58%,#11151b 100%);
+ box-shadow:0 24px 70px #0007,inset 0 1px #ffffff0b}
+.hero:before{content:"";position:absolute;inset:0;opacity:.42;background:
+ repeating-linear-gradient(165deg,transparent 0 45px,#ffb3470b 46px 47px,transparent 48px 95px),
+ linear-gradient(110deg,transparent 40%,#ff71300d 70%,transparent)}
+.hero-copy{max-width:520px}
+.hero h1{font-size:clamp(40px,4.6vw,66px);letter-spacing:-3px;text-transform:uppercase}
+.hero h1 span{color:#ffb347;text-shadow:0 0 28px #ff8c3b44}
+.hero p{color:#c0b9af;max-width:440px}
+.hero-art{right:7%;width:330px;height:290px}
+.orbit{border-color:#ffb34730}
+.hero-tile{width:175px;height:205px;border:1px solid #e9a75a88;border-radius:12px;background:linear-gradient(145deg,#51331e,#171b22 72%);box-shadow:0 30px 90px #000b;transform:rotate(6deg)}
+.tile-glow{background:#ff8d3d;opacity:.42}
+.tile-road,.art-road{border-left:2px dashed #e8bd82;border-right:2px dashed #e8bd82}
+.tile-car{color:#ffc36b;text-shadow:0 0 28px #ff8b36}
+.floating-chip{border:1px solid #bd814c77;background:#171512eF;color:#ffd49b;border-radius:4px}
+.hero-grid{background-image:linear-gradient(#ffcb8a0a 1px,transparent 1px),linear-gradient(90deg,#ffcb8a0a 1px,transparent 1px)}
+.content-section{margin-bottom:62px}
+.section-heading h2{font-size:29px;letter-spacing:-1px}
+.section-count{color:#b18b5d}
+.games-grid{grid-template-columns:repeat(auto-fill,minmax(285px,370px));gap:20px}
+.game-card{border:1px solid #373b40;border-radius:11px;background:linear-gradient(160deg,#171b22,#101318);box-shadow:0 12px 32px #0004}
+.game-card:hover{border-color:#bd7b3e;transform:translateY(-5px);box-shadow:0 18px 38px #0007}
+.game-art{height:210px}
+.highway-art{background:radial-gradient(circle at 72% 28%,#ff9d53 0,#a94b37 19%,#3c2930 49%,#111720 100%)}
+.highway-art:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(168deg,transparent 0 33px,#ffffff09 34px 35px,transparent 36px 69px)}
+.art-sun{background:#ffc078;box-shadow:0 0 65px #ff814b99}
+.art-road{border-left:2px dashed #f2c28b;border-right:2px dashed #f2c28b}
+.art-car{color:#ffc36b;text-shadow:0 0 24px #ff8545}
+.art-kicker{color:#ffe0bb}
+.art-title{font-size:29px;letter-spacing:1.5px;text-shadow:0 3px 18px #0009}
+.game-info{padding:20px}
+.tag{color:#ffd08b;background:#382819;border:1px solid #6d482a}
+.muted,.version{color:#9a9da2}
+.game-info p{color:#aeb1b5}
+.game-footer{border-top:1px solid #34373b}
+.update-panel{border:1px solid #61472d;border-radius:11px;background:linear-gradient(130deg,#241b14,#11161d)}
+.update-item{border:1px solid #3c3a35;background:#11151b}
+.update-panel a{color:#ffc16c}
+.update-available{color:#ffc16c}
+.panel-card,.achievement-summary>div,.hub-achievement{border-color:#393c40;background:linear-gradient(155deg,#191d23,#11151b)}
+.profile-cover{background:linear-gradient(120deg,#251a14,#6a3b22 50%,#222832)}
+.profile-avatar,.profile-avatar-fallback{border-color:#191d23}
+.profile-avatar-fallback{color:#ffd08b;background:linear-gradient(145deg,#69411f,#20242b)}
+.profile-handle,.social-status{color:#ffc16c}
+.profile-edit-fields input,.profile-edit-fields textarea,.friend-search-row input,.modal input{background:#0b0e13;border-color:#41434a}
+.profile-edit-fields input:focus,.profile-edit-fields textarea:focus,.friend-search-row input:focus,.modal input:focus{border-color:#e5a353}
+.upload-chip{border-color:#6b4a2c;background:#241b14;color:#f6d4a4!important}
+.social-user-row,.chat-contact,.chat-thread{border-color:#3b3e43;background:#10151c}
+.chat-contact.active{border-color:#d18b46;background:#2a2017}
+.chat-bubble.mine{background:#57351f}
+.unread-count,.friend-count{background:#5b3a20;color:#ffd08b}
+.achievement-summary strong{color:#ffbd65}
+.achievement-filter{border-color:#44434a;background:#12171e;color:#b7b8bc}
+.achievement-filter.active{border-color:#bd7b3e;background:#332317;color:#ffdbab}
+.hub-achievement.unlocked{border-color:#8c6036;background:linear-gradient(120deg,#342317,#171b21 72%)}
+.hub-achievement.unlocked .hub-achievement-icon{background:#51351e}
+.hub-achievement-game,.hub-achievement.unlocked .hub-achievement-state{color:#ffc16c!important}
+.empty-library{border-color:#51412f;background:linear-gradient(145deg,#171b21,#101419)}
+.empty-icon{color:#ffbd65}
+.modal{border-color:#6a4b30;background:linear-gradient(150deg,#1c2027,#11151c);box-shadow:0 30px 100px #000c}
+.modal-close{color:#c1a17a}
+.modal label{color:#d4b68f}
+.text-button{color:#ffc16c}
+.auth-divider{background:#3a3b3d}
+.auth-divider span{background:#171c23;color:#b49a78}
+.notice{background:#302316;border-color:#80552b;color:#ffdda9}
+.notice.error{background:#3b2024;border-color:#79404d;color:#ffc2c8}
+.toast{background:#ffca79;color:#211307}
+footer{border-color:#303238;color:#d0c7bb}
+footer .muted{color:#8d8e91}
+.survival-art{background:linear-gradient(180deg,#9eaa8d 0%,#596b57 48%,#1b2925 100%)}
+.survival-art .art-car{color:#e3d6a2;text-shadow:0 0 22px #c2d49a}
+@media(max-width:850px){.main{padding:0 25px}.hero{padding:42px 35px}.hero-art{right:-2%;opacity:.68}}
+@media(max-width:650px){
+ .sidebar{display:flex;position:fixed;inset:auto 0 0;width:100%;height:72px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));flex-direction:row;align-items:center;justify-content:space-around;background:#11151cf5;border-right:0;border-top:1px solid #4a3827;backdrop-filter:blur(18px);box-shadow:0 -12px 35px #0009}
+ .sidebar .brand,.sidebar .nav-label,.sidebar-bottom{display:none}
+ .nav-item{display:flex;flex:1;min-width:0;flex-direction:column;justify-content:center;gap:3px;margin:0;padding:7px 2px;border-radius:7px;font-size:9px;text-align:center}
+ .nav-item span{font-size:17px;line-height:1}
+ .nav-item.active{box-shadow:inset 0 2px #ffb347}
+ .main{padding:0 15px 88px}
+ .topbar{height:64px}
+ .hero{min-height:430px;margin:17px 0 34px;padding:30px 22px;border-radius:11px}
+ .hero h1{font-size:42px;letter-spacing:-2px}
+ .hero p{font-size:13px}
+ .hero-art{width:205px;height:165px;right:4%;bottom:8px;top:auto;transform:none;opacity:.58}
+ .hero-tile{width:105px;height:125px}
+ .orbit-one{width:200px}.orbit-two{width:180px}
+ .games-grid{grid-template-columns:1fr}
+ .game-art{height:195px}
+ .section-heading h2{font-size:24px}
+ .modal{padding:28px 23px}
+ footer{font-size:8px}
+ .mobile-social{display:inline-flex}
+}
+@media(prefers-reduced-motion:reduce){button,.game-card,.toast{transition:none!important}}
