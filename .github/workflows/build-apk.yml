@@ -6,7 +6,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -q HighwayPursuit-android.zip -d unpacked
-      - name: Use the latest game code\n        run: cp index.html unpacked/HighwayPursuit/app/src/main/assets/index.html\n      - uses: actions/setup-java@v4
+      - name: Use the latest game code
+        run: cp index.html unpacked/HighwayPursuit/app/src/main/assets/index.html
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
