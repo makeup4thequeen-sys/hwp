@@ -139,6 +139,11 @@ $('linkHighwayHub').onclick=()=>{$('hubLinkPanel').classList.remove('hidden');$(
  $('start').onclick=start;$('continue').onclick=()=>{if(loadGame())start();else toast('No saved run found.')};$('camera').onclick=setCamera;$('pause').onclick=pause;$('resume').onclick=resume;$('inventory').onclick=()=>{renderInventory();$('bagPanel').classList.remove('hidden');state.playing=false;document.exitPointerLock?.()};$('closeBag').onclick=()=>{$('bagPanel').classList.add('hidden');state.playing=true;last=performance.now()};$('equipNext').onclick=()=>{weaponIndex=(weaponIndex+1)%weaponTypes.length;buildGun(weaponTypes[weaponIndex]);renderInventory();toast('Equipped '+weaponTypes[weaponIndex])};$('saveGame').onclick=saveGame;$('saveBag').onclick=saveGame;$('backMenu').onclick=()=>{saveGame();location.reload()};$('how').onclick=()=>toast('WASD move · SHIFT sprint · Mouse look · E scavenge · F fire · V camera · B bag · ESC pause');if(localStorage.getItem(SAVE_KEY))$('continue').disabled=false;
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyV')setCamera();if(e.code==='KeyB')$('inventory').click();if(e.code==='Escape'&&state.playing)pause();if(e.code==='KeyE')use();if(e.code==='KeyF')fire();if(e.code==='Space'&&onGround){velY=7;onGround=false}if(e.code==='KeyR')weaponIndex=(weaponIndex+1)%weaponTypes.length,buildGun(weaponTypes[weaponIndex])});
 addEventListener('keyup',e=>keys[e.code]=false);
+/* quality of life: auto-pause when the player leaves the game so hunger and thirst stop draining */
+const autoPause=()=>{for(const k in keys)keys[k]=false;mouseDown=false;if(state.playing)pause()};
+addEventListener('blur',autoPause);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause()});
+document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==renderer.domElement&&state.playing)autoPause()});
 renderer.domElement.addEventListener('click',()=>{if(state.playing)renderer.domElement.requestPointerLock?.()});
 addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&state.playing){yaw-=e.movementX*.0025;yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));pitch=Math.max(-.8,Math.min(.8,pitch-e.movementY*.002))}});
 let touchLook=null;
