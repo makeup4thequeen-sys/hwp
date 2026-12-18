@@ -89,11 +89,11 @@ jobs:
               item={'id':'highway-survival','title':'Highway Survival: Dead City','version':'0.1.0','versionCode':1,'packageName':'com.highwaystudios.highwaysurvival','apkUrl':'https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwaySurvival.apk'}
               games.append(item)
           item['sha256']=os.environ['GAME_SHA']
-          item['version']='0.1.3'
-          item['versionCode']=4
+          item['version']='0.1.4'
+          item['versionCode']=5
           item['packageName']='com.highwaystudios.highwaysurvival'
           item['apkUrl']='https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwaySurvival.apk'
-          item['releaseNotes']=['Added your customized Highway Pursuit gunner as a 3D NPC contact in the main city.','Added optional Highway Hub account linking so the separately installed games can share your saved gunner appearance through the Pursuit cloud save.','Added the Highway Connection crossover quest: collect 5 scrap to repair an emergency radio and earn a field resupply.','Quest progress is saved with your Survival career.','Same-browser local appearance sharing is also supported.','Kept the existing mobile controls, scavenging, weapons, survival needs and city systems.']
+          item['releaseNotes']=['Added hostile infected that pursue and attack the player.','Weapons now deal distinct damage and can eliminate enemies with crosshair aiming.','Defeated enemies can drop ammunition, food and medicine.','Added live threat and kill counters to the HUD.','Added quick-use keys: 1 food, 2 water, 3 medicine.','Enemy waves replenish gradually and are capped to protect performance.','Saved kill totals while preserving existing Survival career saves.','Kept the camera fix, mobile controls, scavenging, Highway Hub link and Pursuit crossover quest.']
           with open(p,'w',encoding='utf-8') as f: json.dump(data,f,indent=2)
           PY
           curl --fail --silent --show-error -X POST "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/game-downloads/updates.json" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" -H "Content-Type: application/json" -H "x-upsert: true" --data-binary @HighwayHub/updates.json
