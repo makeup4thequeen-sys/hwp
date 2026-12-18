@@ -169,19 +169,19 @@ const gunner=new T.Group();gunner.position.set(0,2.05,.5);
 box(gunner,.6,.55,.4,0x222a38,0,0,0);box(gunner,.36,.36,.36,0xd9a981,0,.45,0);
 const gun=new T.Group();gun.position.set(.4,.15,0);gunner.add(gun);const barrel=new T.Group();gun.add(barrel);
 const muzzle=box(gun,.3,.3,.3,0xffe08a,0,0,-1.35,true);muzzle.visible=false;
-const CARS={cruiser:['Interceptor','Balanced all-rounder',0,1,.75,1,1],muscle:['Muscle','+20% armor',1500,1.2,.8,1,1],buggy:['Dune buggy','Fast tricks, big air, 15% less armor',2500,.85,.55,1.15,1],pickup:['Pickup','+45% armor, slower tricks',3000,1.45,.9,.95,1],hyper:['Hypercar','Fast tricks, +30% trick points',6000,1.1,.6,1.05,1.3],humvee:['Military Humvee','+100% armor and +50% damage on all weapons',100000,2,.85,.95,1,1.5]};
+const CARS={cruiser:['Interceptor','Balanced all-rounder',0,1,.75,1,1],phantom:['Phantom GT','Prototype supercar · +20% weapon damage · high trick score',18000,1.2,.72,1.08,1.35,1.2],muscle:['Muscle','+20% armor',1500,1.2,.8,1,1],buggy:['Dune buggy','Fast tricks, big air, 15% less armor',2500,.85,.55,1.15,1],pickup:['Pickup','+45% armor, slower tricks',3000,1.45,.9,.95,1],hyper:['Hypercar','Fast tricks, +30% trick points',6000,1.1,.6,1.05,1.3],humvee:['Military Humvee','+100% armor and +50% damage on all weapons',100000,2,.85,.95,1,1.5]};
 const PAINT=[['Blue',0x2f7dd1],['White',0xe8edf2],['Black',0x20242c],['Yellow',0xffd21f],['Green',0x2fbf6b],['Purple',0x8b4fe0],['Teal',0x19c3c9],['Gold',0xc9a14a],['Army green',0x59633f]],PRICE=200;
 function playerModel(type,color){const g=car(color);const wheels=g.wheels;
  const strip=()=>{for(const c of g.children.slice())if(!wheels.includes(c))g.remove(c)};
  if(type==='muscle'){box(g,.35,.04,4.25,0xf2f2f2,-.3,1.12,0);box(g,.35,.04,4.25,0xf2f2f2,.3,1.12,0);box(g,.8,.3,.9,0x15181e,0,1.25,-1.2);box(g,2.1,.12,.5,color,0,1.45,1.95)}
  if(type==='buggy'){strip();box(g,1.5,.4,3.6,color,0,.8,0);box(g,1.2,.35,1,color,0,1.1,-1.2);for(const x of[-.75,.75]){for(const z of[-.4,1.2])box(g,.12,1.1,.12,0xaab2bf,x,1.55,z);box(g,.12,.12,1.7,0xaab2bf,x,2.05,.4)}box(g,1.6,.12,.12,0xfff3c4,0,2.1,-.4,true);for(const w of wheels)w.scale.set(1.25,1.25,1.25)}
  if(type==='pickup'){strip();box(g,2.2,.6,4.5,color,0,.85,0);box(g,2.1,1,1.5,color,0,1.65,-.5);box(g,2.15,.45,1.2,0x101722,0,1.85,-.5);for(const x of[-1,1])box(g,.18,.5,1.9,color,x,1.4,1.3);box(g,2.2,.5,.18,color,0,1.4,2.2)}
- if(type==='hyper'){strip();box(g,2.3,.4,4.5,color,0,.65,0);box(g,1.5,.45,1.7,0x101722,0,1.08,0);box(g,1.4,.1,1,color,0,1.35,.2);for(const x of[-.8,.8])box(g,.12,.6,.2,0x15181e,x,1.15,2);box(g,2.4,.1,.6,color,0,1.48,2.05);box(g,2.34,.08,4.52,0x19e0ff,0,.45,0,true)}
+ if(type==='phantom'){strip();box(g,2.25,.38,4.7,color,0,.66,0);box(g,1.55,.46,1.8,0x101722,0,1.04,-.05);box(g,1.62,.12,1.25,color,0,1.32,.15);box(g,1.8,.16,1.1,0x101722,0,1.18,-1.55);box(g,2.5,.12,.42,color,0,1.35,2.12);box(g,.18,.55,.18,0x15181e,-.92,1.12,1.7);box(g,.18,.55,.18,0x15181e,.92,1.12,1.7);box(g,2.05,.08,4.4,0x19e0ff,0,.43,0,true);for(const x of[-.7,.7])box(g,.32,.16,.08,0xff2a2a,x,.82,2.34,true)}\n if(type==='hyper'){strip();box(g,2.3,.4,4.5,color,0,.65,0);box(g,1.5,.45,1.7,0x101722,0,1.08,0);box(g,1.4,.1,1,color,0,1.35,.2);for(const x of[-.8,.8])box(g,.12,.6,.2,0x15181e,x,1.15,2);box(g,2.4,.1,.6,color,0,1.48,2.05);box(g,2.34,.08,4.52,0x19e0ff,0,.45,0,true)}
  if(type==='humvee'){strip();box(g,2.7,.75,4.7,color,0,1,0);box(g,2.5,.95,2.5,color,0,1.8,.45);box(g,2.54,.45,2.1,0x101722,0,1.95,.4);box(g,2.6,.12,2.6,color,0,2.32,.45);box(g,2.2,.25,1.4,color,0,1.48,-1.5);
   box(g,2.9,.35,.3,0x2a2f27,0,.75,-2.45);box(g,2.9,.35,.3,0x2a2f27,0,.75,2.45);for(const x of[-.55,-.2,.15,.5])box(g,.15,.4,.08,0x15181e,x,1.12,-2.38);
   for(const x of[-1.42,1.42])box(g,.15,.45,2.3,0x4b5340,x,1.25,.45);box(g,1.3,.3,1.3,0x2a2f27,0,2.5,.5);const spare=box(g,.9,.9,.35,0x0a0a0c,0,1.5,2.55);spare.rotation.z=.78;box(g,.06,1.8,.06,0x15181e,1.1,3,1.5);for(const w of wheels){w.scale.set(1.3,1.3,1.3);w.position.x*=1.2;w.position.y=.58}}
  gunner.position.y=type==='humvee'?2.9:2.05;
- if(type==='buggy'||type==='pickup'||type==='hyper'||type==='humvee')for(const x of[-.65,.65]){box(g,.45,.18,.1,0xff2a2a,x,.85,2.28,true);box(g,.45,.18,.1,0xfff3c4,x,.75,-2.28,true)}
+ if(type==='buggy'||type==='pickup'||type==='hyper'||type==='phantom'||type==='humvee')for(const x of[-.65,.65]){box(g,.45,.18,.1,0xff2a2a,x,.85,2.28,true);box(g,.45,.18,.1,0xfff3c4,x,.75,-2.28,true)}
  return g}
 function setCar(type,color){if(model)me.remove(model);model=playerModel(type,PAINT[color][1]);model.position.set(0,-1,0);me.add(model);model.add(gunner)}
 
@@ -308,7 +308,7 @@ function hurt(e,d){if(e.dead)return;if(e.shield>0){e.shield-=d;if(e.shield<=0){e
  else if(e.type==='repair'){hp=Math.min(maxHp,hp+22);say('Armor repaired');spark(p,18,0x52e0a4,.4,9);kill(e)}
  else if(e.type==='traffic'){score=Math.max(0,score-150);combo=1;say('Civilian hit  -150');boom(p);kill(e)}
  else if(e.type==='barrel'){score+=50;boom(p,true);kill(e);for(const o of ents)if(o!==e&&!o.dead&&o.type!=='ramp'&&Math.hypot(o.x-e.x,o.z-e.z)<11)hurt(o,25)}
- else{kills++;combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=FOES[e.kind][3]*combo;score+=pts;say(FOES[e.kind][0]+' down'+'  +'+pts);boom(p,e.boss);if(e.boss)hp=Math.min(maxHp,hp+30);
+ else{kills++;combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=FOES[e.kind][3]*combo;score+=pts;say(FOES[e.kind][0]+' down'+'  +'+pts);boom(p,e.boss);if(e.boss){hp=Math.min(maxHp,hp+30);save.cash+=1500;persist();say('ARMORED RIG DESTROYED · BOUNTY +$1,500',2.6)}
   kill(e);if(e.kind==='biker'||e.kind==='drone')return;const w=car(0x1a1a1c,e.boss);w.position.copy(e.mesh.position);fx.push({m:w,v:new T.Vector3(R(-5,5),9,14),spin:R(-6,6),life:1.6,wreck:true})}}
 function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
 function over(){if(st==='menu'){reset();return}st='over';firing=false;boom(me.position.clone().setY(1),true);bank();
@@ -332,7 +332,7 @@ function stunts(dt){hopCd-=dt;
   if(st==='menu'&&!trick&&!demoTricked&&vy>6){demoTricked=true;action(['KeyA','KeyS','KeyD','KeyE'][Math.random()*4|0])}
   if(air<=0&&vy<0)land()}
  if(wheelT>0){wheelT-=dt;if(wheelT<=0){score+=Math.round(150*stat()[6]);say('Two wheels  +'+Math.round(150*stat()[6]),1)}}}
-function reset(){$('bars').textContent='';seen={sedan:1};air=vy=hopCd=wheelT=0;flying=false;trick=null;done=[];onRamp=null;rampT=4;for(const e of ents)scene.remove(e.mesh);for(const f of fx)scene.remove(f.m);ents=[];fx=[];maxHp=Math.round((100+20*L('armor'))*stat()[3]);hp=maxHp;msgT=0;banked=st==='menu';heat=0;hot=false;score=kills=time=shake=rocketCd=comboT=0;combo=1;spawnT=.5;hazT=2;meX=meV=0;bossNext=5}
+function reset(){$('bars').textContent='';seen={sedan:1};air=vy=hopCd=wheelT=0;flying=false;trick=null;done=[];onRamp=null;rampT=4;for(const e of ents)scene.remove(e.mesh);for(const f of fx)scene.remove(f.m);ents=[];fx=[];maxHp=Math.round((100+20*L('armor'))*stat()[3]);hp=maxHp;msgT=0;banked=st==='menu';heat=0;hot=false;score=kills=time=shake=rocketCd=comboT=0;combo=1;spawnT=.5;hazT=2;meX=meV=0;bossNext=Math.floor(R(50,76))}
 
 function pick(){ray.setFromCamera(mouse,cam);
  const hits=ray.intersectObjects(ents.filter(e=>!e.dead&&e.type!=='ramp').map(e=>e.mesh),true);
@@ -464,7 +464,7 @@ function update(dt){
   rampT-=dt;if(rampT<=0){spawnRamp();rampT=R(5,9);hazT=Math.max(hazT,1)}
   const lvl=Math.floor(kills/5),n=ents.filter(e=>e.type==='enemy').length;
   spawnT-=dt;
-  if(kills>=bossNext){if(!ents.some(e=>e.boss)){spawnEnemy(true);bossNext+=8;say('Armored rig ahead',2.2)}}
+  if(kills>=bossNext){if(!ents.some(e=>e.boss)){spawnEnemy(true);bossNext+=Math.floor(R(50,76));say('ARMORED RIG INCOMING · BOUNTY $1,500',2.6)}}
   else if(spawnT<=0&&n<Math.min(1+Math.floor((kills+2)/4),4)){spawnEnemy(false);spawnT=2}
   hazT-=dt;if(hazT<=0){spawnHazard();hazT=R(1.1,2.4)/(1+lvl*.08)}
   rocketCd=Math.max(0,rocketCd-dt);comboT-=dt;if(comboT<=0)combo=1;
