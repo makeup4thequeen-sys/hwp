@@ -20,7 +20,7 @@
     {
       "id": "highway-pursuit",
       "title": "Highway Pursuit",
-      "version": "0.7.6",
+      "version": "0.7.7",
       "packageName": "com.highwaypursuit.game",
       "apkUrl": "https://gkqludtxqahnpmzhwfkn.supabase.co/storage/v1/object/public/game-downloads/HighwayPursuit.apk",
       "releaseNotes": [
@@ -28,7 +28,7 @@
         "Restored the Highway Pursuit update pipeline so successful signed APK builds publish to Highway Hub.",
         "Improved update metadata so Highway Hub recognizes version 0.7.6 as newer than 0.7.5."
       ],
-      "versionCode": 51
+      "versionCode": 52
     },
     {
       "id": "highway-survival",
