@@ -869,7 +869,7 @@ const SEASON_REWARDS=[
  {type:'paint',value:14,label:'Phantom Violet paint'},
  {type:'car',value:'wayfarer',label:'WAYFARER-09 — Season 1 vehicle'}
 ];
-for(let tier=31;tier<=SEASON_MAX_TIER;tier++){if(tier%5===0){const xp=250+(tier-30)*15;SEASON_REWARDS.push({type:'mastery',value:xp,label:xp+' Vehicle Mastery XP for your active car'})}else{const cash=2000+(tier-30)*125;SEASON_REWARDS.push({type:'cash',value:cash,label:'
+for(let tier=31;tier<=SEASON_MAX_TIER;tier++){if(tier%5===0){const xp=250+(tier-30)*15;SEASON_REWARDS.push({type:'mastery',value:xp,label:xp+' Vehicle Mastery XP for your active car'})}else{const cash=2000+(tier-30)*125;SEASON_REWARDS.push({type:'cash',value:cash,label:'$'+cash.toLocaleString()+' cash'})}}
 function ensureSeasonPass(){const id=currentSeasonId();if(!save.seasonPass||save.seasonPass.seasonId!==id)save.seasonPass={seasonId:id,xp:0,claimed:[]};if(!Array.isArray(save.seasonPass.claimed))save.seasonPass.claimed=[];save.seasonPass.xp=Math.max(0,Number(save.seasonPass.xp)||0);return save.seasonPass}
 function vehicleMasteryRecord(key=save.car){if(!save.vehicleMastery[key]||typeof save.vehicleMastery[key]!=='object')save.vehicleMastery[key]={xp:0,level:1};const r=save.vehicleMastery[key];r.xp=Math.max(0,Number(r.xp)||0);r.level=Math.max(1,Math.min(10,Number(r.level)||1));return r}
 function vehicleMasteryPerks(key=save.car){const level=vehicleMasteryRecord(key).level;return {level,damage:1+Math.floor(level/2)*.025,armor:1+Math.floor(level/3)*.04,trick:1+Math.floor(level/5)*.05,special:1+Math.floor(level/2)*.02}}
