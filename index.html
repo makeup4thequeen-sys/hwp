@@ -225,6 +225,7 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
    <button class="btn main" data-to="salvage">Blackline Salvage Workshop</button>
    <button class="btn" data-to="contracts">Daily contracts</button>
    <button class="btn" data-to="season">Season Pass</button>
+    <button class="btn" data-to="boosts">Milestone boosts</button>
    <button class="btn" data-to="gacha">Limited car gacha</button>
    <button class="btn" data-to="settings">Settings & controls</button>
    <button class="btn" data-to="help">How to play</button>
@@ -254,9 +255,12 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
    <button class="btn main" id="pull">Pull ×1 — $1,200</button><button class="btn" data-to="garage">View garage</button><button class="btn" data-to="home">Back</button>
   </div>
   <div class="screen" id="season" hidden style="max-height:100%;overflow-y:auto">
-   <h2 id="seasonTitle">SEASON 1 // BLACKLINE UPRISING</h2><p>Earn Season XP by destroying enemies, surviving pursuits and completing daily contracts. All 150 rewards are free and automatically added to your save.</p><div id="seasonProgress"></div><div class="daily-contract-meter"><i id="seasonMeterFill" style="width:0%"></i></div><div id="seasonRewards" style="display:flex;flex-direction:column;gap:7px;max-height:58vh;overflow-y:auto;padding-right:5px"></div><button class="btn main" id="replaySeasonCinematic">REPLAY SEASON 1 CINEMATIC</button><button class="btn" data-to="home">Back</button>
+   <h2 id="seasonTitle">SEASON 1 // BLACKLINE UPRISING</h2><p>Earn Season XP by destroying enemies, surviving pursuits and completing daily contracts. All 30 rewards are free and automatically added to your save.</p><div id="seasonProgress"></div><div class="daily-contract-meter"><i id="seasonMeterFill" style="width:0%"></i></div><div id="seasonRewards" style="display:flex;flex-direction:column;gap:7px;max-height:58vh;overflow-y:auto;padding-right:5px"></div><button class="btn main" id="replaySeasonCinematic">REPLAY SEASON 1 CINEMATIC</button><button class="btn" data-to="home">Back</button>
   </div>
-  <div class="screen" id="mastery" hidden style="max-height:100%;overflow-y:auto">
+  <div class="screen" id="boosts" hidden style="max-height:100%;overflow-y:auto">
+    <h2>COMMANDER MILESTONE BOOSTS</h2><p>Every 10 driver levels grants one 15-minute boost charge. Activate it when you choose; it will not start automatically.</p><div id="boostStatus" class="up"></div><div id="boostInventory" style="display:flex;flex-direction:column;gap:8px"></div><p id="combatStats" class="up"></p><button class="btn" data-to="home">Back</button>
+   </div>
+   <div class="screen" id="mastery" hidden style="max-height:100%;overflow-y:auto">
    <h2>Vehicle Mastery</h2><p>Use each owned vehicle in combat to earn its own mastery XP. Mastery improves armor, main and special weapon damage, and stunt score. It does not change steering, handling or acceleration.</p><div id="masterySummary" class="up"></div><div id="masteryCars" style="display:flex;flex-direction:column;gap:7px"></div><button class="btn" data-to="garage">Back to garage</button>
   </div>
   <div class="screen" id="salvage" hidden>
@@ -642,11 +646,12 @@ let wantedLevel=1,roadblockCooldown=24,roadblockWarning=0;
 let best=0;try{best=+localStorage.getItem('hp-best')||0}catch(e){}
 const mouse=new T.Vector2(0,.1),ray=new T.Raycaster(),aim=new T.Vector3();
 
-const UPS=[['dmg','Heavy rounds','+25% main gun damage per level',300],['cool','Cooling jacket','12% less gun heat per level',250],['armor','Armor plating','+20 maximum armor per level',300],['rcd','Quick loader','Special weapon reloads 13% faster per level',350],['blast','Big warheads','+25% special weapon damage per level',400],['pay','Bounty contract','+20% cash from runs per level',500],['trigger','Trigger tuning','4.5% faster main-gun firing per level',450],['guard','Reactive plating','4% less incoming impact and shot damage per level',450]];
-const UPGRADE_MAX={dmg:30,trigger:15,guard:15,cool:20,armor:17,blast:15,pay:15};const upgradeMax=k=>UPGRADE_MAX[k]??10;const hadSavedData=(()=>{try{return !!localStorage.getItem('hp-save')}catch(e){return false}})();let save={cash:0,salvage:0,salvageUpgrades:{armor:0,damage:0,payout:0},lv:{},level:1,xp:0,totalKills:0,bossesDefeated:0};let saveRecovered=false;
+const UPS=[['dmg','Heavy rounds','+25% main gun damage per level',300],['cool','Cooling jacket','12% less gun heat per level',250],['armor','Armor plating','+20 maximum armor per level',300],['rcd','Quick loader','Special weapon reloads 13% faster per level',350],['blast','Big warheads','+25% special weapon damage per level',400],['pay','Bounty contract','+20% cash from runs per level',500],['trigger','Trigger tuning','4.5% faster main-gun firing per level',450],['guard','Damage reduction','4% less incoming impact and projectile damage per level',450]];
+const UPGRADE_MAX={dmg:30,trigger:15,guard:15,cool:20,armor:17,blast:15,pay:15};const upgradeMax=k=>UPGRADE_MAX[k]??10;const hadSavedData=(()=>{try{return !!localStorage.getItem('hp-save')}catch(e){return false}})();let save={cash:0,salvage:0,salvageUpgrades:{armor:0,damage:0,payout:0},lv:{},level:1,xp:0,totalKills:0,bossesDefeated:0,boostInventory:{},activeBoost:null};let saveRecovered=false;
 try{const raw=localStorage.getItem('hp-save');const v=raw?JSON.parse(raw):null;if(v&&typeof v==='object'&&!Array.isArray(v))save={...save,...v,lv:v.lv&&typeof v.lv==='object'?v.lv:{}};else if(raw)throw new Error('The main save is not a valid object.')}catch(e){try{const backup=JSON.parse(localStorage.getItem('hp-save-backup')||'null');if(backup&&typeof backup==='object'&&!Array.isArray(backup)){save={...save,...backup,lv:backup.lv&&typeof backup.lv==='object'?backup.lv:{}};saveRecovered=true;localStorage.setItem('hp-save',JSON.stringify(save));console.warn('Highway Pursuit recovered the previous save backup.')}}catch(backupError){console.error('Highway Pursuit could not recover its save:',backupError)}}
 const gachaPityMigrationPending=hadSavedData&&!save.gachaPityMigration;if(!save.gachaPityMigration){if(gachaPityMigrationPending)save.gachaMisses=9;save.gachaPityMigration=true;}save.gachaMisses=Math.max(0,Math.min(9,Number(save.gachaMisses)||0));save.gachaNotifications=!!save.gachaNotifications;
-save.settings={aimSensitivity:100,openWorldSteering:100,screenShake:true,autoPause:true,graphicsQuality:'balanced',...(save.settings&&typeof save.settings==='object'?save.settings:{})};
+save.boostInventory=save.boostInventory&&typeof save.boostInventory==='object'?save.boostInventory:{};save.activeBoost=save.activeBoost&&typeof save.activeBoost==='object'?save.activeBoost:null;
+ save.settings={aimSensitivity:100,openWorldSteering:100,screenShake:true,autoPause:true,graphicsQuality:'balanced',...(save.settings&&typeof save.settings==='object'?save.settings:{})};
 if(!['low','balanced','high'].includes(save.settings.graphicsQuality))save.settings.graphicsQuality='balanced';
 save.settings.aimSensitivity=Math.max(60,Math.min(180,Number(save.settings.aimSensitivity)||100));save.settings.openWorldSteering=Math.max(60,Math.min(160,Number(save.settings.openWorldSteering)||100));
 save.settings.screenShake=save.settings.screenShake!==false;save.settings.autoPause=save.settings.autoPause!==false;
@@ -776,9 +781,14 @@ if(gachaPityMigrationPending)persist();
 const L=k=>st==='menu'?0:Math.min(upgradeMax(k),+save.lv[k]||0);
 const salvagePerks=()=>({armor:1+(save.salvageUpgrades.armor||0)*.03,damage:1+(save.salvageUpgrades.damage||0)*.02,payout:1+(save.salvageUpgrades.payout||0)*.04});
 let maxHp=100,earned=0,banked=true,masteryClock=0;
-function bank(){if(banked)return;banked=true;earned=Math.floor(score/10*(1+.2*L('pay'))*salvagePerks().payout)+randomEventBonusCash;randomEventBonusCash=0;save.cash+=earned;persist();if(score>best){best=score;try{localStorage.setItem('hp-best',best)}catch(e){}}}
+function bank(){if(banked)return;banked=true;earned=Math.floor((score/10*(1+.2*L('pay'))*salvagePerks().payout+randomEventBonusCash)*boostMultiplier('cash'));randomEventBonusCash=0;save.cash+=earned;persist();if(score>best){best=score;try{localStorage.setItem('hp-best',best)}catch(e){}}}
 
-function awardXP(amount,saveNow=true){const gained=Math.max(0,Math.round(amount));save.xp=(+save.xp||0)+gained;awardSeasonXP(gained*.75);let need=save.level*250;while(save.xp>=need){save.xp-=need;save.level++;save.cash+=500;awardSeasonXP(25);const bonus=playerLevelBonus();if((save.level-1)%5===0)say('DRIVER RANK UP! Level '+save.level+' • $500 • +2% armor and weapon damage',3);else say('LEVEL UP! Level '+save.level+' • $500 • Season progress',2.5);need=save.level*250}renderProgressSummary();if(saveNow)persist()}
+const BOOST_TYPES=['xp','cash','mastery','scrap','damage'];
+ const BOOST_INFO={xp:['XP Surge','Double driver XP and season progress'],cash:['Blackline Pay Surge','Double cash earned when banking a chase'],mastery:['Mastery Accelerator','Double vehicle mastery XP'],scrap:['Salvage Magnet','Double scrap from hostile wrecks'],damage:['Overdrive Protocol','Increase outgoing weapon damage by 25%']};
+ function activeBoostType(){const b=save.activeBoost;if(!b||!Number.isFinite(Number(b.expiresAt))||Number(b.expiresAt)<=Date.now()){if(b){save.activeBoost=null;persist()}return null}return b.type}
+ function boostMultiplier(type){return activeBoostType()===type?(type==='damage'?1.25:2):1}
+ function renderMilestoneBoosts(){const active=activeBoostType(),status=$('boostStatus');status.textContent=active?'ACTIVE: '+BOOST_INFO[active][0]+' · '+Math.ceil((save.activeBoost.expiresAt-Date.now())/60000)+' MINUTES REMAINING':'No boost active. Choose a stored charge below.';const root=$('boostInventory');root.textContent='';for(const type of BOOST_TYPES){const count=Math.max(0,Math.floor(Number(save.boostInventory[type])||0)),row=document.createElement('div');row.className='up';const info=document.createElement('div');info.className='info';const title=document.createElement('b');title.textContent=BOOST_INFO[type][0]+' · '+count+' CHARGE'+(count===1?'':'S');const desc=document.createElement('small');desc.textContent=BOOST_INFO[type][1]+' · 15 minutes';info.append(title,desc);const button=document.createElement('button');button.textContent=active===type?'ACTIVE':active?'Another boost is active':'ACTIVATE';button.disabled=!count||!!active;button.onclick=()=>{if(!count||activeBoostType())return;save.boostInventory[type]=count-1;save.activeBoost={type,expiresAt:Date.now()+15*60*1000};persist();renderMilestoneBoosts();say(BOOST_INFO[type][0]+' ACTIVATED // 15 MINUTES',2.5)};row.append(info,button);root.append(row)}const pen=({mg:5,shotgun:5,cannon:35,minigun:5,sniper:70,tesla:15,laser:30,burst:15,flame:5,plasma:20,slugger:90,arc:20}[save.gun]||5);$('combatStats').textContent='COMBAT PROFILE · '+Math.round((1-Math.max(.25,1-.04*L('guard')))*100)+'% damage reduction · '+pen+'% armor penetration with '+GUNS[save.gun][0]}
+ function awardXP(amount,saveNow=true){const gained=Math.max(0,Math.round(amount*boostMultiplier('xp')));save.xp=(+save.xp||0)+gained;awardSeasonXP(gained*.75);let need=save.level*250;while(save.xp>=need){save.xp-=need;save.level++;save.cash+=500;awardSeasonXP(25);if(save.level%10===0){const type=BOOST_TYPES[(save.level/10-1)%BOOST_TYPES.length];save.boostInventory[type]=(Number(save.boostInventory[type])||0)+1;say('LEVEL '+save.level+' MILESTONE // '+BOOST_INFO[type][0]+' CHARGE EARNED',4)}const bonus=playerLevelBonus();if((save.level-1)%5===0)say('DRIVER RANK UP! Level '+save.level+' • $500 • +2% armor and weapon damage',3);else say('LEVEL UP! Level '+save.level+' • $500 • Season progress',2.5);need=save.level*250}renderProgressSummary();if(saveNow)persist()}
 function gainXP(amount){const gained=Math.max(1,Math.round(amount*.35));awardXP(gained);addVehicleMasteryXP(Math.max(2,Math.round(gained*.5)))}
 const DAILY_ROTATION=[
  [
@@ -836,7 +846,7 @@ function claimDailyContract(id){
  r.claimed[id]=true;save.cash+=c.cash;awardXP(c.xp,false);dailyDirty=false;dailySaveClock=0;persist();
  say('CONTRACT COMPLETE  +$'+c.cash+'  /  +'+c.xp+' XP',2.8);renderDailyContracts();renderShop();
 }
-const SEASON_START_UTC=Date.UTC(2026,11,6),SEASON_LENGTH_MS=30*24*60*60*1000,SEASON_TIER_XP=150,SEASON_MAX_TIER=150;
+const SEASON_START_UTC=Date.UTC(2026,11,6),SEASON_LENGTH_MS=30*24*60*60*1000,SEASON_TIER_XP=150,SEASON_MAX_TIER=30;
 const SEASON_REWARDS=[
  {type:'cash',value:500,label:'$500 cash'},
  {type:'paint',value:9,label:'Neon Orange paint'},
@@ -874,7 +884,7 @@ function ensureSeasonPass(){const id=currentSeasonId();if(!save.seasonPass||save
 function vehicleMasteryRecord(key=save.car){if(!save.vehicleMastery[key]||typeof save.vehicleMastery[key]!=='object')save.vehicleMastery[key]={xp:0,level:1};const r=save.vehicleMastery[key];r.xp=Math.max(0,Number(r.xp)||0);r.level=Math.max(1,Math.min(10,Number(r.level)||1));return r}
 function vehicleMasteryPerks(key=save.car){const level=vehicleMasteryRecord(key).level;return {level,damage:1+Math.floor(level/2)*.025,armor:1+Math.floor(level/3)*.04,trick:1+Math.floor(level/5)*.05,special:1+Math.floor(level/2)*.02}}
 function playerLevelBonus(){const ranks=Math.min(10,Math.floor((Math.max(1,save.level)-1)/5));return {rank:ranks,damage:1+ranks*.02,armor:1+ranks*.02}}
-function addVehicleMasteryXP(amount,key=save.car,saveNow=false){if(st!=='play'||!Number.isFinite(amount)||amount<=0)return;const r=vehicleMasteryRecord(key),old=r.level;r.xp+=Math.round(amount);while(r.level<10&&r.xp>=r.level*100){r.xp-=r.level*100;r.level++;say(CARS[key][0]+' MASTERY LEVEL '+r.level+'!',2)}if(r.level!==old)renderVehicleMasterySummary();if(saveNow)persist()}
+function addVehicleMasteryXP(amount,key=save.car,saveNow=false){if(st!=='play'||!Number.isFinite(amount)||amount<=0)return;amount*=boostMultiplier('mastery');const r=vehicleMasteryRecord(key),old=r.level;r.xp+=Math.round(amount);while(r.level<10&&r.xp>=r.level*100){r.xp-=r.level*100;r.level++;say(CARS[key][0]+' MASTERY LEVEL '+r.level+'!',2)}if(r.level!==old)renderVehicleMasterySummary();if(saveNow)persist()}
 function claimSeasonRewards(saveNow=false){const p=ensureSeasonPass(),available=Math.min(SEASON_MAX_TIER,Math.floor(p.xp/SEASON_TIER_XP));let changed=false;for(const tier of p.claimed){const claimedReward=SEASON_REWARDS[tier-1];if(claimedReward?.type==='weapon'&&!save.weapons.includes(claimedReward.value)){save.weapons.push(claimedReward.value);changed=true}}for(let tier=1;tier<=available;tier++){if(p.claimed.includes(tier))continue;const reward=SEASON_REWARDS[tier-1];if(!reward)continue;const unlock=(list,key,duplicateCash=500)=>{if(!list.includes(key))list.push(key);else save.cash+=duplicateCash};if(reward.type==='cash')save.cash+=reward.value;else if(reward.type==='paint')unlock(save.colors,reward.value,350);else if(reward.type==='suit'){if(save.gunner.suit!==reward.value)save.gunner.suit=reward.value;else save.cash+=350}else if(reward.type==='helmet'){if(save.gunner.helmet!==reward.value)save.gunner.helmet=reward.value;else save.cash+=350}else if(reward.type==='gun')unlock(save.guns,reward.value,650);else if(reward.type==='weapon')unlock(save.weapons,reward.value,800);else if(reward.type==='car')unlock(save.cars,reward.value,1200);else if(reward.type==='mastery'){const r=vehicleMasteryRecord();r.xp+=reward.value;while(r.level<10&&r.xp>=r.level*100){r.xp-=r.level*100;r.level++}}p.claimed.push(tier);changed=true;say('SEASON PASS TIER '+tier+' REWARD: '+reward.label,2.5)}if(changed&&saveNow)persist();return changed}
 function awardSeasonXP(amount){if(!Number.isFinite(amount)||amount<=0)return;const p=ensureSeasonPass();p.xp+=Math.max(0,Math.round(amount));claimSeasonRewards(false)}
 function renderProgressSummary(){const el=$('progressSummary');if(!el)return;const need=save.level*250,p=ensureSeasonPass(),tier=Math.min(SEASON_MAX_TIER,Math.floor(p.xp/SEASON_TIER_XP));el.textContent='DRIVER LEVEL '+save.level+'  •  '+save.xp+'/'+need+' XP  •  SEASON PASS '+tier+'/'+SEASON_MAX_TIER}
@@ -1017,8 +1027,8 @@ function renderMarket(){
   });
  }
 }
-function show(id){for(const n of['home','market','shop','salvage','contracts','gacha','season','mastery','help','wiki','stop','garage','gunner','arsenal','settings'])$(n).hidden=n!==id;view={car:save.car,color:save.color};setCar(save.car,save.color);setGun(save.gun);
- if(id==='salvage')renderSalvageWorkshop();if(id==='wiki')renderArchive();if(id==='season')renderSeasonPass();if(id==='settings')renderSettings();if(id==='gacha'){renderGacha();scheduleGachaNotification()}if(id==='market')renderMarket();if(id==='gacha')renderGacha();if(id==='contracts')renderDailyContracts();if(id==='season')renderSeasonPass();if(id==='mastery')renderVehicleMastery();if(id==='home')renderProgressSummary();if(id==='garage'){reset();renderGarage()}if(id==='gunner'){reset();renderGunner()}if(id==='arsenal'){reset();renderArsenal()}$('menu').hidden=!id;$('menu').classList.toggle('archive-mode',id==='wiki');$('menu').classList.toggle('market-mode',id==='market');$('menu').classList.toggle('salvage-mode',id==='salvage');$('tag').hidden=st!=='menu'||id==='market'||id==='salvage';stage.classList.toggle('demo',st==='menu');if(id)renderShop()}
+function show(id){for(const n of['home','market','shop','salvage','contracts','gacha','season','boosts','mastery','help','wiki','stop','garage','gunner','arsenal','settings'])$(n).hidden=n!==id;view={car:save.car,color:save.color};setCar(save.car,save.color);setGun(save.gun);
+ if(id==='salvage')renderSalvageWorkshop();if(id==='wiki')renderArchive();if(id==='season')renderSeasonPass();if(id==='settings')renderSettings();if(id==='gacha'){renderGacha();scheduleGachaNotification()}if(id==='market')renderMarket();if(id==='gacha')renderGacha();if(id==='contracts')renderDailyContracts();if(id==='season')renderSeasonPass();if(id==='mastery')renderVehicleMastery();if(id==='boosts')renderMilestoneBoosts();if(id==='home')renderProgressSummary();if(id==='garage'){reset();renderGarage()}if(id==='gunner'){reset();renderGunner()}if(id==='arsenal'){reset();renderArsenal()}$('menu').hidden=!id;$('menu').classList.toggle('archive-mode',id==='wiki');$('menu').classList.toggle('market-mode',id==='market');$('menu').classList.toggle('salvage-mode',id==='salvage');$('tag').hidden=st!=='menu'||id==='market'||id==='salvage';stage.classList.toggle('demo',st==='menu');if(id)renderShop()}
 
 let archiveTab='guns',archivePreview=null,archivePreviewKey='',archivePreviewMeta={};
 function archiveWeaponRows(kind){const src=kind==='guns'?GUNS:WEAPONS;const tiers=kind==='guns'?[['S','Top-tier picks',['arc','tesla','sniper','laser']],['A','Excellent in most pursuits',['slugger','cannon','minigun','plasma']],['B','Strong with the right playstyle',['shotgun','burst','flame']],['C','Situational or less consistent',['mg']]]:[['S','High-impact special tools',['sentinel','breach','voidbreaker','rail']],['A','Excellent control and damage',['stormlance','barrage','shock','emp']],['B','Useful specialist choices',['homing','cluster','repair','nuke']],['C','Reliable starter option',['std','buggyball']]];return tiers.map(([rank,desc,keys])=>({rank,desc,items:keys.filter(k=>src[k]).map(k=>({key:k,name:src[k][0],desc:kind==='guns'?src[k][1]:src[k][2]}))})).filter(t=>t.items.length)}
@@ -1137,8 +1147,8 @@ function spawnEnemy(boss,forcedKind){
  const lvl=Math.floor(kills/5),open=Object.keys(FOES).filter(k=>k!=='rig'&&(st==='menu'||FOES[k][1]<=kills));
  let k=boss?'rig':forcedKind||open.find(k=>!seen[k])||(Math.random()<.25?'sedan':open[Math.random()*open.length|0]);
  if(!boss&&!seen[k]){seen[k]=1;say('New threat: '+FOES[k][0],2.2)}
- const[,,base,,width]=FOES[k],m=foeModel(k),h=boss?100000:base+lvl*(k==='biker'||k==='drone'?1.5:3);if(boss)m.scale.setScalar(2.15);
- const e=add('enemy',m,R(-6,6),-150,{kind:k,boss,hp:h,max:h,tz:boss?-26:-R(14,34),tx:R(-6,6),think:0,shoot:R(1.5,3),w:width,v:0,fuse:R(2,3.5),drop:2,y:(k==='drone'||k==='sniper'||k==='laser')?4.5:0,empCd:R(3,5),spikeCd:R(2,3),laserCd:R(2,3),laserAim:0,missileCd:R(2.5,4.5),missileLock:0,missileX:0});
+ const[,,base,,width]=FOES[k],m=foeModel(k),h=boss?100000:base+lvl*(k==='biker'||k==='drone'?1.5:3),armor=({sedan:.04,interceptor:.14,tank:.52,sniper:.08,phantom:.2,biker:0,kami:.05,drone:.06,van:.2,mine:.1,shield:.28,laser:.12,emp:.34,spike:.32,missile:.46,rig:.62}[k]||0);if(boss)m.scale.setScalar(2.15);
+ const e=add('enemy',m,R(-6,6),-150,{kind:k,boss,armor,hp:h,max:h,tz:boss?-26:-R(14,34),tx:R(-6,6),think:0,shoot:R(1.5,3),w:width,v:0,fuse:R(2,3.5),drop:2,y:(k==='drone'||k==='sniper'||k==='laser')?4.5:0,empCd:R(3,5),spikeCd:R(2,3),laserCd:R(2,3),laserAim:0,missileCd:R(2.5,4.5),missileLock:0,missileX:0});
  if(k==='shield'){const p=new T.Mesh(boxG,new T.MeshBasicMaterial({color:0x19e0ff,transparent:true,opacity:.4,depthWrite:false}));p.scale.set(2.8,2,.15);p.position.set(0,1.4,2.7);p.userData.e=e;m.add(p);e.plate=p;e.shield=22+lvl*4}}
 function dropMine(e){const g=new T.Group();box(g,1.3,.5,1.3,0x2b3118,0,.35,0);box(g,.6,.35,.6,0xff2a2a,0,.75,0,true);scene.add(g);add('barrel',g,e.x,e.z+3.2,{w:1.4,hp:2,rel:1})}
 function enemyAct(e,dt,lvl){
@@ -1237,7 +1247,7 @@ function spark(p,n,color,size,sp){for(let i=0;i<n;i++){const m=new T.Mesh(boxG,m
 function boom(p,big){spark(p,big?40:20,0xffa42b,big?1:.65,big?16:10);spark(p,12,0xfff0b0,.5,12);spark(p,10,0x333333,1,6);snd(900,big?1.2:.6,.5);shake=Math.max(shake,big?.6:.25)}
 function tracer(a,b,c,w,life=.05){const m=new T.Mesh(boxG,mat(c,true));m.position.copy(a).add(b).multiplyScalar(.5);m.scale.set(w,w,a.distanceTo(b));m.lookAt(b);scene.add(m);fx.push({m,life})}
 function kill(e){if(e.dead)return;e.dead=true;if(e.bar)e.bar.remove();scene.remove(e.mesh)}
-function hurt(e,d){if(e.dead)return;if(e.shield>0){e.shield-=d;if(e.shield<=0){e.mesh.remove(e.plate);say('Shield broken',1);spark(e.mesh.position.clone().setY(1.5),20,0x19e0ff,.5,10)}return}e.hp-=d;if(e.hp>0)return;
+function hurt(e,d,penetration=0){if(e.dead)return;if(e.type==='enemy'){const armor=Math.max(0,Math.min(.8,Number(e.armor)||0)),pen=Math.max(0,Math.min(1,Number(penetration)||0));d*=Math.max(.15,1-armor*(1-pen))*boostMultiplier('damage')}if(e.shield>0){e.shield-=d;if(e.shield<=0){e.mesh.remove(e.plate);say('Shield broken',1);spark(e.mesh.position.clone().setY(1.5),20,0x19e0ff,.5,10)}return}e.hp-=d;if(e.hp>0)return;
  const p=e.mesh.position.clone();p.y+=1;
  if(e.type==='shot'){spark(p,10,0xffa42b,.35,8);score+=25;snd(2500,.15,.2);kill(e)}
  else if(e.type==='repair'){hp=Math.min(maxHp,hp+22);say('Armor repaired');spark(p,18,0x52e0a4,.4,9);kill(e)}
@@ -1245,7 +1255,7 @@ function hurt(e,d){if(e.dead)return;if(e.shield>0){e.shield-=d;if(e.shield<=0){e
  else if(e.type==='barrel'){score+=e.eventCash?500:50;if(e.eventCash){say('SUPPLY CRATE SECURED  +$500',1.5);randomEventBonusCash+=500}boom(p,true);kill(e);for(const o of ents)if(o!==e&&!o.dead&&o.type!=='ramp'&&Math.hypot(o.x-e.x,o.z-e.z)<11)hurt(o,25)}
  else if(e.type==='roadblock'){score+=220;say('BARRICADE DESTROYED  +220',1.8);spark(p,24,0xffc02e,.65,12);boom(p,false);gainXP(80);kill(e)}
  else{kills++;save.totalKills=(+save.totalKills||0)+1;if(st==='play')addDailyProgress('kills',1);if(e.boss){save.bossesDefeated=(+save.bossesDefeated||0)+1;if(st==='play')addDailyProgress('boss',1)}
-   const salvageDrop=e.boss?25:['tank','sniper','phantom','laser','emp','spike','missile','shield','van','mine','kami'].includes(e.kind)?3:1;save.salvage=(+save.salvage||0)+salvageDrop;if(st==='play'&&(e.boss||['tank','sniper','phantom','laser','emp','spike','rig'].includes(e.kind)))addDailyProgress('elite',1);combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=e.boss?100000:FOES[e.kind][3]*combo;score+=pts;if(randomEventActive==='bounty')randomEventBonusCash+=Math.round(FOES[e.kind][3]/10);gainXP(e.boss?10000:FOES[e.kind][3]);say(FOES[e.kind][0]+' down  +'+pts+'  //  +'+salvageDrop+' SCRAP');boom(p,e.boss);if(e.boss)hp=Math.min(maxHp,hp+30);
+   const salvageDrop=Math.round((e.boss?25:['tank','sniper','phantom','laser','emp','spike','missile','shield','van','mine','kami'].includes(e.kind)?3:1)*boostMultiplier('scrap'));save.salvage=(+save.salvage||0)+salvageDrop;if(st==='play'&&(e.boss||['tank','sniper','phantom','laser','emp','spike','rig'].includes(e.kind)))addDailyProgress('elite',1);combo=comboT>0?Math.min(8,combo+1):1;comboT=6;const pts=e.boss?100000:FOES[e.kind][3]*combo;score+=pts;if(randomEventActive==='bounty')randomEventBonusCash+=Math.round(FOES[e.kind][3]/10);gainXP(e.boss?10000:FOES[e.kind][3]);say(FOES[e.kind][0]+' down  +'+pts+'  //  +'+salvageDrop+' SCRAP');boom(p,e.boss);if(e.boss)hp=Math.min(maxHp,hp+30);
   kill(e);if(e.kind==='biker'||e.kind==='drone')return;const w=car(0x1a1a1c,e.boss);w.position.copy(e.mesh.position);fx.push({m:w,v:new T.Vector3(R(-5,5),9,14),spin:R(-6,6),life:1.6,wreck:true})}}
 function damage(d){if(st==='play')rumble(220,.8);if(st==='menu')d*=.25;else d*=Math.max(.25,1-.04*L('guard'));hp-=d;shake=.55;combo=1;$('flash').style.opacity=1;snd(400,.4,.6);if(hp<=0){hp=0;over()}}
 function over(){if(st==='menu'){reset();return}st='over';firing=false;boom(me.position.clone().setY(1),true);bank();
@@ -1278,32 +1288,32 @@ function pick(){ray.setFromCamera(mouse,cam);
  for(const e of ents)if(!e.dead&&e.type==='shot'&&ray.ray.distanceToPoint(e.mesh.position)<1.3){aim.copy(e.mesh.position);return e}
  ray.ray.at(90,aim);return null}
 const mpos=()=>muzzle.getWorldPosition(new T.Vector3());
-function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.25*L('dmg'))*carDmg()*masteryDamage()*salvagePerks().damage,hit=dmg*mult,a=mpos();
- const end=aim.clone(),jit=n=>new T.Vector3(R(-n,n),R(-n,n),R(-n,n));
+function fire(target){const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.25*L('dmg'))*carDmg()*masteryDamage()*salvagePerks().damage,pen=({mg:.05,shotgun:.05,cannon:.35,minigun:.05,sniper:.7,tesla:.15,laser:.3,burst:.15,flame:.05,plasma:.2,slugger:.9,arc:.2}[k]||.05),hit=dmg*mult,a=mpos();
+ const hitEnemy=(o,amount)=>hurt(o,amount,pen),end=aim.clone(),jit=n=>new T.Vector3(R(-n,n),R(-n,n),R(-n,n));
  const near=(p,r,not)=>ents.filter(e=>e!==not&&!e.dead&&(e.type==='enemy'||e.type==='shot'||e.type==='barrel')&&e.mesh.position.distanceTo(p)<r);
- if(k==='shotgun'){for(let i=0;i<6;i++){tracer(a,end.clone().add(jit(1.6)),color,.07);if(target&&Math.random()<.85)hurt(target,hit)}for(const o of near(end,5,target))hurt(o,hit)}
- else if(k==='cannon'){tracer(a,end,color,.22,.08);spark(end,10,0xff7a1a,.5,9);if(target)hurt(target,hit);for(const o of near(end,4.5,target))hurt(o,4*mult)}
- else if(k==='sniper'){const dir=end.clone().sub(a).normalize(),far=a.clone().addScaledVector(dir,150);tracer(a,far,color,.14,.18);if(target)hurt(target,hit);
-  for(const o of near(a,170,target)){const v=o.mesh.position.clone();v.y+=1;const r=v.clone().sub(a),t=r.x*dir.x+r.y*dir.y+r.z*dir.z;if(t>0&&v.distanceTo(a.clone().addScaledVector(dir,t))<2)hurt(o,hit)}}
+ if(k==='shotgun'){for(let i=0;i<6;i++){tracer(a,end.clone().add(jit(1.6)),color,.07);if(target&&Math.random()<.85)hitEnemy(target,hit)}for(const o of near(end,5,target))hitEnemy(o,hit)}
+ else if(k==='cannon'){tracer(a,end,color,.22,.08);spark(end,10,0xff7a1a,.5,9);if(target)hitEnemy(target,hit);for(const o of near(end,4.5,target))hitEnemy(o,4*mult)}
+ else if(k==='sniper'){const dir=end.clone().sub(a).normalize(),far=a.clone().addScaledVector(dir,150);tracer(a,far,color,.14,.18);if(target)hitEnemy(target,hit);
+  for(const o of near(a,170,target)){const v=o.mesh.position.clone();v.y+=1;const r=v.clone().sub(a),t=r.x*dir.x+r.y*dir.y+r.z*dir.z;if(t>0&&v.distanceTo(a.clone().addScaledVector(dir,t))<2)hitEnemy(o,hit)}}
  else if(k==='tesla'){const arc=(p,q)=>{const m=p.clone().add(q).multiplyScalar(.5).add(jit(.8));tracer(p,m,color,.1,.07);tracer(m,q,color,.1,.07)};arc(a,end);
-  if(target){hurt(target,hit);let from=end;for(const o of near(end,16,target).slice(0,2)){const q=o.mesh.position.clone();q.y+=1;arc(from,q);hurt(o,hit*.7);from=q}}}
- else if(k==='laser'){tracer(a,end,color,.16,.06);tracer(a,end,0xffffff,.06,.06);if(target)hurt(target,hit)}
- else if(k==='burst'){for(let i=0;i<3;i++){const q=end.clone().add(jit(.22));tracer(a,q,color,.055,.07)}if(target)hurt(target,hit*1.7)}
- else if(k==='slugger'){const dir=end.clone().sub(a).normalize(),far=a.clone().addScaledVector(dir,170);tracer(a,far,color,.22,.16);const lined=near(a,170).map(o=>{const p=o.mesh.position.clone();p.y+=1;const v=p.clone().sub(a),along=v.dot(dir);return{o,along,offset:p.distanceTo(a.clone().addScaledVector(dir,along))}}).filter(x=>x.along>0&&x.offset<(x.o.boss?3.8:1.9)).sort((x,y)=>x.along-y.along).slice(0,3);lined.forEach((x,i)=>{hurt(x.o,hit*(i===0?1:.62));spark(x.o.mesh.position.clone().setY(1.4),3,color,.2,6)})}
- else if(k==='arc'){const arc=(p,q)=>{const m=p.clone().add(q).multiplyScalar(.5).add(jit(.65));tracer(p,m,color,.12,.08);tracer(m,q,color,.12,.08)};arc(a,end);if(target)hurt(target,hit);let from=end;for(const o of near(end,20,target).filter(o=>o.type==='enemy').slice(0,3)){const q=o.mesh.position.clone();q.y+=1;arc(from,q);hurt(o,hit*.72);from=q}}
- else if(k==='flame'){tracer(a,end.clone().add(jit(1.2)),color,.28,.16);if(target)hurt(target,hit);for(const o of near(end,8,target))hurt(o,hit*.75);spark(end,7,0xff6a22,.35,8)}
- else if(k==='plasma'){tracer(a,end,color,.13,.1);if(target)hurt(target,hit);for(const o of near(end,5,target))hurt(o,hit*.8);spark(end,8,0x9b72ff,.3,8)}
- else{tracer(a,end.clone().add(jit(.15)),color,k==='minigun'?.05:.07);if(target)hurt(target,hit)}
+  if(target){hitEnemy(target,hit);let from=end;for(const o of near(end,16,target).slice(0,2)){const q=o.mesh.position.clone();q.y+=1;arc(from,q);hitEnemy(o,hit*.7);from=q}}}
+ else if(k==='laser'){tracer(a,end,color,.16,.06);tracer(a,end,0xffffff,.06,.06);if(target)hitEnemy(target,hit)}
+ else if(k==='burst'){for(let i=0;i<3;i++){const q=end.clone().add(jit(.22));tracer(a,q,color,.055,.07)}if(target)hitEnemy(target,hit*1.7)}
+ else if(k==='slugger'){const dir=end.clone().sub(a).normalize(),far=a.clone().addScaledVector(dir,170);tracer(a,far,color,.22,.16);const lined=near(a,170).map(o=>{const p=o.mesh.position.clone();p.y+=1;const v=p.clone().sub(a),along=v.dot(dir);return{o,along,offset:p.distanceTo(a.clone().addScaledVector(dir,along))}}).filter(x=>x.along>0&&x.offset<(x.o.boss?3.8:1.9)).sort((x,y)=>x.along-y.along).slice(0,3);lined.forEach((x,i)=>{hitEnemy(x.o,hit*(i===0?1:.62));spark(x.o.mesh.position.clone().setY(1.4),3,color,.2,6)})}
+ else if(k==='arc'){const arc=(p,q)=>{const m=p.clone().add(q).multiplyScalar(.5).add(jit(.65));tracer(p,m,color,.12,.08);tracer(m,q,color,.12,.08)};arc(a,end);if(target)hitEnemy(target,hit);let from=end;for(const o of near(end,20,target).filter(o=>o.type==='enemy').slice(0,3)){const q=o.mesh.position.clone();q.y+=1;arc(from,q);hitEnemy(o,hit*.72);from=q}}
+ else if(k==='flame'){tracer(a,end.clone().add(jit(1.2)),color,.28,.16);if(target)hitEnemy(target,hit);for(const o of near(end,8,target))hitEnemy(o,hit*.75);spark(end,7,0xff6a22,.35,8)}
+ else if(k==='plasma'){tracer(a,end,color,.13,.1);if(target)hitEnemy(target,hit);for(const o of near(end,5,target))hitEnemy(o,hit*.8);spark(end,8,0x9b72ff,.3,8)}
+ else{tracer(a,end.clone().add(jit(.15)),color,k==='minigun'?.05:.07);if(target)hitEnemy(target,hit)}
  if(target)spark(end,k==='laser'?1:3,0xffffff,.16,6);
  snd(k==='shotgun'?1400:k==='cannon'?700:k==='sniper'?2000:k==='laser'?6000:k==='tesla'?5000:3200,k==='shotgun'||k==='cannon'||k==='sniper'?.3:.09,k==='laser'?.08:k==='minigun'?.12:.2);
  heat+=heatUp*Math.max(.1,1-.12*L('cool'));if(heat>=1){heat=1;hot=true;say('Gun overheated',1)}}
 function beamFire(target,dt,active){
  if(!beamMesh){beamMesh=new T.Mesh(boxG,new T.MeshBasicMaterial({color:0x5be7ff,transparent:true,opacity:.9,depthWrite:false}));beamMesh.visible=false;scene.add(beamMesh)}
  beamMesh.visible=!!active;if(!active)return;
- const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.25*L('dmg'))*carDmg()*masteryDamage(),cooldown=GUNS[k][3]*Math.max(.35,1-.045*L('trigger'));
+ const k=save.gun,[,,,,heatUp,dmg,color]=GUNS[k],mult=(1+.25*L('dmg'))*carDmg()*masteryDamage(),pen=({mg:.05,shotgun:.05,cannon:.35,minigun:.05,sniper:.7,tesla:.15,laser:.3,burst:.15,flame:.05,plasma:.2,slugger:.9,arc:.2}[k]||.05),cooldown=GUNS[k][3]*Math.max(.35,1-.045*L('trigger'));
  const a=mpos(),b=aim.clone(),len=a.distanceTo(b);
  beamMesh.material.color.setHex(color);beamMesh.position.copy(a).add(b).multiplyScalar(.5);beamMesh.scale.set(.13,.13,len);beamMesh.lookAt(b);
- if(target)hurt(target,dmg*mult*dt/Math.max(.08,cooldown));
+ if(target)hurt(target,dmg*mult*dt/Math.max(.08,cooldown),pen);
  heat+=heatUp*dt/Math.max(.08,cooldown)*Math.max(.1,1-.12*L('cool'));
  if(heat>=1){heat=1;hot=true;beamMesh.visible=false;say('Gun overheated',1)}
 }
@@ -1706,7 +1716,7 @@ function update(dt){
   const shd=e.shield>0,val=shd?e.shield:e.hp,max=shd?e.maxShield:e.max;
   e.bar.className='foebar'+(shd?' shd':'')+(e.boss?' big':'');e.bar.hidden=v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1||e.z<-110;
   e.bar.style.left=(v.x+1)/2*stage.clientWidth+'px';e.bar.style.top=(1-v.y)/2*stage.clientHeight+'px';
-  e.bar.firstChild.textContent=(shd?'Shield ':'')+Math.ceil(val);e.bar.querySelector('i').style.width=clamp(val/max*100,0,100)+'%'}
+  e.bar.firstChild.textContent=(shd?'Shield ':'')+Math.ceil(val)+(e.armor>0?' · ARMOR '+Math.round(e.armor*100)+'%':'');e.bar.querySelector('i').style.width=clamp(val/max*100,0,100)+'%'}
  msgT-=dt;$('msg').style.opacity=clamp(msgT*2,0,1);
  $('flash').style.opacity=Math.max(0,$('flash').style.opacity-dt*2);
  wallyGlow=Math.max(0,wallyGlow-dt*2.8);$('speedsterFlash').style.opacity=wallyGlow*.55;
