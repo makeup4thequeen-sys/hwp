@@ -104,7 +104,8 @@ jobs:
                   game['version']='0.7.8'
                   game['versionCode']=53
                   game['releaseNotes']=[
-                      "Fixed the black-screen startup issue by removing duplicated trailing game-document content.",
+                      "Added a visible startup diagnostic screen so missing game files, JavaScript failures and WebGL initialization errors are shown instead of a silent black screen.",
+                      "Added Android WebView console and page-load error reporting, hardware rendering configuration and safer WebView cleanup.",
                       "Added enemy armor and weapon-specific armor penetration; heavy units now resist ordinary rounds while piercing guns counter them.",
                       "Added a Damage Reduction stat and clearer armored-enemy health indicators.",
                       "Added selectable 15-minute milestone boosts earned every 10 driver levels: XP, cash, vehicle mastery, scrap and weapon damage.",
