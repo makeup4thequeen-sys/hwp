@@ -39,7 +39,7 @@ jobs:
       - name: Set Highway Pursuit release version
         working-directory: unpacked/HighwayPursuit
         run: |
-          sed -i "s/versionCode [0-9]*/versionCode 53/; s/versionName '[^']*'/versionName '0.7.8'/" app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode 54/; s/versionName '[^']*'/versionName '0.7.9'/" app/build.gradle
           grep -E 'versionCode|versionName' app/build.gradle
       - name: Validate game JavaScript
         run: |
@@ -102,8 +102,8 @@ jobs:
           for game in data.get('games', []):
               if game.get('id') == 'highway-pursuit':
                   game['sha256']=os.environ['GAME_SHA']
-                  game['version']='0.7.8'
-                  game['versionCode']=53
+                  game['version']='0.7.9'
+                  game['versionCode']=54
                   game['releaseNotes']=[
                       "Added a visible startup diagnostic screen so missing game files, JavaScript failures and WebGL initialization errors are shown instead of a silent black screen.",
                       "Added Android WebView console and page-load error reporting, hardware rendering configuration and safer WebView cleanup.",
