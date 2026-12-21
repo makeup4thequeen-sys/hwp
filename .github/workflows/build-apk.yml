@@ -39,7 +39,7 @@ jobs:
       - name: Set Highway Pursuit release version
         working-directory: unpacked/HighwayPursuit
         run: |
-          sed -i "s/versionCode [0-9]*/versionCode 52/; s/versionName '[^']*'/versionName '0.7.7'/" app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode 53/; s/versionName '[^']*'/versionName '0.7.8'/" app/build.gradle
           grep -E 'versionCode|versionName' app/build.gradle
       - name: Validate game JavaScript
         run: |
@@ -101,8 +101,8 @@ jobs:
           for game in data.get('games', []):
               if game.get('id') == 'highway-pursuit':
                   game['sha256']=os.environ['GAME_SHA']
-                  game['version']='0.7.7'
-                  game['versionCode']=52
+                  game['version']='0.7.8'
+                  game['versionCode']=53
                   game['releaseNotes']=[
                       "Fixed the black-screen startup issue by removing duplicated trailing game-document content.",
                       "Added enemy armor and weapon-specific armor penetration; heavy units now resist ordinary rounds while piercing guns counter them.",
