@@ -863,6 +863,7 @@ function claimDailyContract(id){
  say('CONTRACT COMPLETE  +$'+c.cash+'  /  +'+c.xp+' XP',2.8);renderDailyContracts();renderShop();
 }
 const SEASON_START_UTC=Date.UTC(2026,11,6),SEASON_LENGTH_MS=30*24*60*60*1000,SEASON_TIER_XP=150,SEASON_MAX_TIER=30;
+function currentSeasonId(now=Date.now()){return Math.max(0,Math.floor((now-SEASON_START_UTC)/SEASON_LENGTH_MS))}
 const SEASON_REWARDS=[
  {type:'cash',value:500,label:'$500 cash'},
  {type:'paint',value:9,label:'Neon Orange paint'},
