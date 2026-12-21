@@ -1592,7 +1592,7 @@ function interactOpenWorld(){
  if(ow.questStage===0){ow.questStage=1;say('MARA VENN: The relay is still broadcasting. Find its recorder.',3)}
  else if(ow.questStage===1){ow.questStage=2;say('WARDEN SIGNAL TRACE FOUND. Something crashed west of here.',3)}
  else if(ow.questStage===2){ow.questStage=3;save.cash=(Number(save.cash)||0)+750;awardXP(250,false);if(!save.cars.includes('relay'))save.cars.push('relay');say('SIGNALBREAKER UNLOCKED // +$750 // +250 XP',4)}
- else if(ow.questStage===3){ow.questStage=4;save.cash=(Number(save.cash)||0)+1500;awardXP(500,false);if(!save.cars.includes('sentinel'))save.cars.push('sentinel');say('MILE ZERO SENTINEL UNLOCKED // +$1,500 // +500 XP',4)}
+ else if(ow.questStage===3){ow.questStage=4;save.cash=(Number(save.cash)||0)+1500;awardXP(500,false);if(!save.cars.includes('relay'))save.cars.push('relay');if(!save.cars.includes('sentinel'))save.cars.push('sentinel');say('MILE ZERO SENTINEL UNLOCKED // +$1,500 // +500 XP',4)}
  save.openWorld.questStage=ow.questStage;persist();setOpenWorldQuest();renderShop();renderGarage();
 }
 function updateOpenWorld(dt){
