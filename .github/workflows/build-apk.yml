@@ -50,10 +50,11 @@ jobs:
           from pathlib import Path
           source = Path('index.html').read_text(encoding='utf-8')
           scripts = re.findall(r'<script>([\s\S]*?)</script>', source)
-          assert len(scripts) == 1, f'Expected one inline game script, got {len(scripts)}'
-          Path('/tmp/highway-inline.js').write_text(scripts[0], encoding='utf-8')
+          assert len(scripts) >= 1, f'Expected inline game scripts, got {len(scripts)}'
+          for i, script in enumerate(scripts):
+              Path(f'/tmp/highway-inline-{i}.js').write_text(script, encoding='utf-8')
           PY
-          node --check /tmp/highway-inline.js
+          for script in /tmp/highway-inline-*.js; do node --check "$script"; done
       - name: Build
         working-directory: unpacked/HighwayPursuit
         run: gradle :app:assembleDebug --no-daemon
