@@ -607,6 +607,8 @@ function playerModel(type,color){const g=car(color);const wheels=g.wheels;
   strip();box(g,2.55,.42,4.7,0x101b2b,0,.62,0);box(g,2.2,.34,2.3,0x17283b,0,.98,-.15);const canopy=box(g,1.55,.48,1.72,0x07121f,0,1.22,-.15);canopy.rotation.x=-.08;box(g,2.5,.16,1.05,0x17283b,0,.86,-1.78);box(g,.48,.22,1.45,0x22e8ff,-.72,.96,-1.62,true);box(g,.48,.22,1.45,0x22e8ff,.72,.96,-1.62,true);box(g,2.8,.16,.55,0x111a2a,0,1.05,2.05);for(const x of[-1.05,1.05]){box(g,.22,.92,.3,0x25dfff,x,1.3,1.85,true);box(g,.12,.9,.12,0x8cf7ff,x,1.3,1.85,true)}for(const x of[-1.18,1.18]){const fin=box(g,.18,.62,1.25,0x17283b,x,1.02,.25);fin.rotation.z=x<0?-.18:.18;box(g,.12,.1,3.8,0x23dfff,x,.38,0,true)}box(g,2.9,.18,.3,0x19dfff,0,.38,-2.35,true);box(g,2.65,.22,.25,0xf5fbff,0,.38,2.36,true);for(const x of[-.55,.55])box(g,.18,.12,1.2,0x9c65ff,x,.62,-.05,true);
  }
  if(type==='muscle'){box(g,.35,.04,4.25,0xf2f2f2,-.3,1.12,0);box(g,.35,.04,4.25,0xf2f2f2,.3,1.12,0);box(g,.8,.3,.9,0x15181e,0,1.25,-1.2);box(g,2.1,.12,.5,color,0,1.45,1.95)}
+ if(type==='relay'){box(g,2.55,.18,.22,0x42e6e0,0,.86,-2.22,true);box(g,.16,.8,.16,0x42e6e0,-.95,1.35,-.25,true);box(g,.16,.8,.16,0x42e6e0,.95,1.35,-.25,true);box(g,1.5,.12,.85,0x263c48,0,1.42,.1);box(g,.12,.8,.12,0xffd36b,0,1.85,.1,true)}
+ if(type==='sentinel'){box(g,2.8,.28,.55,0x263747,0,.78,2.08);box(g,2.65,.12,.2,0x42e6e0,0,1.02,2.15,true);box(g,.22,.2,.7,0x42e6e0,-1.1,1.08,-1.75,true);box(g,.22,.2,.7,0x42e6e0,1.1,1.08,-1.75,true);box(g,1.25,.12,.35,0x151e29,0,1.48,-.1)}
  if(type==='buggy'){strip();box(g,1.5,.4,3.6,color,0,.8,0);box(g,1.2,.35,1,color,0,1.1,-1.2);for(const x of[-.75,.75]){for(const z of[-.4,1.2])box(g,.12,1.1,.12,0xaab2bf,x,1.55,z);box(g,.12,.12,1.7,0xaab2bf,x,2.05,.4)}box(g,1.6,.12,.12,0xfff3c4,0,2.1,-.4,true);for(const w of wheels)w.scale.set(1.25,1.25,1.25)}
  if(type==='pickup'){strip();box(g,2.2,.6,4.5,color,0,.85,0);box(g,2.1,1,1.5,color,0,1.65,-.5);box(g,2.15,.45,1.2,0x101722,0,1.85,-.5);for(const x of[-1,1])box(g,.18,.5,1.9,color,x,1.4,1.3);box(g,2.2,.5,.18,color,0,1.4,2.2)}
  if(type==='hyper'){strip();box(g,2.3,.4,4.5,color,0,.65,0);box(g,1.5,.45,1.7,0x101722,0,1.08,0);box(g,1.4,.1,1,color,0,1.35,.2);for(const x of[-.8,.8])box(g,.12,.6,.2,0x15181e,x,1.15,2);box(g,2.4,.1,.6,color,0,1.48,2.05);box(g,2.34,.08,4.52,0x19e0ff,0,.45,0,true)}
@@ -943,7 +945,7 @@ function renderGacha(){
  $('gachaPity').textContent=left===0?'PITY READY — your next pull guarantees this featured car.':'Pity: '+misses+'/9 misses • '+left+' more miss'+(left===1?'':'es')+' until guaranteed';
  const notify=$('gachaNotify');if(notify)notify.checked=!!save.gachaNotifications;
  const root=$('limitedRoster');root.textContent='';
- LIMITED_CAR_POOL.forEach(key=>{const row=document.createElement('div');row.className='up'+(key===r.key?' sel':'');const info=document.createElement('div');info.className='info';const name=document.createElement('b');name.textContent=CARS[key][0];const detail=document.createElement('small');detail.textContent=(key===r.key?'FEATURED NOW • ':'')+(save.cars.includes(key)?'OWNED • ':'EXCLUSIVE • ')+carBoostSummary(key);info.append(name,detail);row.append(info);root.append(row)});
+ LIMITED_CAR_POOL.forEach(key=>{const row=document.createElement('div');row.className='up'+(key===r.key?' sel':'');const info=document.createElement('div');info.className='info';const name=document.createElement('b');name.textContent=CARS[key][0];const detail=document.createElement('small');detail.textContent=carRarity(key).toUpperCase()+' • '+(key===r.key?'FEATURED NOW • ':'')+(save.cars.includes(key)?'OWNED • ':'EXCLUSIVE • ')+carBoostSummary(key);detail.style.color=RARITY_COLORS[carRarity(key)];row.style.borderLeft='4px solid '+RARITY_COLORS[carRarity(key)];info.append(name,detail);row.append(info);root.append(row)});
  $('pull').disabled=save.cash<1200;$('pull').textContent=save.cash<1200?'Need $1,200 to pull':'Pull featured car ×1 — $1,200';
 }
 function scheduleGachaNotification(){
@@ -1585,7 +1587,7 @@ function leaveOpenWorld(){
 }
 function interactOpenWorld(){
  if(st!=='openworld')return;
- const q=OW_QUESTS[ow.questStage]||OW_QUESTS[3],d=Math.hypot(ow.x-q.x,ow.z-q.z);
+ const q=OW_QUESTS[ow.questStage]||OW_QUESTS[4],d=Math.hypot(ow.x-q.x,ow.z-q.z);
  if(d>11){$('owObjective').textContent='Get closer to the marked location to interact.';return}
  if(ow.questStage===0){ow.questStage=1;say('MARA VENN: The relay is still broadcasting. Find its recorder.',3)}
  else if(ow.questStage===1){ow.questStage=2;say('WARDEN SIGNAL TRACE FOUND. Something crashed west of here.',3)}
