@@ -61,6 +61,12 @@
 .salvage-station button{font:900 16px var(--font);padding:10px;background:#e79a4b;color:#1b1007;border:0}.salvage-station button:disabled{background:#48413a;color:#b7aa9d}
 #menu.market-mode #tag,#menu.salvage-mode #tag{display:none}
 @media(max-width:720px){#menu.market-mode #side,#menu.salvage-mode #side{padding:10px}.store-top,.workshop-top{align-items:flex-start;flex-direction:column;gap:10px}.store-wallet,.scrap-wallet{font-size:19px;padding:8px 12px}.market-grid,.salvage-grid{grid-template-columns:1fr}.market-category{padding:10px}.salvage-station{min-height:0}.store-footer{align-items:flex-start;flex-direction:column}.store-footer .btn{width:100%;text-align:center}}
+</style><style>
+#hpBootDiagnostic{position:fixed;inset:0;z-index:100000;background:#080e18;color:#eef3f8;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:28px;box-sizing:border-box;text-align:center;font:20px Arial,sans-serif}
+#hpBootDiagnostic h2{color:#ffa42b;font-size:clamp(28px,6vw,48px);margin:0 0 12px}
+#hpBootDiagnostic p{max-width:760px;line-height:1.45;margin:8px 0}
+#hpBootDiagnostic code{display:block;max-width:900px;max-height:32vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#ffb4b4;background:#180e14;border:1px solid #743b48;padding:12px;text-align:left;font:14px monospace}
+#hpBootDiagnostic .muted{color:#aab4c2;font-size:15px}
 </style></head><body>
 <title>Highway Pursuit</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -377,16 +383,25 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
  <button class="hp-close" id="hpAchievementsClose" type="button" aria-label="Close">×</button>
  <h2>Achievements</h2><p id="hpAchievementCount" class="hp-muted">0 / 11 unlocked</p><div id="hpAchievementList" class="hp-achievement-list"></div>
 </section></div>
+<div id="hpBootDiagnostic"><h2>HIGHWAY PURSUIT</h2><p id="hpBootStatus">Starting the game engine…</p><p class="muted">If startup fails, this screen will show the reason.</p><code id="hpBootError" hidden></code></div>
+<script>
+(()=>{const panel=()=>document.getElementById('hpBootDiagnostic'),status=()=>document.getElementById('hpBootStatus'),detail=()=>document.getElementById('hpBootError');
+window.HPShowBootError=(label,error)=>{const p=panel(),d=detail();if(!p||!d)return;p.style.display='flex';status().textContent=label;d.hidden=false;d.textContent=String(error&&error.stack||error||'No additional error details were provided').slice(0,5000)};
+window.addEventListener('error',e=>{if(e.target&&e.target!==window){HPShowBootError('A required game file failed to load',e.target.src||e.target.href||e.type)}else HPShowBootError('The game stopped during startup',e.message+' at '+e.filename+':'+e.lineno)});
+window.addEventListener('unhandledrejection',e=>HPShowBootError('A startup operation failed',e.reason));
+window.HPGameRendered=()=>{const p=panel();if(p)p.style.display='none'};
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="cloud-progress.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id), stage=$('stage');
-if(!window.THREE){$('sub').textContent='The 3D library did not load. Check your connection and reload.';$('go').hidden=true;return}
+if(!window.THREE){$('sub').textContent='The 3D library did not load.';$('go').hidden=true;window.HPShowBootError?.('Three.js did not load', 'The bundled 3D engine is missing or could not be evaluated.');return}
 const T=THREE, R=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let renderer;
-try{renderer=new T.WebGLRenderer({antialias:true})}catch(e){$('sub').textContent='This browser could not start 3D graphics (WebGL).';$('go').hidden=true;return}
+try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){$('sub').textContent='This browser could not start 3D graphics (WebGL).';$('go').hidden=true;window.HPShowBootError?.('WebGL could not initialize',e);return}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
 stage.prepend(renderer.domElement);
 const scene=new T.Scene(); scene.background=new T.Color(0x1b2a45); scene.fog=new T.Fog(0x1b2a45,50,230);
@@ -1734,7 +1749,7 @@ function loop(now){
  const quality=save.settings.graphicsQuality||'balanced',targetFps=quality==='low'?30:quality==='high'?60:45;
  if(now-lastRender<1000/targetFps){requestAnimationFrame(loop);return}
  const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;lastRender=now;
- try{pollPad(dt);if(st!=='pause')update(dt);renderer.render(scene,cam);fpsFrames++;if(now-lastFpsAt>=500){if($('fpsCounter'))$('fpsCounter').textContent='FPS '+Math.round(fpsFrames*1000/(now-lastFpsAt));fpsFrames=0;lastFpsAt=now}}
+ try{pollPad(dt);if(st!=='pause')update(dt);renderer.render(scene,cam);window.HPGameRendered?.();fpsFrames++;if(now-lastFpsAt>=500){if($('fpsCounter'))$('fpsCounter').textContent='FPS '+Math.round(fpsFrames*1000/(now-lastFpsAt));fpsFrames=0;lastFpsAt=now}}
  catch(err){if(!loopFault){loopFault=String(err&&err.stack||err);console.error('Highway Pursuit update failure:',err);firing=false;if(st==='play'){st='pause';$('pauseToggle').hidden=true;try{stopScreen('CHASE PAUSED // ERROR DETECTED','The game caught an error and paused the chase to prevent further damage. Your previously saved progress is protected.','Resume chase','End run and bank cash')}catch(screenError){console.error('Could not open the recovery screen:',screenError)}}$('msg').textContent='GAME ERROR: '+String(err&&err.message||err).slice(0,110);$('msg').style.opacity=1;msgT=999999;}}
  finally{requestAnimationFrame(loop)}
 }
